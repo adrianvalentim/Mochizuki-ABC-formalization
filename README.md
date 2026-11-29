@@ -16,14 +16,10 @@ the arithmetic target and the explicit estimates agree. [Build instructions and 
 
 | Folder | What it is | Use it for |
 |---|---|---|
-| `markdown/` | Markdown with LaTeX math, one file per paper, with a `<!-- page N -->` marker before each PDF page. The figures (Hodge theaters, the log-theta-lattice and others) are images in `markdown/figures/`, linked where they appear, with their captions as text. | **Reading by an AI or a person.** Formulas are in LaTeX, and headings and theorem labels are kept. |
+| `markdown/` | Markdown with LaTeX math, one file per paper, with a `<!-- page N -->` marker before each PDF page. Each of the 81 captioned figures (Hodge theaters, the log-theta-lattice, the comparison tables and others) is an image cut from the PDF, in `markdown/figures/`, linked just above its caption. Most of them are also transcribed above the image as a Markdown table or a LaTeX array. | **Reading by an AI or a person.** Formulas are in LaTeX, and headings and theorem labels are kept. |
 | `text/` | The PDFs' exact text layer, one file per paper, with `===== page N =====` markers | **Checking exact wording.** Every character is Mochizuki's, but subscripts, fractions and diagrams are flattened. |
 | `pdf/` | The original PDFs from his website | **The authoritative text.** Check here whenever the other two disagree. |
 | `revisions.md` | All 101 of Mochizuki's revision notes for these papers (2012–2020), newest first | Seeing what changed between versions. |
-
-> **Work in progress (2026-11-29):** `markdown/` so far has only IUT IV, without its two figures. The
-> Markdown for IUT I–III, and a version of IV with figures, is being generated and will be added here.
-> Until then, `text/` and `pdf/` have all four papers in full.
 
 The Markdown was produced by OCR, not by Mochizuki, so it can be wrong. In tests it was accurate on ordinary
 prose and formulas but sometimes misread rare symbols. For example, $\mathfrak{q}^{\forall}$ came out as
@@ -100,12 +96,39 @@ All of these are on the same papers page. They are **not** included here.
 
 - PDFs: downloaded unchanged from the URLs above.
 - `markdown/`: [Marker](https://github.com/datalab-to/marker) 2.2.0 in `accurate` mode. Every page was
-  read by the Surya OCR 2.5 vision model, run locally through llama.cpp b12751. Marker cut the figures out
-  as images. Page separators were then turned into `<!-- page N -->` comments. Citation keys the OCR
-  misspelled (e.g. `[IUtTchIII]`) or swapped (e.g. `[IUTchI]` for `[IUTchIII]`) were corrected against the
-  exact text of the same page. A key was changed only when the PDF page settled which key it had to be.
-- Checking: each Markdown page was compared with the exact text of the same PDF page (shared words and
-  citation counts) to catch dropped text or OCR loops.
+  read by the Surya OCR 2.5 vision model, run locally through llama.cpp b12751, which took about 13 s a page
+  (2¼ hours for all 646 pages on a Mac). Page separators were then turned into `<!-- page N -->` comments.
+- Figures: Marker transcribed most figures as tables or LaTeX and cut out only some as images. So every
+  captioned figure ("Fig. X.Y: …") was also cut from the PDF itself at 200 dpi: the area from below the
+  last line of running text above it down to the end of its caption (`pNNN-fig-X.Y.png`). The crops'
+  edges were checked by eye. Marker's images of the same figures were dropped, and its 9 images of uncaptioned
+  diagrams (`pNNN-diagram-N.jpeg`) were kept. One caption the OCR misread ("Fig. II.4" for Fig. I1.4) was
+  corrected.
+- Citations: 455 citation keys the OCR misspelled (e.g. `[IUtTchIII]`), split (`[HA-SurI]`), left
+  unclosed (`[IUtTchI, Definition 6.13`) or swapped (e.g. `[IUTchI]` for `[IUTchIII]`) were corrected
+  against the exact text of the same page. A key was changed only when the PDF page settled which key it had
+  to be.
+- Checking: each Markdown page was compared with the exact text of the same PDF page.
+  - On average 98–99% of each page's ordinary words appear in its Markdown page. The 23 pages below 95%
+    are bibliography pages (accented names), pages whose figures hold the missing words as images, and pages
+    whose formulas the comparison cannot match (`log_k` in the PDF's text is `\log_k` in LaTeX).
+  - Citation counts now match the PDF on every page but three: IUT I p. 27 has two citations inside a LaTeX
+    display, IUT III p. 114 has the bracketed term [LGP-Gaussian], and IUT IV p. 55 has the notation [EL].
+  - No page has an OCR loop. IUT III p. 45 repeats lines, but those are the two log-theta-lattice
+    diagrams, which really do repeat.
 - `text/`: PyMuPDF `page.get_text("text")`, page by page.
 - `revisions.md`: the 101 `*-iu-teich*-revisions.txt` files linked from his news page, converted from
   Shift_JIS to UTF-8.
+
+The scripts are in `scripts/`. They need `marker-pdf==2.2.0` and PyMuPDF, plus llama.cpp's `llama-server`
+for the OCR model. To rebuild the Markdown from the PDFs, run these from this folder:
+
+```zsh
+MARKER=…/marker_single LLAMA_CPP_BINARY=…/llama-server scripts/convert.sh MARKER_OUT   # the OCR
+python -I scripts/finish_markdown.py MARKER_OUT . I II III IV   # page markers, Marker's images, header
+python -I scripts/add_figures.py . I II III IV                  # figures cut from the PDFs
+python -I scripts/fix_citations.py . I II III IV                # citation keys checked against text/
+python -I scripts/check_pages.py . I II III IV                  # the page-by-page comparison
+```
+
+`scripts/build_text_and_revisions.py` built `text/` and `revisions.md`.

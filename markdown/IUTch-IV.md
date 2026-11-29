@@ -3,7 +3,8 @@ Inter-universal Teichmüller Theory IV: Log-volume Computations and Set-theoreti
 Shinichi Mochizuki. Version of 2020-04-22 from https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html
 Converted from ../pdf/IUTch-IV.pdf by OCR (Marker 2.2.0, accurate mode, Surya OCR 2.5).
 Formulas are LaTeX. OCR can misread rare symbols: check exact wording in ../text/ or the PDF.
-Each <!-- page N --> marker starts page N of the PDF. Figures are images in figures/IUTch-IV/.
+A "page N" comment marks the start of page N of the PDF. Figures are images in figures/IUTch-IV/: every
+captioned figure is cut from the PDF (pNNN-fig-X.Y.png); many are also transcribed above it as a table or LaTeX.
 -->
 
 <!-- page 1 -->
@@ -75,6 +76,8 @@ This last example of the *Frobenius mutation* and the associated core constitute
 
 there is no way, within the framework of conventional scheme theory, to treat the newly constructed Frobenioid “*as if it is the Frobenioid associated to  $\mathbb{Z}$ , relative to some **new** version/model of conventional scheme theory*”.
 
+![Fig. I.1 (picture of the figure from the PDF)](figures/IUTch-IV/p005-fig-I.1.png)
+
 Fig. I.1: Relativized models of conventional scheme theory over  $\mathbb{Z}$ 
 
 If, moreover, one thinks of  $\mathbb{Z}$  as being constructed, in the usual way, via *axiomatic set theory*, then one may interpret the “*absolute*” — i.e., “*tautologically*
@@ -94,6 +97,8 @@ the **species-theoretic formulation** — i.e., the formulation via **set-theore
 
 <!-- page 7 -->
 the various mutations [e.g., vertical and horizontal arrows of the log-theta-lattice] under consideration, then one may construct the desired algorithms, or **descriptions**, of these **non-coric portions** in terms of **coric containers**, up to certain *relatively mild indeterminacies* [i.e., which reflect the non-coric nature of these non-coric portions!] — cf. the illustration of this sort of situation given in Fig. I.2 below; Remark 3.3.1, (iii); Remark 3.6.1, (ii). In the context of the log-theta-lattice, this is precisely the sort of situation that was achieved in [IUTchIII], Theorem A [cf. the discussion of [IUTchIII], Introduction].
+
+![Fig. I.2 (picture of the figure from the PDF)](figures/IUTch-IV/p007-fig-I.2.png)
 
 Fig. I.2: A coric container underlying a sequence of mutations
 
@@ -770,7 +775,7 @@ For instance:
 
 (a) In “*classical*” *Arakelov theory*, analytic torsion typically arises as [the log-arithm of] a sort of **normalized determinant** of the **Laplacian** acting on some space of real analytic [or  $L^2$ -] sections of a line bundle on a complex variety equipped with a real analytic Kähler metric [cf., e.g., [Arak], Chapters V, VI]. Here, we recall that in this sort of situation, the space of *holomorphic* sections of the line bundle is given by the kernel of the Laplacian; the definition of the *Laplacian* depends, in an essential way, on the *Kähler metric*, hence, in particular, on the *holomorphic moduli* of the variety under consideration [cf., e.g., the case of the Poincaré metric on a hyperbolic Riemann surface!].
 
-(b) In the *scheme-theoretic Hodge-Arakelov theory* discussed in [HASurI], [HA-SurI], the main theorem consists of a sort of *comparison isomorphism* [cf. [HASurI], Theorem A] between a certain subspace of the space of *global sections* of the pullback of an ample line bundle on an elliptic curve to the *universal vectorial extension of the elliptic curve* and the space of *set-theoretic functions on the torsion points* of the elliptic curve. That is to say, the former space of sections contains, in a natural way, the space of *holomorphic* sections of the ample line bundle on the elliptic curve, while the latter space of functions may be thought of as a sort of “discrete approximation” of the space of *real analytic* functions on the elliptic curve [cf. the discussion of [HASurI], §1.3.2, §1.3.4]. In this context, the “**Gaussian poles**” [cf. the discussion of [HASurI], §1.1] arise as a measure of the *discrepancy of integral structures* between these two spaces in a neighborhood of the divisor at infinity of
+(b) In the *scheme-theoretic Hodge-Arakelov theory* discussed in [HASurI], [HASurII], the main theorem consists of a sort of *comparison isomorphism* [cf. [HASurI], Theorem A] between a certain subspace of the space of *global sections* of the pullback of an ample line bundle on an elliptic curve to the *universal vectorial extension of the elliptic curve* and the space of *set-theoretic functions on the torsion points* of the elliptic curve. That is to say, the former space of sections contains, in a natural way, the space of *holomorphic* sections of the ample line bundle on the elliptic curve, while the latter space of functions may be thought of as a sort of “discrete approximation” of the space of *real analytic* functions on the elliptic curve [cf. the discussion of [HASurI], §1.3.2, §1.3.4]. In this context, the “**Gaussian poles**” [cf. the discussion of [HASurI], §1.1] arise as a measure of the *discrepancy of integral structures* between these two spaces in a neighborhood of the divisor at infinity of
 
 <!-- page 34 -->
 the moduli stack of elliptic curves, hence may be thought of as a sort of “*analytic torsion at the divisor at infinity*” [cf. the discussion of [HASurI], §1.2].
@@ -1051,7 +1056,7 @@ $$h \approx \log(\mathfrak{q}^{l^2}) \leq h^{1/2} \cdot \log(l) \leq 16 \cdot \d
 
 Indeed, since, by (P5),  $E_F$  has *bad multiplicative reduction* at some valuation  $\in \mathbb{V}_{\text{mod}}^{\text{bad}} \neq \emptyset$ , (P6) follows formally from (P2), (P4), and [GenEll], Lemma 3.1, (iii) [cf. the proof of the final portion of [GenEll], Theorem 3.8].
 
-Now it follows *formally* from (P1), (P2), (P5), and (P6) that, if one takes “ $\overline{F}$ ” to be  $\overline{\mathbb{Q}}$ , “ $F$ ” to be the number field  $F$  of the above discussion, “ $X_F$ ” to be the once-punctured elliptic curve associated to  $E_F$ , “ $l$ ” to be the prime number  $l$  of the above discussion, and “ $\mathbb{V}_{\text{mod}}^{\text{bad}}$ ” to be the set  $\mathbb{V}_{\text{mod}}^{\text{bad}}$  of (P5), then there exist data “ $\underline{C}_K$ ”, “ $\underline{\mathbb{V}}$ ”, and “ $\underline{\epsilon}$ ” such that *all of the conditions of [IUTChI, Definition 3.1, (a), (b), (c), (d), (e), (f), are satisfied*, and, moreover, that
+Now it follows *formally* from (P1), (P2), (P5), and (P6) that, if one takes “ $\overline{F}$ ” to be  $\overline{\mathbb{Q}}$ , “ $F$ ” to be the number field  $F$  of the above discussion, “ $X_F$ ” to be the once-punctured elliptic curve associated to  $E_F$ , “ $l$ ” to be the prime number  $l$  of the above discussion, and “ $\mathbb{V}_{\text{mod}}^{\text{bad}}$ ” to be the set  $\mathbb{V}_{\text{mod}}^{\text{bad}}$  of (P5), then there exist data “ $\underline{C}_K$ ”, “ $\underline{\mathbb{V}}$ ”, and “ $\underline{\epsilon}$ ” such that *all of the conditions of [IUTchI], Definition 3.1, (a), (b), (c), (d), (e), (f), are satisfied*, and, moreover, that
 
 (P7) *the resulting initial  $\Theta$ -data*
 

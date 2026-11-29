@@ -1,0 +1,81 @@
+name = "mochizuki-abc"
+version = "0.1.0"
+defaultTargets = ["MochizukiABC", "ABCAudit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.32.0"
+
+[[require]]
+name = "ExpEst"
+git = "https://github.com/yygotm/expest-section5-lean"
+rev = "858d1715ab1bc1d1ecb01c19c330b9f4be8b1861"
+subDir = "formalization/claude"
+
+[[require]]
+name = "abc"
+git = "https://github.com/conao3/lean-abcbound"
+rev = "8ed08da1fac8268b64014e155874b91263acbad3"
+
+[[require]]
+name = "IUTLeanReference"
+git = "https://github.com/Krakaur/iut-lean-reference"
+rev = "ac713c9e1cb1d1582d16f092e85c7d6658aa3cac"
+
+[[require]]
+name = "lean-demo"
+git = "https://github.com/sfingali/joshi-abc-formalization"
+rev = "645d91d561c8fd572af68d8e2be316e7cd5f4e4d"
+subDir = "lean"
+
+[[require]]
+name = "ABC3"
+git = "https://github.com/aniimura/ABC"
+rev = "997922aa07e69f22f65dd8970f75f6d7f04165bf"
+subDir = "lean"
+
+[[require]]
+name = "iut_lean"
+git = "https://github.com/Takkun-kohinata/IUT_LEAN"
+rev = "9d56c46db270896876a83a484f857a7186a2a8bf"
+
+[[require]]
+name = "iut"
+path = "vendor/iut"
+
+[[lean_lib]]
+name = "MochizukiABC"
+
+[[lean_lib]]
+name = "PilotModels"
+srcDir = "vendor/Gogopex"
+globs = ["PilotModels.+"]
+
+[[lean_lib]]
+name = "LeanFormal"
+srcDir = "vendor/DrAbx123"
+globs = ["LeanFormal.+"]
+
+[[lean_lib]]
+name = "M3"
+srcDir = "vendor/Urahigashi"
+globs = ["M3.+"]
+
+[[lean_lib]]
+name = "ExpEstGPT"
+srcDir = "vendor/Shimizu"
+globs = ["ExpEstGPT.+"]
+
+[[lean_lib]]
+name = "Check"
+srcDir = "audit"
+
+[[lean_lib]]
+name = "ABCAudit"
+
+# Upstream declares MyProof as a library but ships these three standalone modules.
+[[lean_lib]]
+name = "JoshiNumerics"
+srcDir = ".lake/packages/lean-demo/lean"
+roots = ["JoshiGaussian", "JoshiBounds", "JoshiTilde"]

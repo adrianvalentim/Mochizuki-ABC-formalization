@@ -1,0 +1,22 @@
+name = "iutlean-comparison"
+defaultTargets = ["CompareVojta", "Audit"]
+
+[[require]]
+name = "IUT"
+git = "https://github.com/adamrsophie/IUTLean"
+rev = "4e783da1ac2bf22ae19917556923bcd1d1111b89"
+
+[[lean_lib]]
+name = "SharedStatement"
+srcDir = "../.."
+roots = ["MochizukiABC.Statement"]
+
+[[lean_lib]]
+name = "CompareVojta"
+
+[[lean_lib]]
+name = "Check"
+srcDir = "../../audit"
+
+[[lean_lib]]
+name = "Audit"

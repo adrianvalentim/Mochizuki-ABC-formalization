@@ -4,6 +4,14 @@ This repository holds the full text of Shinichi Mochizuki's four papers on **Int
 Theory** (IUT). These papers are his claimed proof of the abc conjecture. The versions here are the latest
 ones on his RIMS website, retrieved on 2026-11-25. He has not revised the four papers since December 2020.
 
+## Lean formalization
+
+The Lean project derives classical abc for coprime positive integers from a precisely stated
+variant of IUT III, Corollary 3.12. Establishing that variant for every initial Θ-datum remains
+open. The project also checks how independently written formalizations of the pilot inequality,
+the arithmetic target and the explicit estimates agree. [Build instructions and theorem map](lean/README.md)
+· [Survey of formalization attempts](lean/SOURCES.md)
+
 ## Which file to read
 
 | Folder | What it is | Use it for |

@@ -1,0 +1,103 @@
+# Mochizuki's claimed proof of the abc conjecture (Inter-universal Teichmüller Theory I–IV)
+
+This repository holds the full text of Shinichi Mochizuki's four papers on **Inter-universal Teichmüller
+Theory** (IUT). These papers are his claimed proof of the abc conjecture. The versions here are the latest
+ones on his RIMS website, retrieved on 2026-11-25. He has not revised the four papers since December 2020.
+
+## Which file to read
+
+| Folder | What it is | Use it for |
+|---|---|---|
+| `markdown/` | Markdown with LaTeX math, one file per paper, with a `<!-- page N -->` marker before each PDF page. The figures (Hodge theaters, the log-theta-lattice and others) are images in `markdown/figures/`, linked where they appear, with their captions as text. | **Reading by an AI or a person.** Formulas are in LaTeX, and headings and theorem labels are kept. |
+| `text/` | The PDFs' exact text layer, one file per paper, with `===== page N =====` markers | **Checking exact wording.** Every character is Mochizuki's, but subscripts, fractions and diagrams are flattened. |
+| `pdf/` | The original PDFs from his website | **The authoritative text.** Check here whenever the other two disagree. |
+| `revisions.md` | All 101 of Mochizuki's revision notes for these papers (2012–2020), newest first | Seeing what changed between versions. |
+
+> **Work in progress (2026-11-29):** `markdown/` so far has only IUT IV, without its two figures. The
+> Markdown for IUT I–III, and a version of IV with figures, is being generated and will be added here.
+> Until then, `text/` and `pdf/` have all four papers in full.
+
+The Markdown was produced by OCR, not by Mochizuki, so it can be wrong. In tests it was accurate on ordinary
+prose and formulas but sometimes misread rare symbols. For example, $\mathfrak{q}^{\forall}$ came out as
+$\mathfrak{q}^{\vee}$, and the $\nmid$ in $\mathfrak{q}^{\nmid 2}$ came out as $\uparrow$. It also silently
+fixed a typo ("neceesary"). Before relying on a symbol, check it against `text/` or the PDF.
+
+## The papers
+
+| # | Title | Pages | Latest version | Published |
+|---|---|---|---|---|
+| I | Inter-universal Teichmüller Theory I: Construction of Hodge Theaters | 186 | 2020-05-18 | Publ. RIMS 57 (2021), 3–207 |
+| II | Inter-universal Teichmüller Theory II: Hodge-Arakelov-theoretic Evaluation | 174 | 2020-12-23 | Publ. RIMS 57 (2021), 209–401 |
+| III | Inter-universal Teichmüller Theory III: Canonical Splittings of the Log-theta-lattice | 199 | 2020-05-18 | Publ. RIMS 57 (2021), 403–626 |
+| IV | Inter-universal Teichmüller Theory IV: Log-volume Computations and Set-theoretic Foundations | 87 | 2020-04-22 | Publ. RIMS 57 (2021), 627–723 |
+
+- Sources: `https://www.kurims.kyoto-u.ac.jp/~motizuki/Inter-universal%20Teichmuller%20Theory%20{I,II,III,IV}.pdf`,
+  linked from his [papers page](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html).
+- The "latest version" dates come from that page and his [news page](https://www.kurims.kyoto-u.ac.jp/~motizuki/news-english.html).
+  They match the PDFs' own metadata ("TeX output 2020.05.18", "2020.12.23", "2020.04.22"). The last change to
+  II (2020-12-23) only undid a small edit from 2020-12-12, so the four papers have been unchanged in
+  substance since May 2020.
+- The website versions are the author's own latest versions. They may differ slightly from the typeset
+  journal versions in PRIMS. The page ranges above come from Mochizuki's
+  [list of papers](https://www.kurims.kyoto-u.ac.jp/~motizuki/list-of-papers.pdf).
+
+## Where the abc conjecture appears
+
+- **IUT IV, Introduction, Theorem A (p. 3)** states the main Diophantine inequality, which is Vojta's
+  conjecture for hyperbolic curves. The text says that the abc conjecture and the Szpiro conjecture follow
+  as special cases.
+- **IUT IV, §2 "Diophantine Inequalities" (pp. 40–66)** derives it. In Mochizuki's words, §2 combines
+  "Theorem 1.10 with the theory of [GenEll] to give a proof of the ABC Conjecture". Corollary 2.2 builds
+  the initial Θ-data. Corollary 2.3 (pp. 54–55) is Theorem A, and its proof reduces to [GenEll], Theorem 2.1.
+- **IUT IV, Theorem 1.10** is the log-volume estimate that feeds §2. It rests on **IUT III, Corollary 3.12**
+  (the main inequality of the theory, also Theorem B in IUT III's introduction). IUT I and II build the
+  objects and algorithms that III uses.
+
+## Status: the proof is disputed
+
+The papers were first posted on 2012-08-30 and published in PRIMS in 2021. The proof is not generally
+accepted. In March 2018 Peter Scholze and Jakob Stix discussed it with Mochizuki and Yuichiro Hoshi at RIMS.
+In their reports (May and August 2018), Scholze and Stix concluded that the argument behind Corollary 3.12
+of IUT III does not work. Mochizuki rejects their objection. His
+[March 2018 discussions page](https://www.kurims.kyoto-u.ac.jp/~motizuki/IUTch-discussions-2018-03.html)
+has both sides' documents: his report, the two reports by "the other participants", and his replies.
+
+Mochizuki's later writing explains and defends the theory but does not change the four papers. All of it
+is linked from his [papers](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html) and
+[news](https://www.kurims.kyoto-u.ac.jp/~motizuki/news-english.html) pages:
+
+- *Explicit Estimates in Inter-universal Teichmüller Theory* (with Fesenko, Hoshi, Minamide and Porowski),
+  Kodai Math. J. 45 (2022), 175–236. It gives explicit numerical forms of the inequalities.
+- *On the Essential Logical Structure of Inter-universal Teichmüller Theory in Terms of Logical AND/OR
+  Relations*, revised 2024-03-24. It is his account of the proof's logic.
+- A report on "a certain series of preprints" (2024-03) and a report on the current situation around IUT
+  (2025-10, typo fixes on 2025-10-28).
+- Slides "Formalization of IUT" from the Workshop on AI and Theorem Provers in Mathematics, posted 2026-04-08.
+
+## What the papers depend on
+
+IUT relies heavily on Mochizuki's earlier papers. The ones cited most, as listed in the bibliographies of
+IUT I and IV, are:
+
+- [GenEll] *Arithmetic Elliptic Curves in General Position*, used in the final step to abc
+- [EtTh] *The Étale Theta Function and its Frobenioid-theoretic Manifestations*
+- [FrdI] and [FrdII] *The Geometry of Frobenioids I* and *II*
+- [AbsTopI], [AbsTopII] and [AbsTopIII] *Topics in Absolute Anabelian Geometry I–III*
+- [SemiAnbd] *Semi-graphs of Anabelioids*
+- [CombGC] *A Combinatorial Version of the Grothendieck Conjecture*
+
+All of these are on the same papers page. They are **not** included here.
+
+## How this folder was made
+
+- PDFs: downloaded unchanged from the URLs above.
+- `markdown/`: [Marker](https://github.com/datalab-to/marker) 2.2.0 in `accurate` mode. Every page was
+  read by the Surya OCR 2.5 vision model, run locally through llama.cpp b12751. Marker cut the figures out
+  as images. Page separators were then turned into `<!-- page N -->` comments. Citation keys the OCR
+  misspelled (e.g. `[IUtTchIII]`) or swapped (e.g. `[IUTchI]` for `[IUTchIII]`) were corrected against the
+  exact text of the same page. A key was changed only when the PDF page settled which key it had to be.
+- Checking: each Markdown page was compared with the exact text of the same PDF page (shared words and
+  citation counts) to catch dropped text or OCR loops.
+- `text/`: PyMuPDF `page.get_text("text")`, page by page.
+- `revisions.md`: the 101 `*-iu-teich*-revisions.txt` files linked from his news page, converted from
+  Shift_JIS to UTF-8.

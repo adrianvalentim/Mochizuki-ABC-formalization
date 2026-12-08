@@ -60,7 +60,7 @@ and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi)
     for the pilot deficit $\Delta$ and proves that a weakened sublinear bound
     $\Delta \le t\,h(\ell + 9)$ at even *one* selected auxiliary prime per sufficiently high
     Legendre point is **logically equivalent** to the bounded-degree tripod height inequality
-    $h_{\mathrm{can}}(\lambda) \le (1 + \varepsilon)(\operatorname{logDiff}(\lambda) + \operatorname{logCond}(\lambda)) + B$
+    $h_{\mathrm{can}}(\lambda) \le (1 + \varepsilon)(\mathrm{logDiff}(\lambda) + \mathrm{logCond}(\lambda)) + B$
     on compactly bounded sets (which implies classical *abc*).
   * **Formal audit of Mochizuki's 2019–2020 Step (xi) revisions**
     ([`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean), 56 audited declarations; writeup in
@@ -83,7 +83,7 @@ and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi)
     * **Exact height-excess range** ([`ExactHeightRange.lean`](lean/MochizukiABC/ExactHeightRange.lean)):
       in any fixed compact set and degree range, sufficiently high points satisfy exact comparison
       at every selected prime $\ell$ with
-      $h_{\mathrm{can}}(x) \le \operatorname{logDiff}(x) + \operatorname{logCond}(x) + h/(6\ell)$.
+      $h_{\mathrm{can}}(x) \le \mathrm{logDiff}(x) + \mathrm{logCond}(x) + h/(6\ell)$.
     * **Unbounded families with canonical containment failure**
       ([`CanonicalFamily.lean`](lean/MochizukiABC/CanonicalFamily.lean),
       [`FullPilotRecovery.lean`](lean/MochizukiABC/FullPilotRecovery.lean),
@@ -105,7 +105,7 @@ and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi)
 
 Closing the formalization to an unconditional proof of *abc* reduces to proving **one** uniform
 estimate on the remaining points—specifically, points whose canonical height exceeds
-$\operatorname{logDiff}(x) + \operatorname{logCond}(x) + h/(6\ell)$ at every selected prime $\ell$.
+$\mathrm{logDiff}(x) + \mathrm{logCond}(x) + h/(6\ell)$ at every selected prime $\ell$.
 In Lean, any of the following proved-equivalent (or sufficient) goals would finish the proof:
 
 * `Iut.Cor312VariantHolds` — the designated-label Corollary 3.12 inequality for every initial

@@ -6,7 +6,7 @@ things stand, see the [repository README](../README.md).*
 The main conditional result, `MochizukiABC.abc_of_variant`, derives the Masser–Oesterlé *abc*
 conjecture from a precisely stated variant of IUT III, Corollary 3.12. For every real $\varepsilon > 0$
 there is a constant $C$ depending only on $\varepsilon$ such that every pair of coprime positive
-integers $a$ and $b$, with $c = a + b$, satisfies $c \le C \cdot \operatorname{rad}(abc)^{1+\varepsilon}$,
+integers $a$ and $b$, with $c = a + b$, satisfies $c \le C \cdot \mathrm{rad}(abc)^{1+\varepsilon}$,
 where the radical is the product of the distinct prime divisors.
 
 ```lean
@@ -79,7 +79,7 @@ satisfies
 
 $$
  h_{\rm can}(\lambda)\le(1+\varepsilon)
-   (\operatorname{logDiff}(\lambda)+\operatorname{logCond}(\lambda))+B .
+   (\mathrm{logDiff}(\lambda)+\mathrm{logCond}(\lambda))+B .
 $$
 
 Here $h_{\rm can}$ is the logarithmic Weil height. On $K$, it differs from $h/6$ by a bounded
@@ -95,7 +95,7 @@ general lower bound for $M$ in terms of $h$ remains unproved.
 
 There is an unconditional two-sided estimate. For fixed degree and any $t > 0$, at every
 sufficiently high point and every selected prime the finite shell mass satisfies
-$|M - (\operatorname{logDiff}(\lambda) + \operatorname{logCond}(\lambda))| \le th$. The estimate is
+$|M - (\mathrm{logDiff}(\lambda) + \mathrm{logCond}(\lambda))| \le th$. The estimate is
 uniform even as the field varies. Consequently, for a sublinear height bound, being able to select
 one successful prime is equivalent to obtaining the bound at every selected prime.
 [Two-sided shell estimate](MochizukiABC/ShellUpper.lean)
@@ -252,7 +252,7 @@ The same signed estimate holds over number fields. Write $B_x(u)$ for the weight
 multiplicative places of the Legendre curve. A place above $p$ contributes its local degree divided
 by the field degree, times
 
-$$\frac{\operatorname{ord}_w(q_w)}{e_w}\log p
+$$\frac{\mathrm{ord}_w(q_w)}{e_w}\log p
       - 6\max\{\log p,\log(u/2)\}.$$
 
 At such a place the Tate order is exactly twice the integral cusp depth computed from $\lambda$ and
@@ -263,17 +263,17 @@ identity $B_x(u) = 2B(u)$ holds at every scale.
 
 For each compactly bounded $K$, degree bound $d$, and $\varepsilon > 0$, there are $t > 0$ and $C$
 such that every $x$ in this family with $B_x(th/10) \le th$ satisfies
-$h_{\rm can}(x) \le (1 + \varepsilon)(\operatorname{logDiff}(x) + \operatorname{logCond}(x)) + C$.
+$h_{\rm can}(x) \le (1 + \varepsilon)(\mathrm{logDiff}(x) + \mathrm{logCond}(x)) + C$.
 To deduce classical *abc* it suffices to show, for each $K$, each degree bound $d$, and every
 $t > 0$, that all sufficiently high remaining points with $B_x(th/10) > th$ satisfy
-$h \le 6(\operatorname{logDiff}(x) + \operatorname{logCond}(x)) + th$. When the excess is small,
+$h \le 6(\mathrm{logDiff}(x) + \mathrm{logCond}(x)) + th$. When the excess is small,
 Lean constructs an admissible prime in $[th/10, th]$.
 [Local signed inequality](MochizukiABC/LocalPoleComparison.lean) · [Canonical height bound and residual implication](MochizukiABC/PoleComparisonReduction.lean)
 
 At unit scale $B_x(1) = h - h_2 - 6R$, where $h_2$ is the dyadic contribution and $R$ is the
 weighted odd radical. This radical descends exactly to the odd cusp places of $\mathbf Q(\lambda)$
 and satisfies
-$\operatorname{logCond}(x) - \log 2 \le R \le \operatorname{logCond}(x) + \operatorname{logDiff}(x)$,
+$\mathrm{logCond}(x) - \log 2 \le R \le \mathrm{logCond}(x) + \mathrm{logDiff}(x)$,
 including at wildly ramified places. For $u \ge 1$ the difference $B_x(1) - B_x(u)$ lies in
 $[0, 6u]$.
 [Descent of the weighted radical](MochizukiABC/OddTateRadical.lean) · [Scale dependence](MochizukiABC/TripodPoleBalance.lean)
@@ -318,7 +318,7 @@ these points.
 [Prime-sum triples and cancellation](MochizukiABC/PrimeSumCancellation.lean)
 
 The exact comparison holds in a range that allows a positive excess of canonical height. Write
-$A = \operatorname{logDiff}(x) + \operatorname{logCond}(x)$. For fixed $K, d$ and sufficiently
+$A = \mathrm{logDiff}(x) + \mathrm{logCond}(x)$. For fixed $K, d$ and sufficiently
 large $h$, any selected prime $\ell$ with $h_{\rm can}(x) \le A + h/(6\ell)$ gives exact $q$-pilot
 volume recovery in the unit-induced Kummer model and the designated-label inequality. The proof
 retains the $1/\ell$ correction in the Gaussian coefficient and absorbs the omitted $\log(2\ell)$
@@ -385,7 +385,7 @@ from an adelic region in the designated hull is $\max(0, \Delta)$ and is attaine
 unit-induced Kummer lattice model, the minimum over actual transported outputs is
 $\max(0, \Delta + G)$ for each choice of links. One explicit archimedean contraction of the maximal
 log-shell hull attains this minimum simultaneously for all transports and preserves every finite
-packet. With $A = \operatorname{logDiff}(x) + \operatorname{logCond}(x)$, the signed deficits
+packet. With $A = \mathrm{logDiff}(x) + \mathrm{logCond}(x)$, the signed deficits
 $4\Delta/(\ell + 5)$ and $4(\Delta + G)/(\ell + 5)$ both equal $h_{\rm can}(x) - A + o(h)$. Thus
 the normalized minimum transport error is $\max(0, h_{\rm can}(x) - A) + o(h)$, uniformly over the
 selection window for fixed $K, d$.

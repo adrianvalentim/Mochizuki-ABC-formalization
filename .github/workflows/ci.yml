@@ -1,0 +1,169 @@
+name: Lean CI & Audits
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  docs-and-hygiene:
+    name: Docs & sorry hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check zero sorry in MochizukiABC and audit files
+        run: |
+          if grep -rnE '\bsorry\b' lean/MochizukiABC/ lean/ABCAudit.lean lean/compare/iutlean/CompareVojta.lean lean/compare/iutlean/Audit.lean; then
+            echo "ERROR: Found sorry in audited Lean files."
+            exit 1
+          fi
+
+      - name: Check relative Markdown links and GitHub MathJax compatibility
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, sys
+
+          docs = [
+              'README.md',
+              'CONTRIBUTING.md',
+              'STEP_XI_AUDIT.md',
+              'RESEARCH_DIRECTIONS.md',
+              'lean/README.md',
+              'lean/SOURCES.md',
+              'scripts/README.md',
+          ]
+          errors = []
+          for doc in docs:
+              p = pathlib.Path(doc)
+              text = p.read_text()
+              no_code = re.sub(r'`[^`]*`', '', text)
+              if r'\operatorname' in no_code:
+                  errors.append(f"{doc}: contains disallowed GitHub MathJax macro \\operatorname")
+              for m in re.finditer(r'\[([^\]]+)\]\(([^)]+)\)', text):
+                  target = m.group(2)
+                  if target.startswith(('http://', 'https://', '#')):
+                      continue
+                  path_part = target.split('#')[0].split('?')[0]
+                  resolved = (p.parent / path_part).resolve()
+                  if not resolved.exists():
+                      errors.append(f"{doc}: broken relative link {target}")
+          if errors:
+              for e in errors:
+                  print("ERROR:", e)
+              sys.exit(1)
+          print("All Markdown checks passed.")
+          EOF
+
+  detect-changes:
+    name: Detect Lean changes
+    runs-on: ubuntu-latest
+    outputs:
+      lean_main: ${{ steps.filter.outputs.lean_main }}
+      lean_compare: ${{ steps.filter.outputs.lean_compare }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "lean_main=true" >> "$GITHUB_OUTPUT"
+            echo "lean_compare=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+
+          if [ -z "$BASE" ] || [[ "$BASE" =~ ^0+$ ]]; then
+            echo "lean_main=true" >> "$GITHUB_OUTPUT"
+            echo "lean_compare=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only "$BASE" HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          LEAN_MAIN=false
+          LEAN_COMPARE=false
+
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              .github/workflows/ci.yml)
+                LEAN_MAIN=true
+                LEAN_COMPARE=true
+                ;;
+              lean/compare/iutlean/*)
+                LEAN_COMPARE=true
+                ;;
+              lean/MochizukiABC/Statement.lean|lean/audit/*)
+                LEAN_MAIN=true
+                LEAN_COMPARE=true
+                ;;
+              lean/README.md|lean/SOURCES.md)
+                ;;
+              lean/*)
+                LEAN_MAIN=true
+                ;;
+            esac
+          done <<< "$CHANGED"
+
+          echo "lean_main=$LEAN_MAIN" >> "$GITHUB_OUTPUT"
+          echo "lean_compare=$LEAN_COMPARE" >> "$GITHUB_OUTPUT"
+
+  lean-main:
+    name: Lean 4.32 build & ABCAudit
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Skip when no main Lean files changed
+        if: needs.detect-changes.outputs.lean_main != 'true'
+        run: echo "No main Lean files changed; skipping Lean 4.32 build."
+
+      - uses: actions/checkout@v4
+        if: needs.detect-changes.outputs.lean_main == 'true'
+
+      - uses: leanprover/lean-action@v1
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        with:
+          lake-package-directory: lean
+
+      - name: Kernel replay check (StepXIAudit)
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        working-directory: lean
+        run: lake env leanchecker MochizukiABC.StepXIAudit
+
+  lean-compare:
+    name: Lean 4.36 rational-Vojta audit
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Skip when no companion Lean files changed
+        if: needs.detect-changes.outputs.lean_compare != 'true'
+        run: echo "No companion Lean files changed; skipping Lean 4.36 build."
+
+      - uses: actions/checkout@v4
+        if: needs.detect-changes.outputs.lean_compare == 'true'
+
+      - uses: leanprover/lean-action@v1
+        if: needs.detect-changes.outputs.lean_compare == 'true'
+        with:
+          lake-package-directory: lean/compare/iutlean

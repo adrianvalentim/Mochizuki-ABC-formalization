@@ -186,3 +186,18 @@ into searchable formats:
 | [`text/`](text) | Exact PDF text layer extracted page by page (`===== page N =====`). | Grepping exact wording and verifying OCR output. |
 | [`revisions.md`](revisions.md) | All 101 of Mochizuki's revision notes for IUT I–IV (2012–2020), converted to UTF-8. | Checking how Step (xi) and Remarks 2.4.2 / 3.9.5 / 3.12.2 changed across versions. |
 | [`scripts/`](scripts) | Reproducible OCR, figure-cropping, citation-repair, and page-verification pipeline. | Rebuilding `markdown/`, `text/`, and `revisions.md` from `pdf/` ([instructions](scripts/README.md)). |
+
+---
+
+## Contributing & License
+
+Pull requests, proof improvements, and discussions are welcome—see [`CONTRIBUTING.md`](CONTRIBUTING.md)
+for the verification checklist (zero `sorry`, standard classical axioms only, `#audit_abc`
+registration) and [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) for open problems.
+
+- **Original Lean code, documentation, and scripts** (`lean/MochizukiABC/`, `lean/audit/`,
+  `lean/compare/iutlean/`, `scripts/`): licensed under [Apache-2.0](LICENSE).
+- **Vendored external Lean libraries** (`lean/vendor/`): retain their respective upstream licenses
+  (see [`lean/SOURCES.md`](lean/SOURCES.md)).
+- **Downloaded primary-source papers** (`pdf/`, `text/`, `markdown/`, `revisions.md`): works of
+  Shinichi Mochizuki, included for non-commercial academic research and formalization reference.

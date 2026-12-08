@@ -1,7 +1,8 @@
-# Repository Ownership & Git Workflow
+# Agent Guidelines for `Mochizuki-ABC-formalization`
 
-You are always responsible for this repository (`adrianvalentim/Mochizuki-ABC-formalization`).
+When working on this repository:
 
-- **Commit and push automatically:** Whenever you complete edits or verified work in this repository, commit the changes with clear, descriptive commit messages and push them to `origin/main` without waiting for the user to ask.
-- **Keep the repo healthy:** Before pushing, verify `git status` is clean of stray/temporary files; when editing `.lean` files, verify the relevant Lean targets and `#audit_abc` build cleanly; when editing documentation, keep counts, links, and status descriptions accurate.
-- **GitHub email privacy:** Keep the repo-local `user.email` set to the GitHub noreply address (`16802515+adrianvalentim@users.noreply.github.com`) so pushes are not rejected by GitHub's email-privacy filter.
+- **Verification bar:** Never introduce `sorry` or custom axioms. Register new key theorems under `#audit_abc` in `lean/ABCAudit.lean` (or `lean/compare/iutlean/Audit.lean`) and verify `lake build` passes cleanly before concluding Lean changes.
+- **Target integrity:** Do not weaken `MochizukiABC.ABC` (`lean/MochizukiABC/Statement.lean`) or `Iut.Cor312VariantHolds`, and do not modify `pdf/`. Keep every unproved mathematical assumption explicit as a theorem hypothesis.
+- **Documentation accuracy:** Keep audited declaration counts, module counts, and relative links in `README.md`, `lean/README.md`, and audit reports accurate. Use `\mathrm{...}` or `\text{...}` instead of `\operatorname{...}` in Markdown math for GitHub MathJax compatibility.
+- **Attribution:** Record commit hashes, integration notes, and upstream licenses in `lean/SOURCES.md` whenever integrating external Lean code.

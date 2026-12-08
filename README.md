@@ -8,7 +8,16 @@ ones on his RIMS website, retrieved on 2026-11-25. He has not revised the four p
 
 The Lean project derives classical abc for coprime positive integers from a precisely stated
 variant of IUT III, Corollary 3.12. Establishing that variant for every initial Θ-datum remains
-open. The project also checks how independently written formalizations of the pilot inequality,
+open. A weaker sufficient condition asks for one auxiliary prime per sufficiently high
+Legendre point with normalized pilot deficit sublinear in the point height. Lean proves
+that this condition is equivalent to the bounded-degree tripod height inequality on
+compactly bounded sets. The proof accounts for the normalized discriminant and conductor
+of the field of the Legendre parameter. Lean proves exact comparison on an unbounded family of rational points with
+prime denominator. More generally, in any fixed compact set and degree range,
+a sufficiently high point admits exact comparison at each selected prime $\ell$
+for which the Weil height exceeds the log-different plus log-conductor by at most
+$h/(6\ell)$, where $h$ is the Legendre height. The uniform height inequality remains open.
+The project also checks how independently written formalizations of the pilot inequality,
 the arithmetic target and the explicit estimates agree. [Build instructions and theorem map](lean/README.md)
 · [Survey of formalization attempts](lean/SOURCES.md)
 

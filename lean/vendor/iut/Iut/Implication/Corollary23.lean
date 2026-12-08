@@ -53,14 +53,14 @@ lemma DiscrepancyLE.of_finite {α : Type*} {f g : α → ℝ} {s : Set α} (hs :
 
 variable {T : Genl.HeightTheory}
 
-/-- **Corollary 2.3, statement (ii) of [GenEll], Theorem 2.1**: for every compactly
-bounded subset `K` of the tripod, every `d` and every `ε > 0`, the inequality
-`ht_{ω_ℙ(C)} ≲ (1 + ε)·(log-diff_ℙ + log-cond_C)` holds on `K ∩ U_ℙ(ℚ̄)^{≤d}`. -/
-theorem statementII_of_cor312 {P : Corollary312VariantData.{u} → Prop}
+/-- Northcott finiteness and the Legendre height comparison extend a height
+bound off the exceptional set, above any cutoff, to statement (ii). -/
+theorem statementII_of_eventualHeightBound
     (I : ∀ (K : T.CBS) (d : ℕ), Corollary22Inputs T K d)
-    (ex : ∀ K d, ThetaDataExistence P (I K d))
-    (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
-    (h312 : ∀ X : Corollary312VariantData.{u}, P X → Corollary312Variant X) :
+    (bound : ∀ (K : T.CBS) (d : ℕ), 1 ≤ d → ∀ ε : ℝ, 0 < ε →
+      ∃ H C : ℝ, ∀ x ∈ T.cbsSet K ∩ T.ptLE T.tripod d, x ∉ (I K d).excCore →
+        H < (I K d).h x → (I K d).h x / 6 ≤
+          (1 + ε) * (T.logDiff T.tripod x + T.logCond T.tripod x) + C) :
     T.StatementII := by
   intro d ε hε K
   rcases Nat.eq_zero_or_pos d with hd0 | hd
@@ -68,36 +68,22 @@ theorem statementII_of_cor312 {P : Corollary312VariantData.{u} → Prop}
     exact DiscrepancyLE.empty
   set S := T.cbsSet K ∩ T.ptLE T.tripod d with hS
   set Id := I K d with hId
-  -- the threshold and the finite exceptional set
-  have hδ1 : (1 : ℝ) ≤ deltaBound d := by
-    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    unfold deltaBound; linarith
-  set H : ℝ := max (Id.threshold cheb)
-    (max (((60 * deltaBound d) ^ 2 * (2 * deltaBound d + 4) / ε) ^ 4) 1) with hH
+  obtain ⟨H, C, hbound⟩ := bound K d hd ε hε
   set Exc : Set (T.Pt T.tripod) :=
     (Id.excCore ∩ S) ∪ {x | x ∈ S ∧ Id.h x ≤ H} with hExc
   have hExc_fin : Exc.Finite := Id.excCore_finite.union (Id.northcott H)
   -- on `S ∖ Exc`, Corollary 2.2 gives the inequality with a uniform number
   have hgood : Id.h ≲[S \ Exc]
       (6 * (1 + ε)) • (T.logDiff T.tripod + T.logCond T.tripod) := by
-    refine ⟨6 * (40 * pnt.η + Id.B / 3), fun x hx => ?_⟩
+    refine ⟨6 * C, fun x hx => ?_⟩
     obtain ⟨hxS, hxE⟩ := hx
     have hxe : x ∉ Id.excCore := fun h => hxE (Or.inl ⟨h, hxS⟩)
     have hxH : H < Id.h x := by
       by_contra hle
       exact hxE (Or.inr ⟨hxS, not_lt.mp hle⟩)
-    have hth : Id.threshold cheb ≤ Id.h x := (le_max_left _ _).trans hxH.le
-    obtain ⟨hc2, _, hnn⟩ := Id.c2 hd (ex K d) cheb pnt h312 x hxS hxe hth
-    have hεE : epsilonE (deltaBound d) (Id.h x) ≤ ε := by
-      apply epsilonE_le hδ1 hε
-      · exact ((le_max_left _ _).trans (le_max_right _ _)).trans hxH.le
-      · exact ((le_max_right _ _).trans (le_max_right _ _)).trans hxH.le
-    have : (1 + epsilonE (deltaBound d) (Id.h x)) *
-        (T.logDiff T.tripod x + T.logCond T.tripod x) ≤
-        (1 + ε) * (T.logDiff T.tripod x + T.logCond T.tripod x) :=
-      mul_le_mul_of_nonneg_right (by linarith) hnn
+    have h := hbound x hxS hxe hxH
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-    linarith
+    linarith only [h]
   -- `ht ≲ (1/6)·h` on `K`, hence on `S ∖ Exc`
   have hht : T.htCan T.tripod ≲[S \ Exc] (1 / 6 : ℝ) • Id.h :=
     (Id.htCan_equiv.ge).mono fun x hx => hx.1.1
@@ -113,5 +99,48 @@ theorem statementII_of_cor312 {P : Corollary312VariantData.{u} → Prop}
     · exact Or.inr h
     · exact Or.inl ⟨hx, h⟩
   exact (hcomb.union (DiscrepancyLE.of_finite hExc_fin)).mono hsub
+
+/-- A pilot error `κ(K,d)(ℓ+9)` gives (ii) of [GenEll], Theorem 2.1.
+The resulting height discrepancy is constant on each compact set and degree range. -/
+theorem statementII_of_pilotComparisonWithError {P : T.CBS → ℕ → Corollary312VariantData.{u} → Prop}
+    (I : ∀ (K : T.CBS) (d : ℕ), Corollary22Inputs T K d)
+    (ex : ∀ K d, ThetaDataExistence (P K d) (I K d))
+    (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
+    (κ : T.CBS → ℕ → ℝ) (hκ : ∀ K d, 0 ≤ κ K d)
+    (hcomp : ∀ K d X, P K d X → PilotComparisonWithError (κ K d) X) :
+    T.StatementII := by
+  apply statementII_of_eventualHeightBound I
+  intro K d hd ε hε
+  let Id := I K d
+  have hδ1 : (1 : ℝ) ≤ deltaBound d := by
+    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    unfold deltaBound; linarith
+  let H : ℝ := max (Id.threshold cheb)
+    (max (((60 * deltaBound d) ^ 2 * (2 * deltaBound d + 4) / ε) ^ 4) 1)
+  refine ⟨H, 40 * (pnt.η + κ K d) + Id.B / 3, fun x hxS hxe hxH => ?_⟩
+  have hth : Id.threshold cheb ≤ Id.h x := (le_max_left _ _).trans hxH.le
+  obtain ⟨hc2, _, hnn⟩ := Id.c2_with_error hd (ex K d) cheb pnt (hκ K d) (hcomp K d) x hxS hxe hth
+  have hεE : epsilonE (deltaBound d) (Id.h x) ≤ ε := by
+    apply epsilonE_le hδ1 hε
+    · exact ((le_max_left _ _).trans (le_max_right _ _)).trans hxH.le
+    · exact ((le_max_right _ _).trans (le_max_right _ _)).trans hxH.le
+  have : (1 + epsilonE (deltaBound d) (Id.h x)) *
+      (T.logDiff T.tripod x + T.logCond T.tripod x) ≤
+      (1 + ε) * (T.logDiff T.tripod x + T.logCond T.tripod x) :=
+    mul_le_mul_of_nonneg_right (by linarith) hnn
+  linarith
+
+/-- **Corollary 2.3, statement (ii) of [GenEll], Theorem 2.1**: for every compactly
+bounded subset `K` of the tripod, every `d` and every `ε > 0`, the inequality
+`ht_{ω_ℙ(C)} ≲ (1 + ε)·(log-diff_ℙ + log-cond_C)` holds on `K ∩ U_ℙ(ℚ̄)^{≤d}`. -/
+theorem statementII_of_cor312 {P : Corollary312VariantData.{u} → Prop}
+    (I : ∀ (K : T.CBS) (d : ℕ), Corollary22Inputs T K d)
+    (ex : ∀ K d, ThetaDataExistence P (I K d))
+    (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
+    (h312 : ∀ X : Corollary312VariantData.{u}, P X → Corollary312Variant X) :
+    T.StatementII :=
+  statementII_of_pilotComparisonWithError (P := fun _ _ => P) I ex cheb pnt
+    (fun _ _ => 0) (fun _ _ => le_refl _) (fun _ _ X hX =>
+      (pilotComparisonWithError_zero X).2 (h312 X hX))
 
 end Iut

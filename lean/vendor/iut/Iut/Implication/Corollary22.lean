@@ -341,6 +341,18 @@ structure Corollary22Inputs (K : T.CBS) (d : ℕ) where
 
 variable {T}
 
+/-- A theta datum at the specified point and auxiliary prime, with the arithmetic
+certificate and local estimates needed by Theorem 1.10. -/
+def ThetaDataAtPrime (P : Corollary312VariantData.{u} → Prop)
+    {K : T.CBS} {d : ℕ} (I : Corollary22Inputs T K d)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d) (ℓ : ℕ) : Prop :=
+    ∃ (X : Corollary312VariantData.{u}) (inv : Theorem110Invariants X), P X ∧
+      Theorem110Certificate inv ∧ Nonempty inv.LocalEstimate ∧ X.ℓ = ℓ ∧ X.dmod ≤ d ∧
+      X.qPilot.logQ = (I.localData x hx).heightOther 2 ℓ ∧
+      T.logDiff T.tripod x = inv.logDtpd ∧
+      inv.logFtpd ≤ T.logCond T.tripod x ∧
+      T.logCond T.tripod x ≤ inv.logFtpd + Real.log (2 * ℓ)
+
 /-- **Existence of suitable initial Θ-data** ((P7) in the proof of Corollary 2.2): for a
 point `x` outside the exceptional set and a prime `ℓ ≥ 7` satisfying (P2), (P3), (P5),
 (P6), there are initial Θ-data with prime `ℓ` in the situation of Theorem 1.10 — i.e.
@@ -366,12 +378,7 @@ structure ThetaDataExistence (P : Corollary312VariantData.{u} → Prop)
       ((I.localData x hx).hv v : ℝ) < Real.sqrt (I.h x)) →
     (∃ v ∈ (I.localData x hx).bad, (I.localData x hx).p v ≠ 2 ∧ (I.localData x hx).p v ≠ ℓ) →
     I.SL2Image x ℓ →
-    ∃ (X : Corollary312VariantData.{u}) (inv : Theorem110Invariants X), P X ∧
-      Theorem110Certificate inv ∧ Nonempty inv.LocalEstimate ∧ X.ℓ = ℓ ∧ X.dmod ≤ d ∧
-      X.qPilot.logQ = (I.localData x hx).heightOther 2 ℓ ∧
-      T.logDiff T.tripod x = inv.logDtpd ∧
-      inv.logFtpd ≤ T.logCond T.tripod x ∧
-      T.logCond T.tripod x ≤ inv.logFtpd + Real.log (2 * ℓ)
+    ThetaDataAtPrime P I x hx ℓ
 
 namespace Corollary22Inputs
 
@@ -383,23 +390,56 @@ noncomputable def threshold (cheb : ChebyshevBound) : ℝ :=
     (max ((I.B + 11 + 2 * deltaBound d) ^ 4 + 1)
       (((60 * deltaBound d) ^ 2 * (2 * deltaBound d + 4)) ^ 4 + 1))
 
-/-- **Corollary 2.2(ii), the inequality (C2)**: outside the exceptional set and above the
-threshold, `(1/6)·log(q_∀(x)) ≤ (1 + ε_E)·(log-diff_X(x) + log-cond_D(x)) + C_K` with
-`C_K = 40·η_prm + B_K/3`, `ε_E ≤ 1`, and `log-diff_X(x) + log-cond_D(x) ≥ 0`. -/
-theorem c2 {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
-    (ex : ThetaDataExistence P I) (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
-    (h312 : ∀ X : Corollary312VariantData.{u}, P X → Corollary312Variant X)
-    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d) (hxe : x ∉ I.excCore)
+/-- Conditions (P1)–(P3) on the auxiliary prime, including the two sides of the
+size window. The remaining admissibility properties follow above the threshold. -/
+structure PrimeSelection (L : LocalHeightData) (δ : ℝ) (ℓ : ℕ) : Prop where
+  prime : ℓ.Prime
+  lower : Real.sqrt L.height ≤ ℓ
+  upper : (ℓ : ℝ) ≤ 10 * δ * Real.sqrt L.height * Real.log (2 * δ * L.height)
+  nondiv : ∀ v ∈ L.bad, ¬ ℓ ∣ L.hv v
+  small : ∀ v ∈ L.bad, L.p v = ℓ → (L.hv v : ℝ) < Real.sqrt L.height
+
+/-- The prime-selection theorem of IV supplies a nonempty window on each high point. -/
+theorem exists_primeSelection (hd : 1 ≤ d) (cheb : ChebyshevBound)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d)
     (hH : I.threshold cheb ≤ I.h x) :
-    1 / 6 * I.h x ≤ (1 + epsilonE (deltaBound d) (I.h x)) *
-        (T.logDiff T.tripod x + T.logCond T.tripod x) + (40 * pnt.η + I.B / 3) ∧
-      epsilonE (deltaBound d) (I.h x) ≤ 1 ∧
-      0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by
+    ∃ ℓ, PrimeSelection (I.localData x hx) (deltaBound d) ℓ := by
+  have hξ : cheb.ξ ^ 2 ≤ I.h x := (le_max_left _ _).trans ((le_max_left _ _).trans hH)
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨ℓ, hp, hlo, hhi, hn, hs⟩ :=
+    (I.localData x hx).exists_prime_selection cheb (deltaBound d)
+      (by unfold deltaBound; linarith) (by
+        unfold deltaBound
+        exact_mod_cast I.localData_deg_le x hx)
+      (by rw [I.localData_height]; exact Real.le_sqrt_of_sq_le hξ)
+  exact ⟨ℓ, hp, hlo, hhi, hn, hs⟩
+
+/-- The consequences of (P1)–(P3) at the Corollary 2.2 threshold. The
+admissibility conclusions give (P4)–(P6). The remaining bounds enter (C2). -/
+structure SelectedPrimeBounds (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d)
+    (ℓ : ℕ) : Prop where
+  seven : 7 ≤ ℓ
+  noncyclic : ¬ I.HasCyclicSubgroup x ℓ
+  bad : ∃ v ∈ (I.localData x hx).bad, (I.localData x hx).p v ≠ 2 ∧ (I.localData x hx).p v ≠ ℓ
+  sl2 : I.SL2Image x ℓ
+  sqrt_lower : 7 ≤ Real.sqrt (I.h x)
+  log_lower : 1 ≤ Real.log (2 * deltaBound d * I.h x)
+  epsilon_le : epsilonE (deltaBound d) (I.h x) ≤ 1
+  height_le : I.h x ≤ (I.localData x hx).heightOther 2 ℓ + I.B +
+    6 * (Real.sqrt (I.h x) * Real.log (2 * deltaBound d * I.h x))
+
+/-- At every selected prime the numerical height threshold forces a bad place
+away from `2ℓ`, excludes cyclic subgroups and forces the full special linear image. -/
+theorem bounds_of_selectedPrime (hd : 1 ≤ d) (cheb : ChebyshevBound)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d)
+    (hH : I.threshold cheb ≤ I.h x) {ℓ : ℕ}
+    (sel : PrimeSelection (I.localData x hx) (deltaBound d) ℓ) :
+    I.SelectedPrimeBounds x hx ℓ := by
   classical
   -- notation and the size of `h`
   obtain ⟨L, hLdef⟩ : ∃ L, L = I.localData x hx := ⟨_, rfl⟩
   obtain ⟨h, hhdef⟩ : ∃ h, h = I.h x := ⟨_, rfl⟩
-  rw [← hhdef] at hH ⊢
+  rw [← hhdef] at hH
   have hδ : (2 : ℝ) ≤ deltaBound d := by
     have : (1 : ℝ) ≤ d := by exact_mod_cast hd
     unfold deltaBound; nlinarith
@@ -437,11 +477,9 @@ theorem c2 {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
     calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
       _ ≤ _ := Real.log_le_log (Real.exp_pos 1) this
   -- the prime `ℓ` ((P1)–(P3))
-  have hdeg : (L.deg : ℝ) ≤ deltaBound d := by
-    have := I.localData_deg_le x hx
-    rw [hLdef]; unfold deltaBound; exact_mod_cast this
-  obtain ⟨ℓ, hℓp, hℓlo, hℓhi, hP2, hP3⟩ :=
-    L.exists_prime_selection cheb (deltaBound d) hδ hdeg (by rw [hLh, ← hrdef]; exact hξr)
+  have hp := sel
+  rw [← hLdef] at hp
+  obtain ⟨hℓp, hℓlo, hℓhi, hP2, hP3⟩ := hp
   rw [hLh, ← hrdef] at hℓlo hℓhi hP3
   have hℓ5 : (5 : ℝ) ≤ ℓ := hr5.trans hℓlo
   have hℓ7r : (7 : ℝ) ≤ ℓ := hr7.trans hℓlo
@@ -527,15 +565,34 @@ theorem c2 {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
   have hP6 : I.SL2Image x ℓ := by
     subst hLdef
     exact I.sl2_of x hx ℓ hℓp (by exact_mod_cast hℓ5) hP2 hP4 hP5'
-  obtain ⟨X, inv, hPX, cert, ⟨est⟩, hXℓ, hXd, hXq, hDiff, hCond1, hCond2⟩ :=
-    ex.thetaData x hx hxe ℓ hℓp hℓ7 (hLdef ▸ hP2) (by rw [← hLdef, ← hhdef, ← hrdef]; exact hP3)
-      (hLdef ▸ hP5') hP6
-  rw [← hLdef] at hXq
-  -- Theorem 1.10
-  have h110 := inv.theorem110 cert est pnt (h312 X hPX)
+  -- `h ≤ log(q) + B + 6·√h·log(2δh)`
+  have hlogQ : h ≤ L.heightOther 2 ℓ + I.B + 6 * (r * Real.log (2 * deltaBound d * h)) := by
+    have hB2 : L.heightEq 2 ≤ I.B := hLdef ▸ I.heightEq_two_le x hx
+    have := mul_le_mul_of_nonneg_left hlogℓ6 hr0
+    linarith
+  subst L h r
+  exact ⟨hℓ7, hP4, hP5', hP6, hr7, hlog1, hε1', hlogQ⟩
+
+/-- (C2) only uses the comparison at one prime in the selection window.
+The comparison witness is needed after (P5) and the image condition have been established. -/
+theorem c2_of_selectedPrime (hd : 1 ≤ d) (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
+    {κ : ℝ} (hκ : 0 ≤ κ)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d)
+    (hH : I.threshold cheb ≤ I.h x)
+    (sel : ∃ ℓ, PrimeSelection (I.localData x hx) (deltaBound d) ℓ ∧
+      (7 ≤ ℓ → (∃ v ∈ (I.localData x hx).bad, (I.localData x hx).p v ≠ 2 ∧
+        (I.localData x hx).p v ≠ ℓ) → I.SL2Image x ℓ →
+        ThetaDataAtPrime (PilotComparisonWithError.{u} κ) I x hx ℓ)) :
+    1 / 6 * I.h x ≤ (1 + epsilonE (deltaBound d) (I.h x)) *
+        (T.logDiff T.tripod x + T.logCond T.tripod x) + (40 * (pnt.η + κ) + I.B / 3) ∧
+      epsilonE (deltaBound d) (I.h x) ≤ 1 ∧
+      0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by
+  obtain ⟨ℓ, s, build⟩ := sel
+  have b := I.bounds_of_selectedPrime hd cheb x hx hH s
+  have ⟨X, inv, hPX, cert, ⟨est⟩, hXℓ, hXd, hXq, hDiff, hCond1, _⟩ :=
+    build b.seven b.bad b.sl2
+  have h110 := inv.theorem110_with_error cert est pnt hκ hPX
   rw [hXℓ, hXq] at h110
-  -- the numerical factors of Theorem 1.10 in terms of `δ`
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hdmod : 20 * (X.dmod : ℝ) ≤ deltaBound d := by
     have : (X.dmod : ℝ) ≤ d := by exact_mod_cast hXd
     unfold deltaBound; linarith
@@ -543,18 +600,55 @@ theorem c2 {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
     have h1 : (inv.emod : ℝ) ≤ X.dmod := by exact_mod_cast inv.emod_le_dmod
     have h2 : (X.dmod : ℝ) ≤ d := by exact_mod_cast hXd
     rw [inv.eStar_cast]; unfold deltaBound; linarith
-  have hDF0 : 0 ≤ inv.logDtpd + inv.logFtpd := by
-    linarith [inv.logDtpd_nonneg, inv.logFtpd_nonneg]
-  -- `h ≤ log(q) + B + 6·√h·log(2δh)`
-  have hlogQ : h ≤ L.heightOther 2 ℓ + I.B + 6 * (r * Real.log (2 * deltaBound d * h)) := by
-    have hB2 : L.heightEq 2 ≤ I.B := hLdef ▸ I.heightEq_two_le x hx
-    have := mul_le_mul_of_nonneg_left hlogℓ6 hr0
-    linarith
-  have hLC0 : 0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by
-    linarith [inv.logDtpd_nonneg, inv.logFtpd_nonneg]
-  refine ⟨?_, hε1', hLC0⟩
-  exact c2_final (by linarith) hrr hlog1 hδ1 hℓlo hℓhi hdmod heStar hDF0 I.B_nonneg
-    (by linarith [pnt.one_lt_η]) h110 hlogQ hDiff hCond1 (by rw [epsilonE, hrdef]) hε1'
+  have hDF0 := add_nonneg inv.logDtpd_nonneg inv.logFtpd_nonneg
+  have hLC0 : 0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by linarith
+  have hδ : (1 : ℝ) ≤ deltaBound d := by
+    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    unfold deltaBound; linarith
+  have hs := Real.sqrt_nonneg (I.h x)
+  have hr := b.sqrt_lower
+  have hh : 0 ≤ I.h x := by rw [← I.localData_height x hx]; exact (I.localData x hx).height_nonneg
+  have hlo := s.lower
+  have hhi := s.upper
+  rw [I.localData_height] at hlo hhi
+  refine ⟨?_, b.epsilon_le, hLC0⟩
+  exact c2_final (by linarith only [hr]) (Real.mul_self_sqrt hh) b.log_lower hδ hlo hhi
+    hdmod heStar hDF0 I.B_nonneg (add_nonneg (zero_le_one.trans pnt.one_lt_η.le) hκ)
+    h110 b.height_le hDiff hCond1 rfl b.epsilon_le
+
+/-- The height estimate (C2) with a pilot error `κ(ℓ+9)`, adding `40κ` to
+the bounded discrepancy. -/
+theorem c2_with_error {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
+    (ex : ThetaDataExistence P I) (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
+    {κ : ℝ} (hκ : 0 ≤ κ)
+    (hcomp : ∀ X : Corollary312VariantData.{u}, P X → PilotComparisonWithError κ X)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d) (hxe : x ∉ I.excCore)
+    (hH : I.threshold cheb ≤ I.h x) :
+    1 / 6 * I.h x ≤ (1 + epsilonE (deltaBound d) (I.h x)) *
+        (T.logDiff T.tripod x + T.logCond T.tripod x) + (40 * (pnt.η + κ) + I.B / 3) ∧
+      epsilonE (deltaBound d) (I.h x) ≤ 1 ∧
+      0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by
+  apply I.c2_of_selectedPrime.{u} hd cheb pnt hκ x hx hH
+  obtain ⟨ℓ, hp⟩ := I.exists_primeSelection hd cheb x hx hH
+  refine ⟨ℓ, hp, fun h7 hP5 hsl => ?_⟩
+  obtain ⟨X, inv, hX, hrest⟩ := ex.thetaData x hx hxe ℓ hp.prime h7 hp.nondiv
+    (by simpa only [← I.localData_height x hx] using hp.small) hP5 hsl
+  exact ⟨X, inv, hcomp X hX, hrest⟩
+
+/-- **Corollary 2.2(ii), the inequality (C2)**: outside the exceptional set and above the
+threshold, `(1/6)·log(q_∀(x)) ≤ (1 + ε_E)·(log-diff_X(x) + log-cond_D(x)) + C_K` with
+`C_K = 40·η_prm + B_K/3`, `ε_E ≤ 1`, and `log-diff_X(x) + log-cond_D(x) ≥ 0`. -/
+theorem c2 {P : Corollary312VariantData.{u} → Prop} (hd : 1 ≤ d)
+    (ex : ThetaDataExistence P I) (cheb : ChebyshevBound) (pnt : PrimeCountingBound)
+    (h312 : ∀ X : Corollary312VariantData.{u}, P X → Corollary312Variant X)
+    (x : T.Pt T.tripod) (hx : x ∈ T.cbsSet K ∩ T.ptLE T.tripod d) (hxe : x ∉ I.excCore)
+    (hH : I.threshold cheb ≤ I.h x) :
+    1 / 6 * I.h x ≤ (1 + epsilonE (deltaBound d) (I.h x)) *
+        (T.logDiff T.tripod x + T.logCond T.tripod x) + (40 * pnt.η + I.B / 3) ∧
+      epsilonE (deltaBound d) (I.h x) ≤ 1 ∧
+      0 ≤ T.logDiff T.tripod x + T.logCond T.tripod x := by
+  simpa only [add_zero] using I.c2_with_error hd ex cheb pnt (le_refl (0 : ℝ))
+    (fun X hX => (pilotComparisonWithError_zero X).2 (h312 X hX)) x hx hxe hH
 
 end Corollary22Inputs
 

@@ -131,6 +131,16 @@ lemma assembly {ℓ d D Q S T P DF E e lg : ℝ} (hℓ : 7 ≤ ℓ) (hd : 1 ≤ 
       _ ≤ _ := hpoly
   exact le_of_mul_le_mul_left step2 hpos
 
+/-- A comparison with an additive error `κ(ℓ+9)` in the signed pilot log-volumes.
+The coefficient `ℓ+9` is the one multiplying `l_mod · log S` after summing the
+local bounds. -/
+def PilotComparisonWithError (κ : ℝ) (X : Corollary312VariantData.{u}) : Prop :=
+  X.qPilot.lhs ≤ X.rhsData.rhs + κ * ((X.ℓ : ℝ) + 9)
+
+theorem pilotComparisonWithError_zero (X : Corollary312VariantData.{u}) :
+    PilotComparisonWithError 0 X ↔ Corollary312Variant X := by
+  simp [PilotComparisonWithError, Corollary312Variant]
+
 namespace Theorem110Invariants
 
 variable {X : Corollary312VariantData.{u}} (inv : Theorem110Invariants X)
@@ -235,18 +245,14 @@ lemma lmod_mul_logSle_le (pnt : PrimeCountingBound) :
       _ = 3 / 2 * pnt.η := by field_simp
       _ ≤ 3 / 2 * ((N : ℝ) + pnt.η) := by linarith
 
-/-- **IUT IV, Theorem 1.10**, derived from the Corollary 3.12 variant:
-
-`(1/6)·log(q) ≤ (1 + 20·d_mod/ℓ)·(log(d_{F_tpd}) + log(f_{F_tpd})) + 20·(e*_mod·ℓ + η_prm)`.
-
-The only IUT I–III input is `h312 : Corollary312Variant X`; the local estimates `est`,
-the arithmetic certificate `cert`, and the prime-counting bound `pnt` are the
-non-IUT inputs of the printed proof, all explicit. -/
-theorem theorem110 (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
-    (pnt : PrimeCountingBound) (h312 : Corollary312Variant X) :
-    1 / 6 * X.qPilot.logQ ≤
-      (1 + 20 * (X.dmod : ℝ) / X.ℓ) * (inv.logDtpd + inv.logFtpd) +
-        20 * ((inv.eStar : ℝ) * X.ℓ + pnt.η) := by
+/-- The summed inequality of Step (viii) before estimating the number of small
+distinguished primes. -/
+private theorem summed_pilot_bound (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
+    {κ : ℝ} (hcomp : PilotComparisonWithError κ X) :
+    -12 * X.qPilot.logQ ≤ 6 * X.ℓ * (X.ℓ + 5) * inv.logDKtot -
+      X.ℓ * (X.ℓ + 1) * X.qPilot.logQ + 24 * X.ℓ * inv.logSQ +
+      24 * X.ℓ * (X.ℓ + 9) * (inv.lmod * inv.logSle + κ) +
+      6 * X.ℓ * (X.ℓ + 5) * Real.log (Real.sqrt 2 * Real.pi) := by
   -- notation
   obtain ⟨L, hLdef⟩ : ∃ L : ℕ, L = X.lstar := ⟨_, rfl⟩
   have hℓL : (X.ℓ : ℝ) = 2 * L + 1 := by
@@ -289,15 +295,16 @@ theorem theorem110 (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
       ← Finset.mul_sum]
     ring
   rw [hsum'] at hsum
-  -- Corollary 3.12: `−|log(q)| ≤ −|log(Θ)|`
+  -- Insert the pilot comparison before clearing the procession average.
   set q : ℝ := X.qPilot.logQ / (2 * X.ℓ) with hqdef
-  have h312' : -q ≤ X.rhsData.rhs := h312
+  have h312' : -q - κ * ((X.ℓ : ℝ) + 9) ≤ X.rhsData.rhs :=
+    sub_le_iff_le_add.mpr hcomp
   have hq : X.qPilot.logQ = 2 * X.ℓ * q := by rw [hqdef]; field_simp
   have hrhs := h312'.trans hsum
   rw [le_div_iff₀ hLpos] at hrhs
   -- clear the denominators: multiply by `24ℓ` and cancel `L`
   have hmul := mul_le_mul_of_nonneg_left hrhs (by positivity : (0 : ℝ) ≤ 24 * X.ℓ)
-  have hcancel : (L : ℝ) * (-(24 * X.ℓ * q)) ≤
+  have hcancel : (L : ℝ) * (-(24 * X.ℓ * (q + κ * (X.ℓ + 9)))) ≤
       L * (12 * X.ℓ * (inv.logDKtot + 4 * inv.lmod * inv.logSle) * (L + 3) +
         96 * X.ℓ * (inv.lmod * inv.logSle) -
         4 * X.ℓ * q * ((L + 1) * (2 * L + 1)) + 24 * X.ℓ * inv.logSQ +
@@ -307,11 +314,20 @@ theorem theorem110 (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
   rw [hLℓ] at h1L
   have hq1 : X.ℓ * X.qPilot.logQ = 2 * X.ℓ ^ 2 * q := by rw [hq]; ring
   have hq2 : X.ℓ ^ 2 * X.qPilot.logQ = 2 * X.ℓ ^ 3 * q := by rw [hq]; ring
-  have h1 : -12 * X.qPilot.logQ ≤ 6 * X.ℓ * (X.ℓ + 5) * inv.logDKtot -
-      X.ℓ * (X.ℓ + 1) * X.qPilot.logQ + 24 * X.ℓ * inv.logSQ +
-      24 * X.ℓ * (X.ℓ + 9) * (inv.lmod * inv.logSle) +
-      6 * X.ℓ * (X.ℓ + 5) * Real.log (Real.sqrt 2 * Real.pi) := by
-    linarith [h1L, hq, hq1, hq2]
+  linarith only [h1L, hq, hq1, hq2]
+
+/-- IUT IV, Theorem 1.10 with a pilot error `κ(ℓ+9)`. After the sum over
+capsules the error increases `l_mod · log S` by `κ`, contributing at most
+`20κ` to the final height bound. -/
+theorem theorem110_with_error (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
+    (pnt : PrimeCountingBound) {κ : ℝ} (hκ : 0 ≤ κ) (hcomp : PilotComparisonWithError κ X) :
+    1 / 6 * X.qPilot.logQ ≤
+      (1 + 20 * (X.dmod : ℝ) / X.ℓ) * (inv.logDtpd + inv.logFtpd) +
+        20 * ((inv.eStar : ℝ) * X.ℓ + (pnt.η + κ)) := by
+  have hℓ7 : (7 : ℝ) ≤ X.ℓ := by exact_mod_cast cert.seven_le
+  have hℓpos : (0 : ℝ) < X.ℓ := by linarith
+  have h1 := inv.summed_pilot_bound cert est hcomp
+  have hQsum := X.sum_logQAt cert.bad_mem_dst
   -- the remaining inputs of the assembly
   have hD := inv.logDKtot_nonneg
   have hQ : 0 ≤ X.qPilot.logQ := hQsum ▸ Finset.sum_nonneg fun p _ => X.logQAt_nonneg p
@@ -332,20 +348,93 @@ theorem theorem110 (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
     have h1 : (1 : ℝ) ≤ inv.emod := by exact_mod_cast inv.one_le_emod
     have h3 : 1 * (X.ℓ : ℝ) ≤ inv.emod * X.ℓ := mul_le_mul_of_nonneg_right h1 hℓpos.le
     rw [eStar_cast]; linarith
-  have hE : (inv.eStar : ℝ) * X.ℓ ≤ (inv.eStar : ℝ) * X.ℓ + pnt.η := by
+  have hE : (inv.eStar : ℝ) * X.ℓ ≤ (inv.eStar : ℝ) * X.ℓ + (pnt.η + κ) := by
     linarith [pnt.one_lt_η]
   have h4 := inv.lmod_mul_logSle_le pnt
-  have key := assembly hℓ7 hd hD hQ hS hT log_sqrt_two_mul_pi_nonneg log_sqrt_two_mul_pi_le_two
-    hDF hlg0 hlg he hE h1
-    cert.step_ii cert.step_iii (by linarith)
+  have key := assembly hℓ7 hd hD hQ hS (add_nonneg hT hκ)
+    log_sqrt_two_mul_pi_nonneg log_sqrt_two_mul_pi_le_two hDF hlg0 hlg he hE h1
+    cert.step_ii cert.step_iii (by linarith only [h4, hκ])
   -- conclude
   have hfinal : (1 + 20 * (X.dmod : ℝ) / X.ℓ) * (inv.logDtpd + inv.logFtpd) +
-      20 * ((inv.eStar : ℝ) * X.ℓ + pnt.η) =
+      20 * ((inv.eStar : ℝ) * X.ℓ + (pnt.η + κ)) =
       (6 * (X.ℓ + 20 * X.dmod) * (inv.logDtpd + inv.logFtpd) +
-        120 * X.ℓ * ((inv.eStar : ℝ) * X.ℓ + pnt.η)) / (6 * X.ℓ) := by
+        120 * X.ℓ * ((inv.eStar : ℝ) * X.ℓ + (pnt.η + κ))) / (6 * X.ℓ) := by
     field_simp; ring
   rw [hfinal, le_div_iff₀ (by positivity)]
   linarith [key]
+
+/-- Step (viii) with the actual count of distinguished primes below the ramification
+cutoff. This form allows a large auxiliary prime when that count is sufficiently small. -/
+theorem theorem110_with_support_error (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
+    {κ : ℝ} (hκ : 0 ≤ κ) (hcomp : PilotComparisonWithError κ X) :
+    1 / 6 * X.qPilot.logQ ≤
+      (1 + 20 * (X.dmod : ℝ) / X.ℓ) * (inv.logDtpd + inv.logFtpd) +
+        20 * (3 + Real.log X.ℓ + inv.lmod * inv.logSle + κ) := by
+  let l := (X.ℓ : ℝ)
+  let d := (X.dmod : ℝ)
+  let Q := X.qPilot.logQ
+  let Y := inv.logDtpd + inv.logFtpd
+  let T := inv.lmod * inv.logSle + κ
+  let E := 3 + Real.log l + T
+  have hl : 7 ≤ l := by dsimp only [l]; exact_mod_cast cert.seven_le
+  have hl0 : 0 < l := by linarith
+  have hd : 1 ≤ d := by dsimp only [d]; exact_mod_cast X.one_le_dmod
+  have hY : 0 ≤ Y := add_nonneg inv.logDtpd_nonneg inv.logFtpd_nonneg
+  have hlog : 0 ≤ Real.log l := Real.log_nonneg (by linarith)
+  have hmod : (1 : ℝ) ≤ inv.eStar := by
+    rw [inv.eStar_cast]
+    have hone : (1 : ℝ) ≤ inv.emod := by exact_mod_cast inv.one_le_emod
+    linarith
+  have hT : 0 ≤ T := add_nonneg (mul_nonneg (Real.log_nonneg
+    (one_le_mul_of_one_le_of_one_le hmod (by exact_mod_cast cert.seven_le.trans' (by decide : 1 ≤ 7))))
+    inv.logSle_nonneg) hκ
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have hsum := inv.summed_pilot_bound cert est hcomp
+  have hii := cert.step_ii
+  have hiii := cert.step_iii
+  change inv.logDKtot ≤ Y + 2 * Real.log l + 21 at hii
+  change inv.logSQ ≤ 2 * d * Y + 5 + Real.log l at hiii
+  change -12 * Q ≤ 6*l*(l+5)*inv.logDKtot - l*(l+1)*Q + 24*l*inv.logSQ +
+    24*l*(l+9)*T + 6*l*(l+5)*Real.log (Real.sqrt 2 * Real.pi) at hsum
+  have hraw : (l^2+l-12)*Q ≤ 6*l*((l+5+8*d)*Y +
+      ((2*l+14)*Real.log l + 23*l+135 + 4*(l+9)*T)) := by
+    nlinarith only [hsum, mul_le_mul_of_nonneg_left hii (by positivity : 0 ≤ 6*l*(l+5)),
+      mul_le_mul_of_nonneg_left hiii (by positivity : 0 ≤ 24*l),
+      mul_le_mul_of_nonneg_left log_sqrt_two_mul_pi_le_two (by positivity : 0 ≤ 6*l*(l+5))]
+  have hrest : (2*l+14)*Real.log l + 23*l+135 + 4*(l+9)*T ≤ 15*l*E := by
+    dsimp only [E]
+    nlinarith only [hl,mul_nonneg (show 0 ≤ 13*l-14 by linarith) hlog,
+      mul_nonneg (show 0 ≤ 11*l-36 by linarith) hT]
+  have hcoef : l^2*(l+5+8*d) ≤ (l^2+l-12)*(l+20*d) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hd)
+      (show 0 ≤ 12*l^2+20*l-240 by nlinarith),
+      mul_le_mul hl hl (by norm_num) hl0.le]
+  have herr : 15*l^2 ≤ (l^2+l-12)*20 := by nlinarith [sq_nonneg (l-7)]
+  have hfinal : (l^2+l-12)*(l*Q) ≤ (l^2+l-12)*(6*(l+20*d)*Y+120*l*E) := by
+    nlinarith only [mul_le_mul_of_nonneg_left hraw hl0.le,
+      mul_le_mul_of_nonneg_left hrest (by positivity : 0 ≤ 6*l^2),
+      mul_le_mul_of_nonneg_right hcoef hY,
+      mul_le_mul_of_nonneg_right herr (by positivity : 0 ≤ 6*l*E)]
+  have hk := le_of_mul_le_mul_left hfinal (show 0 < l^2+l-12 by nlinarith)
+  change 1/6*Q ≤ (1+20*d/l)*Y + 20*(3+Real.log l+inv.lmod*inv.logSle+κ)
+  dsimp only [E,T] at hk
+  field_simp [hl0.ne']
+  linarith only [hk]
+
+/-- **IUT IV, Theorem 1.10**, derived from the Corollary 3.12 variant:
+
+`(1/6)·log(q) ≤ (1 + 20·d_mod/ℓ)·(log(d_{F_tpd}) + log(f_{F_tpd})) + 20·(e*_mod·ℓ + η_prm)`.
+
+The only IUT I–III input is `h312 : Corollary312Variant X`; the local estimates `est`,
+the arithmetic certificate `cert`, and the prime-counting bound `pnt` are the
+non-IUT inputs of the printed proof, all explicit. -/
+theorem theorem110 (cert : Theorem110Certificate inv) (est : inv.LocalEstimate)
+    (pnt : PrimeCountingBound) (h312 : Corollary312Variant X) :
+    1 / 6 * X.qPilot.logQ ≤
+      (1 + 20 * (X.dmod : ℝ) / X.ℓ) * (inv.logDtpd + inv.logFtpd) +
+        20 * ((inv.eStar : ℝ) * X.ℓ + pnt.η) := by
+  simpa only [add_zero] using inv.theorem110_with_error cert est pnt (le_refl (0 : ℝ))
+    ((pilotComparisonWithError_zero X).2 h312)
 
 end Theorem110Invariants
 

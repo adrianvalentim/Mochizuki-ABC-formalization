@@ -1,145 +1,188 @@
-# Mochizuki's claimed proof of the abc conjecture (Inter-universal Teichmüller Theory I–IV)
+# Lean 4 Formalization of Mochizuki's IUT Proof of the *abc* Conjecture
 
-This repository holds the full text of Shinichi Mochizuki's four papers on **Inter-universal Teichmüller
-Theory** (IUT). These papers are his claimed proof of the abc conjecture. The versions here are the latest
-ones on his RIMS website, retrieved on 2026-11-25. He has not revised the four papers since December 2020.
+This repository is an ongoing attempt to formalize Shinichi Mochizuki's Inter-universal Teichmüller
+Theory (IUT) proof of the *abc* conjecture in Lean 4 as completely as possible. It unifies the
+strongest existing Lean formalizations from across the community into one audited codebase, extends
+them with our own formalization work attacking the remaining gap, and keeps local copies of
+Mochizuki's four papers right next to the code for reference.
 
-## Lean formalization
+**Current status in one sentence:** Lean verifies **478 audited declarations** across ~249,000
+lines of code with **zero `sorry`s** and only Lean's standard classical axioms (`propext`,
+`Classical.choice`, `Quot.sound`), proving the complete conditional reduction to classical *abc*
+and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi) that remains open.
 
-The Lean project derives classical abc for coprime positive integers from a precisely stated
-variant of IUT III, Corollary 3.12. Establishing that variant for every initial Θ-datum remains
-open. A weaker sufficient condition asks for one auxiliary prime per sufficiently high
-Legendre point with normalized pilot deficit sublinear in the point height. Lean proves
-that this condition is equivalent to the bounded-degree tripod height inequality on
-compactly bounded sets. The proof accounts for the normalized discriminant and conductor
-of the field of the Legendre parameter. Lean proves exact comparison on an unbounded family of rational points with
-prime denominator. More generally, in any fixed compact set and degree range,
-a sufficiently high point admits exact comparison at each selected prime $\ell$
-for which the Weil height exceeds the log-different plus log-conductor by at most
-$h/(6\ell)$, where $h$ is the Legendre height. The uniform height inequality remains open.
-The project also checks how independently written formalizations of the pilot inequality,
-the arithmetic target and the explicit estimates agree. [Build instructions and theorem map](lean/README.md)
-· [Survey of formalization attempts](lean/SOURCES.md)
+> This project does **not** prove the *abc* conjecture unconditionally, nor does it claim to settle
+> the mathematical dispute over Mochizuki's papers. Its goal is to make the exact state of the
+> formalization—what is machine-checked, what fails, and what still needs a proof—completely
+> explicit in Lean.
 
-See [Two research directions for IUT III, Corollary 3.12](RESEARCH_DIRECTIONS.md) for what would establish the published inference and what new arithmetic estimate would suffice for $abc$.
+---
 
-## Which file to read
+## Where the Formalization Stands
 
-| Folder | What it is | Use it for |
-|---|---|---|
-| `markdown/` | Markdown with LaTeX math, one file per paper, with a `<!-- page N -->` marker before each PDF page. Each of the 81 captioned figures (Hodge theaters, the log-theta-lattice, the comparison tables and others) is an image cut from the PDF, in `markdown/figures/`, linked just above its caption. Most of them are also transcribed above the image as a Markdown table or a LaTeX array. | **Reading by an AI or a person.** Formulas are in LaTeX, and headings and theorem labels are kept. |
-| `text/` | The PDFs' exact text layer, one file per paper, with `===== page N =====` markers | **Checking exact wording.** Every character is Mochizuki's, but subscripts, fractions and diagrams are flattened. |
-| `pdf/` | The original PDFs from his website | **The authoritative text.** Check here whenever the other two disagree. |
-| `revisions.md` | All 101 of Mochizuki's revision notes for these papers (2012–2020), newest first | Seeing what changed between versions. |
+### 1. Proved and machine-checked in Lean
 
-The Markdown was produced by OCR, not by Mochizuki, so it can be wrong. In tests it was accurate on ordinary
-prose and formulas but sometimes misread rare symbols. For example, $\mathfrak{q}^{\forall}$ came out as
-$\mathfrak{q}^{\vee}$, and the $\nmid$ in $\mathfrak{q}^{\nmid 2}$ came out as $\uparrow$. It also silently
-fixed a typo ("neceesary"). Before relying on a symbol, check it against `text/` or the PDF.
+* **Full conditional proof of classical *abc*** ([`MochizukiABC.abc_of_variant`](lean/MochizukiABC/Reduction.lean)):
+  ```lean
+  MochizukiABC.abc_of_variant : Iut.Cor312VariantHolds → MochizukiABC.ABC
+  ```
+  Assuming a single concrete hypothesis—the designated-label log-volume inequality of IUT III,
+  Corollary 3.12—Lean proves the Masser–Oesterlé *abc* conjecture (`c ≤ C · rad(abc)^(1 + ε)` for
+  all coprime positive integers `a + b = c`), plus machine-checked equivalences to the strict,
+  logarithmic, finite-exception, quality $> 1 + \varepsilon$, finite-box exception count, and
+  rational Vojta ($\mathbb{P}^1 \setminus \{0, 1, \infty\}$) formulations.
 
-## The papers
+* **The IUT algebraic & geometric stack** ([`lean/vendor/iut`](lean/vendor/iut), 760 files / ~233k
+  lines): an editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) with our
+  own extensions propagating additive pilot errors through IUT IV. It constructs genuine model
+  orbicurves, étale and tempered fundamental groups (identified with André's tempered group at bad
+  places), Tate curves and the étale theta function, Frobenioids, Arakelov line bundles,
+  $\Theta^{\pm\mathrm{ell}}\mathrm{NF}$-Hodge theaters, the $\Theta$-link, log-links, the
+  log-theta-lattice, Theorem 3.11 in the concrete model, and the IUT IV §1–§2 + `[GenEll]`
+  reduction on Legendre elliptic curves (using an explicit Chebyshev prime-counting factor $3/2$).
 
-| # | Title | Pages | Latest version | Published |
-|---|---|---|---|---|
-| I | Inter-universal Teichmüller Theory I: Construction of Hodge Theaters | 186 | 2020-05-18 | Publ. RIMS 57 (2021), 3–207 |
-| II | Inter-universal Teichmüller Theory II: Hodge-Arakelov-theoretic Evaluation | 174 | 2020-12-23 | Publ. RIMS 57 (2021), 209–401 |
-| III | Inter-universal Teichmüller Theory III: Canonical Splittings of the Log-theta-lattice | 199 | 2020-05-18 | Publ. RIMS 57 (2021), 403–626 |
-| IV | Inter-universal Teichmüller Theory IV: Log-volume Computations and Set-theoretic Foundations | 87 | 2020-04-22 | Publ. RIMS 57 (2021), 627–723 |
+* **Unified community formalizations** ([`lean/SOURCES.md`](lean/SOURCES.md)): integrates and
+  cross-checks **16+ independent Lean repositories**—including `lana-agents/iut`,
+  `LANA-Project/iut4-sec1`, `LANA-Project/genl`, `google-deepmind/formal-conjectures`,
+  `conao3/lean-abcbound`, `adamrsophie/IUTLean`, `yygotm/expest-section5-lean`,
+  `turahigashi/iut-explicit-initial-theta`, `sfingali/joshi-abc-formalization`,
+  `Gogopex/iut-lean`, `aniimura/ABC`, `Takkun-kohinata/IUT_LEAN`, `Krakaur/iut-lean-reference`,
+  `DrAbx123`, `wyx66624/ABCConjecture`, `Sumuji-zkdwn/primitive-lean`, and
+  `b-mehta/ABC-Exceptions`—verifying that their *abc* targets, label groups, pilot-volume schemas,
+  Gaussian normalizations, and *Explicit Estimates* §5 conclusions agree.
 
-- Sources: `https://www.kurims.kyoto-u.ac.jp/~motizuki/Inter-universal%20Teichmuller%20Theory%20{I,II,III,IV}.pdf`,
-  linked from his [papers page](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html).
-- The "latest version" dates come from that page and his [news page](https://www.kurims.kyoto-u.ac.jp/~motizuki/news-english.html).
-  They match the PDFs' own metadata ("TeX output 2020.05.18", "2020.12.23", "2020.04.22"). The last change to
-  II (2020-12-23) only undid a small edit from 2020-12-12, so the four papers have been unchanged in
-  substance since May 2020.
-- The website versions are the author's own latest versions. They may differ slightly from the typeset
-  journal versions in PRIMS. The page ranges above come from Mochizuki's
-  [list of papers](https://www.kurims.kyoto-u.ac.jp/~motizuki/list-of-papers.pdf).
+* **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 95 files /
+  ~16.1k lines):
+  * **Exact deficit formula & tripod-height equivalence**
+    ([`PilotDeficit.lean`](lean/MochizukiABC/PilotDeficit.lean),
+    [`HeightComparison.lean`](lean/MochizukiABC/HeightComparison.lean),
+    [`ShellUpper.lean`](lean/MochizukiABC/ShellUpper.lean)): gives an exact closed-form expression
+    for the pilot deficit $\Delta$ and proves that a weakened sublinear bound
+    $\Delta \le t\,h(\ell + 9)$ at even *one* selected auxiliary prime per sufficiently high
+    Legendre point is **logically equivalent** to the bounded-degree tripod height inequality
+    $h_{\mathrm{can}}(\lambda) \le (1 + \varepsilon)(\operatorname{logDiff}(\lambda) + \operatorname{logCond}(\lambda)) + B$
+    on compactly bounded sets (which implies classical *abc*).
+  * **Formal audit of Mochizuki's 2019–2020 Step (xi) revisions**
+    ([`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean), 56 audited declarations; writeup in
+    [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md)): builds on LANA's independence theorem
+    ([`NonDerivable.lean`](lean/vendor/iut/Iut/WallEquiv/NonDerivable.lean)) by formalizing two
+    distinct ordered real lines (`{}^Θ ℝ` vs. `{}^q ℝ`), Remark 3.9.5's $\bar{\wedge}$-quotient
+    and $\det_{\otimes M}$ closed loops, Remark 3.12.2(ii)'s toy model, Remark 3.12.1(ii)'s
+    generalized $\lambda$-$\Theta$-link, `(cQ3)` local-global witnesses and concrete
+    `GlobalRealified` degree-one morphisms, and the 6-arrow diagram of Remarks 3.10.2 and
+    3.11.1(iii). Proves these algebraic and diagrammatic additions still do not derive Step (xi).
+  * **Unconditional cases where the Corollary 3.12 comparison holds**:
+    * **Density-1 primitive triples** ([`PilotDensity.lean`](lean/MochizukiABC/PilotDensity.lean),
+      [`SelectedPilotDensity.lean`](lean/MochizukiABC/SelectedPilotDensity.lean)): at most
+      $8X^{11/6}$ ordered primitive triples with $c \le X$ fail the comparison at any admissible
+      prime, and the proportion where every prime in the IUT IV selection window gives exact
+      comparison tends to $1$.
+    * **Pointwise eventual comparison** ([`PointwiseComparison.lean`](lean/MochizukiABC/PointwiseComparison.lean)):
+      for every fixed admissible Legendre point (and every primitive triple $a + b = c > 9$), exact
+      comparison holds at all sufficiently large primes $\ell$.
+    * **Exact height-excess range** ([`ExactHeightRange.lean`](lean/MochizukiABC/ExactHeightRange.lean)):
+      in any fixed compact set and degree range, sufficiently high points satisfy exact comparison
+      at every selected prime $\ell$ with
+      $h_{\mathrm{can}}(x) \le \operatorname{logDiff}(x) + \operatorname{logCond}(x) + h/(6\ell)$.
+    * **Unbounded families with canonical containment failure**
+      ([`CanonicalFamily.lean`](lean/MochizukiABC/CanonicalFamily.lean),
+      [`FullPilotRecovery.lean`](lean/MochizukiABC/FullPilotRecovery.lean),
+      [`PilotVolumeCompensation.lean`](lean/MochizukiABC/PilotVolumeCompensation.lean)): on
+      unbounded rational families, global volume recovery holds in every designated hull even when
+      the canonical $q$-pilot region fails literal set containment, via unavoidable cross-place
+      volume compensation.
+  * **Equivalent reformulations & ruled-out dead ends**: recasts the open inequality as an Arakelov
+    divisor section problem ([`PilotFiniteSection.lean`](lean/MochizukiABC/PilotFiniteSection.lean)),
+    a finite norm-product inequality ([`PrimeProductBound.lean`](lean/MochizukiABC/PrimeProductBound.lean)),
+    and a full Kummer transport approximation problem
+    ([`FullPilotRecovery.lean`](lean/MochizukiABC/FullPilotRecovery.lean)); rules out conductor-only
+    bounds via an explicit degree-2 counterexample $\lambda(1 - \lambda) = 3^n / 5^{\lfloor\log_5(3^n)\rfloor}$
+    ([`TateConductorObstruction.lean`](lean/MochizukiABC/TateConductorObstruction.lean)), bare
+    Gaussian scaling ([`Gaussian.lean`](lean/MochizukiABC/Gaussian.lean)), and local-bound-free
+    hull models ([`vendor/Urahigashi`](lean/vendor/Urahigashi/M3/relative/ActualValuePartProfileIndependence.lean)).
 
-## Where the abc conjecture appears
+### 2. What remains open
 
-- **IUT IV, Introduction, Theorem A (p. 3)** states the main Diophantine inequality, which is Vojta's
-  conjecture for hyperbolic curves. The text says that the abc conjecture and the Szpiro conjecture follow
-  as special cases.
-- **IUT IV, §2 "Diophantine Inequalities" (pp. 40–66)** derives it. In Mochizuki's words, §2 combines
-  "Theorem 1.10 with the theory of [GenEll] to give a proof of the ABC Conjecture". Corollary 2.2 builds
-  the initial Θ-data. Corollary 2.3 (pp. 54–55) is Theorem A, and its proof reduces to [GenEll], Theorem 2.1.
-- **IUT IV, Theorem 1.10** is the log-volume estimate that feeds §2. It rests on **IUT III, Corollary 3.12**
-  (the main inequality of the theory, also Theorem B in IUT III's introduction). IUT I and II build the
-  objects and algorithms that III uses.
+Closing the formalization to an unconditional proof of *abc* reduces to proving **one** uniform
+estimate on the remaining points—specifically, points whose canonical height exceeds
+$\operatorname{logDiff}(x) + \operatorname{logCond}(x) + h/(6\ell)$ at every selected prime $\ell$.
+In Lean, any of the following proved-equivalent (or sufficient) goals would finish the proof:
 
-## Status: the proof is disputed
+* `Iut.Cor312VariantHolds` — the designated-label Corollary 3.12 inequality for every initial
+  $\Theta$-datum ([`Reduction.lean`](lean/MochizukiABC/Reduction.lean)).
+* `MochizukiABC.SublinearPilotDeficit` — the weakened sublinear bound $\Delta \le t\,h(\ell + 9)$
+  at one selected prime per sufficiently high Legendre point
+  ([`PilotDeficit.lean`](lean/MochizukiABC/PilotDeficit.lean)).
+* A concrete degree-one linear morphism from the $M$-scaled designated hull divisor to the
+  $M$-scaled $q$-pilot object in `GlobalRealified D.Kt`
+  ([`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean)).
+* The residual prime-product bound ([`PrimeProductBound.lean`](lean/MochizukiABC/PrimeProductBound.lean))
+  or uniform full-Kummer transport approximation
+  ([`FullPilotRecovery.lean`](lean/MochizukiABC/FullPilotRecovery.lean)).
 
-The papers were first posted on 2012-08-30 and published in PRIMS in 2021. The proof is not generally
-accepted. In March 2018 Peter Scholze and Jakob Stix discussed it with Mochizuki and Yuichiro Hoshi at RIMS.
-In their reports (May and August 2018), Scholze and Stix concluded that the argument behind Corollary 3.12
-of IUT III does not work. Mochizuki rejects their objection. His
-[March 2018 discussions page](https://www.kurims.kyoto-u.ac.jp/~motizuki/IUTch-discussions-2018-03.html)
-has both sides' documents: his report, the two reports by "the other participants", and his replies.
+See [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) for the two concrete mathematical routes
+being investigated to attack this gap, and [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md) for the exact
+paper-to-code obligations identified by our audit.
 
-Mochizuki's later writing explains and defends the theory but does not change the four papers. All of it
-is linked from his [papers](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html) and
-[news](https://www.kurims.kyoto-u.ac.jp/~motizuki/news-english.html) pages:
+---
 
-- *Explicit Estimates in Inter-universal Teichmüller Theory* (with Fesenko, Hoshi, Minamide and Porowski),
-  Kodai Math. J. 45 (2022), 175–236. It gives explicit numerical forms of the inequalities.
-- *On the Essential Logical Structure of Inter-universal Teichmüller Theory in Terms of Logical AND/OR
-  Relations*, revised 2024-03-24. It is his account of the proof's logic.
-- A report on "a certain series of preprints" (2024-03) and a report on the current situation around IUT
-  (2025-10, typo fixes on 2025-10-28).
-- Slides "Formalization of IUT" from the Workshop on AI and Theorem Provers in Mathematics, posted 2026-04-08.
+## Building and Auditing the Lean Proofs
 
-## What the papers depend on
+Install [elan](https://github.com/leanprover/elan) (Lean's toolchain manager), then build and audit
+both Lean projects from the repository root:
 
-IUT relies heavily on Mochizuki's earlier papers. The ones cited most, as listed in the bibliographies of
-IUT I and IV, are:
+```sh
+# 1. Main formalization and axiom audit (Lean 4.32.0 — 476 audited declarations)
+cd lean
+lake exe cache get
+lake build
+lake env leanchecker MochizukiABC.StepXIAudit   # optional kernel replay
 
-- [GenEll] *Arithmetic Elliptic Curves in General Position*, used in the final step to abc
-- [EtTh] *The Étale Theta Function and its Frobenioid-theoretic Manifestations*
-- [FrdI] and [FrdII] *The Geometry of Frobenioids I* and *II*
-- [AbsTopI], [AbsTopII] and [AbsTopIII] *Topics in Absolute Anabelian Geometry I–III*
-- [SemiAnbd] *Semi-graphs of Anabelioids*
-- [CombGC] *A Combinatorial Version of the Grothendieck Conjecture*
-
-All of these are on the same papers page. They are **not** included here.
-
-## How this folder was made
-
-- PDFs: downloaded unchanged from the URLs above.
-- `markdown/`: [Marker](https://github.com/datalab-to/marker) 2.2.0 in `accurate` mode. Every page was
-  read by the Surya OCR 2.5 vision model, run locally through llama.cpp b12751, which took about 13 s a page
-  (2¼ hours for all 646 pages on a Mac). Page separators were then turned into `<!-- page N -->` comments.
-- Figures: Marker transcribed most figures as tables or LaTeX and cut out only some as images. So every
-  captioned figure ("Fig. X.Y: …") was also cut from the PDF itself at 200 dpi: the area from below the
-  last line of running text above it down to the end of its caption (`pNNN-fig-X.Y.png`). The crops'
-  edges were checked by eye. Marker's images of the same figures were dropped, and its 9 images of uncaptioned
-  diagrams (`pNNN-diagram-N.jpeg`) were kept. One caption the OCR misread ("Fig. II.4" for Fig. I1.4) was
-  corrected.
-- Citations: 455 citation keys the OCR misspelled (e.g. `[IUtTchIII]`), split (`[HA-SurI]`), left
-  unclosed (`[IUtTchI, Definition 6.13`) or swapped (e.g. `[IUTchI]` for `[IUTchIII]`) were corrected
-  against the exact text of the same page. A key was changed only when the PDF page settled which key it had
-  to be.
-- Checking: each Markdown page was compared with the exact text of the same PDF page.
-  - On average 98–99% of each page's ordinary words appear in its Markdown page. The 23 pages below 95%
-    are bibliography pages (accented names), pages whose figures hold the missing words as images, and pages
-    whose formulas the comparison cannot match (`log_k` in the PDF's text is `\log_k` in LaTeX).
-  - Citation counts now match the PDF on every page but three: IUT I p. 27 has two citations inside a LaTeX
-    display, IUT III p. 114 has the bracketed term [LGP-Gaussian], and IUT IV p. 55 has the notation [EL].
-  - No page has an OCR loop. IUT III p. 45 repeats lines, but those are the two log-theta-lattice
-    diagrams, which really do repeat.
-- `text/`: PyMuPDF `page.get_text("text")`, page by page.
-- `revisions.md`: the 101 `*-iu-teich*-revisions.txt` files linked from his news page, converted from
-  Shift_JIS to UTF-8.
-
-The scripts are in `scripts/`. They need `marker-pdf==2.2.0` and PyMuPDF, plus llama.cpp's `llama-server`
-for the OCR model. To rebuild the Markdown from the PDFs, run these from this folder:
-
-```zsh
-MARKER=…/marker_single LLAMA_CPP_BINARY=…/llama-server scripts/convert.sh MARKER_OUT   # the OCR
-python -I scripts/finish_markdown.py MARKER_OUT . I II III IV   # page markers, Marker's images, header
-python -I scripts/add_figures.py . I II III IV                  # figures cut from the PDFs
-python -I scripts/fix_citations.py . I II III IV                # citation keys checked against text/
-python -I scripts/check_pages.py . I II III IV                  # the page-by-page comparison
+# 2. Companion rational-Vojta comparison (Lean 4.36.0 — 2 audited declarations)
+cd compare/iutlean
+lake exe cache get
+lake build
 ```
 
-`scripts/build_text_and_revisions.py` built `text/` and `revisions.md`.
+* **Fast partial build**: run `lake build +MochizukiABC.Arithmetic` inside `lean/` to check the
+  integer *abc* statement and equivalences without compiling the vendored geometric trunk.
+* **Axiom audit**: both default builds run `#audit_abc` ([`lean/audit/Check.lean`](lean/audit/Check.lean)),
+  which checks the transitive axiom closure of all **478** named declarations and fails on
+  `sorryAx` or any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. (Explicit
+  theorem hypotheses such as `Iut.Cor312VariantHolds` remain visible in the theorem types.)
+* Cold builds compile [`lean/vendor/iut`](lean/vendor/iut) from source after fetching Mathlib's
+  cache; allow time and disk space.
+
+---
+
+## Repository Structure
+
+### Lean formalization & research notes
+
+| Path | What it is |
+|---|---|
+| [`lean/MochizukiABC/`](lean/MochizukiABC) | **95 Lean 4 modules** (~16.1k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
+| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **476** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
+| [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**760 Lean files**, ~233k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
+| [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, and `ABCExceptions` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
+| [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |
+| [`lean/README.md`](lean/README.md) | Detailed technical guide to every Lean module, theorem, and entry point for working on the open step. |
+| [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md) | Full report on the 56-declaration Lean audit of IUT III, Step (xi) and the 2019–2020 revisions. |
+| [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) | The two active research tracks for closing Corollary 3.12 / Step (xi). |
+| [`lean/SOURCES.md`](lean/SOURCES.md) | Survey of 30+ public Lean formalization attempts, what was integrated, what was ruled out, and licenses. |
+
+### Downloaded reference papers (IUT I–IV)
+
+To let both human contributors and AI agents check formal statements directly against Mochizuki's
+text without leaving the repo, we downloaded the latest versions of his four IUT papers (May/Dec
+2020 revisions, retrieved 2026-11-25 from his
+[RIMS website](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html)) and converted them
+into searchable formats:
+
+| Path | What it is | When to use it |
+|---|---|---|
+| [`pdf/`](pdf) | Original PDFs of IUT I–IV downloaded unchanged from Mochizuki's website (`IUTch-I.pdf`–`IUTch-IV.pdf`). | Authoritative ground truth whenever OCR or plain text is ambiguous. |
+| [`markdown/`](markdown) | OCR-converted Markdown with LaTeX math, `<!-- page N -->` markers, and all 81 cropped figures in [`markdown/figures/`](markdown/figures). | Reading and cross-referencing equations/theorems (check rare symbols against `text/` or `pdf/`). |
+| [`text/`](text) | Exact PDF text layer extracted page by page (`===== page N =====`). | Grepping exact wording and verifying OCR output. |
+| [`revisions.md`](revisions.md) | All 101 of Mochizuki's revision notes for IUT I–IV (2012–2020), converted to UTF-8. | Checking how Step (xi) and Remarks 2.4.2 / 3.9.5 / 3.12.2 changed across versions. |
+| [`scripts/`](scripts) | Reproducible OCR, figure-cropping, citation-repair, and page-verification pipeline. | Rebuilding `markdown/`, `text/`, and `revisions.md` from `pdf/` ([instructions](scripts/README.md)). |

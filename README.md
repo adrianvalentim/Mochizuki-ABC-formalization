@@ -21,6 +21,8 @@ The project also checks how independently written formalizations of the pilot in
 the arithmetic target and the explicit estimates agree. [Build instructions and theorem map](lean/README.md)
 · [Survey of formalization attempts](lean/SOURCES.md)
 
+See [Two research directions for IUT III, Corollary 3.12](RESEARCH_DIRECTIONS.md) for what would establish the published inference and what new arithmetic estimate would suffice for $abc$.
+
 ## Which file to read
 
 | Folder | What it is | Use it for |

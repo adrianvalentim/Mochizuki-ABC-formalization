@@ -434,7 +434,7 @@ converge to the marked ones in weighted total loss.
 | Which explicit estimates agree? | [Explicit estimates](MochizukiABC/ExplicitEstimates.lean), `explicit54_iff` | Two independent implementations of Theorem 5.4 have equivalent conclusions for every $\varepsilon$. The numerical derivation `explicitEstimates` requires the prime estimate and the per-curve inputs, and assumes $0 < \varepsilon \le 1$. |
 
 For work on the disputed step, start at `variant_of_componentBounds` or `abc_of_signedPilots` and
-fix an arbitrary `D : Iut.InitialThetaData.{0}`, or see the two active tracks in
+fix an arbitrary `D : Iut.InitialThetaData.{0}`, or see the proof and counterexample projects in
 [RESEARCH_DIRECTIONS.md](../RESEARCH_DIRECTIONS.md). A proposed witness has to realize the $q$-pilot
 lower bound on that same `D` and use its designated-label theta hull. A toy datum, a bound in the
 opposite direction, or a proof on just one `D` leaves a quantifier or inequality in the Lean goal

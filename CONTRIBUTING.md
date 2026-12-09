@@ -62,7 +62,7 @@ lake build +MochizukiABC.Arithmetic
 
 ## Where to start
 
-- Open mathematical directions: [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md)
+- For a proof, proposed repair, or counterexample, choose the claim you want to test in the [research directions](RESEARCH_DIRECTIONS.md). Each direction gives a first calculation or lemma and explains what a successful result would establish.
 - Detailed theorem map and entry points: [`lean/README.md`](lean/README.md)
 - Formal audit of IUT III, Step (xi): [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md)
 - Survey of external Lean formalizations: [`lean/SOURCES.md`](lean/SOURCES.md)

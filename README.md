@@ -120,9 +120,10 @@ In Lean, any of the following proved-equivalent (or sufficient) goals would fini
   or uniform full-Kummer transport approximation
   ([`FullPilotRecovery.lean`](lean/MochizukiABC/FullPilotRecovery.lean)).
 
-See [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) for the two concrete mathematical routes
-being investigated to attack this gap, and [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md) for the exact
-paper-to-code obligations identified by our audit.
+Contributors can reconstruct the published inference, develop a new arithmetic estimate, test a
+specific inference for a gap, or seek a counterexample on admissible arithmetic data. The
+[research directions](RESEARCH_DIRECTIONS.md) give starting points and explain what each result
+would settle. The [Step (xi) audit](STEP_XI_AUDIT.md) records the hypotheses checked so far.
 
 ---
 
@@ -168,7 +169,7 @@ lake build
 | [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |
 | [`lean/README.md`](lean/README.md) | Detailed technical guide to every Lean module, theorem, and entry point for working on the open step. |
 | [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md) | Full report on the 56-declaration Lean audit of IUT III, Step (xi) and the 2019–2020 revisions. |
-| [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) | The two active research tracks for closing Corollary 3.12 / Step (xi). |
+| [`RESEARCH_DIRECTIONS.md`](RESEARCH_DIRECTIONS.md) | Contributor guide to proving the comparison, repairing the strategy, testing the inference, and certifying counterexamples. |
 | [`lean/SOURCES.md`](lean/SOURCES.md) | Survey of 30+ public Lean formalization attempts, what was integrated, what was ruled out, and licenses. |
 
 ### Downloaded reference papers (IUT I–IV)

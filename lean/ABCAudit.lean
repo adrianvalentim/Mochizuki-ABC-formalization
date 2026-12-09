@@ -1,4 +1,7 @@
 import MochizukiABC
+import Iut.HodgeTheater.DStarConj
+import Iut.Reconstruction.Cusp.RouteBTate
+import Iut.Reconstruction.Thm19.CvLine
 import Iut.WallEquiv.NonDerivable
 import Iut.WallEquiv.Gap
 import Check
@@ -323,3 +326,20 @@ import Check
   MochizukiABC.StepXIAudit.Remark3102Diagram.fullChain3111_pilot,
   MochizukiABC.StepXIAudit.remark3102_degree_trichotomy,
   MochizukiABC.StepXIAudit.exists_remark3102_extended_fails
+
+-- IUT I reconstruction on the coarse line and the cusp stabilizer tower.
+#audit_abc Iut.Reconstruction.Thm19.linearDisjoint_adjoin_kbarNF,
+  Iut.Reconstruction.Thm19.nfModelLine,
+  Iut.Reconstruction.Thm19.Cv.mem_F_cvData_iff,
+  Iut.Reconstruction.Thm19.Cv.hkF_cvData,
+  Iut.Reconstruction.Uchida.ValEvalData.Iso.isKappaCoric_iff,
+  Iut.Reconstruction.Uchida.ValEvalData.Iso.isInfKappaCoric_iff,
+  Iut.Reconstruction.Uchida.ValEvalData.Iso.isInfKappaCoricTimes_iff,
+  Iut.Reconstruction.Thm19.mem_recKappa_iff,
+  Iut.Reconstruction.Thm19.mem_recInfKappa_iff,
+  Iut.Reconstruction.Thm19.mem_recInfKappaTimes_iff,
+  Iut.Reconstruction.Thm19.mem_mKappaRat_iff,
+  Iut.Reconstruction.RouteBTate.IsTateLevel.exists_level_generators,
+  Iut.Reconstruction.RouteBTate.IsTateLevel.isCyclic,
+  Iut.Reconstruction.RouteBTate.exists_vertex_iso_of_tate_tower,
+  Iut.HodgeTheater.piCK_aut_eq_conj_of_strict

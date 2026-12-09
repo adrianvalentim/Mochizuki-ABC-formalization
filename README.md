@@ -6,7 +6,7 @@ strongest existing Lean formalizations from across the community into one audite
 them with our own formalization work attacking the remaining gap, and keeps local copies of
 Mochizuki's four papers right next to the code for reference.
 
-**Current status in one sentence:** Lean verifies **478 audited declarations** across ~249,000
+**Current status in one sentence:** Lean verifies **493 audited declarations** across ~250,000
 lines of code with **zero `sorry`s** and only Lean's standard classical axioms (`propext`,
 `Classical.choice`, `Quot.sound`), proving the complete conditional reduction to classical *abc*
 and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi) that remains open.
@@ -32,7 +32,7 @@ and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi)
   logarithmic, finite-exception, quality $> 1 + \varepsilon$, finite-box exception count, and
   rational Vojta ($\mathbb{P}^1 \setminus \{0, 1, \infty\}$) formulations.
 
-* **The IUT algebraic & geometric stack** ([`lean/vendor/iut`](lean/vendor/iut), 760 files / ~233k
+* **The IUT algebraic & geometric stack** ([`lean/vendor/iut`](lean/vendor/iut), 765 files / ~234k
   lines): an editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) with our
   own extensions propagating additive pilot errors through IUT IV. It constructs genuine model
   orbicurves, étale and tempered fundamental groups (identified with André's tempered group at bad
@@ -40,6 +40,8 @@ and pinning down the exact arithmetic gap at IUT III, Corollary 3.12 / Step (xi)
   $\Theta^{\pm\mathrm{ell}}\mathrm{NF}$-Hodge theaters, the $\Theta$-link, log-links, the
   log-theta-lattice, Theorem 3.11 in the concrete model, and the IUT IV §1–§2 + `[GenEll]`
   reduction on Legendre elliptic curves (using an explicit Chebyshev prime-counting factor $3/2$).
+  The reconstruction modules characterize the κ-coric functions on the coarse line and derive
+  cusp stabilizer results from explicit Galois Tate-cover hypotheses. [Coarse line](lean/vendor/iut/Iut/Reconstruction/Thm19/CvLine.lean) · [Tate-cover theorem](lean/vendor/iut/Iut/Reconstruction/Cusp/RouteBTate.lean#L239)
 
 * **Unified community formalizations** ([`lean/SOURCES.md`](lean/SOURCES.md)): integrates and
   cross-checks **16+ independent Lean repositories**—including `lana-agents/iut`,
@@ -133,7 +135,7 @@ Install [elan](https://github.com/leanprover/elan) (Lean's toolchain manager), t
 both Lean projects from the repository root:
 
 ```sh
-# 1. Main formalization and axiom audit (Lean 4.32.0 — 476 audited declarations)
+# 1. Main formalization and axiom audit (Lean 4.32.0 — 491 audited declarations)
 cd lean
 lake exe cache get
 lake build
@@ -148,7 +150,7 @@ lake build
 * **Fast partial build**: run `lake build +MochizukiABC.Arithmetic` inside `lean/` to check the
   integer *abc* statement and equivalences without compiling the vendored geometric trunk.
 * **Axiom audit**: both default builds run `#audit_abc` ([`lean/audit/Check.lean`](lean/audit/Check.lean)),
-  which checks the transitive axiom closure of all **478** named declarations and fails on
+  which checks the transitive axiom closure of all **493** named declarations and fails on
   `sorryAx` or any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. (Explicit
   theorem hypotheses such as `Iut.Cor312VariantHolds` remain visible in the theorem types.)
 * Cold builds compile [`lean/vendor/iut`](lean/vendor/iut) from source after fetching Mathlib's
@@ -163,8 +165,8 @@ lake build
 | Path | What it is |
 |---|---|
 | [`lean/MochizukiABC/`](lean/MochizukiABC) | **95 Lean 4 modules** (~16.1k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
-| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **476** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
-| [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**760 Lean files**, ~233k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
+| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **491** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
+| [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**765 Lean files**, ~234k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
 | [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, and `ABCExceptions` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
 | [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |
 | [`lean/README.md`](lean/README.md) | Detailed technical guide to every Lean module, theorem, and entry point for working on the open step. |

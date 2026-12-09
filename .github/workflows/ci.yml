@@ -127,11 +127,29 @@ jobs:
           echo "lean_main=$LEAN_MAIN" >> "$GITHUB_OUTPUT"
           echo "lean_compare=$LEAN_COMPARE" >> "$GITHUB_OUTPUT"
 
-  lean-main:
-    name: Lean 4.32 build & ABCAudit
+  tate-dependency:
+    name: Build Tate-cover dependency
     needs: detect-changes
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.detect-changes.outputs.lean_main == 'true'
+
+      # lean-action saves the pinned dependency in lean/.lake for the main job.
+      - uses: leanprover/lean-action@v1
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        with:
+          lake-package-directory: lean
+          build-args: >-
+            +TemperedFundamentalGroups.SemistableReduction.TateLineDatum
+            +TemperedFundamentalGroups.SemistableReduction.P1ThreeFlatStructure
+
+  lean-main:
+    name: Lean 4.32 build & ABCAudit
+    needs: [detect-changes, tate-dependency]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - name: Skip when no main Lean files changed
         if: needs.detect-changes.outputs.lean_main != 'true'

@@ -27,7 +27,7 @@ need an argument for the smaller designated-label region.
 The reduction also uses a prime-counting estimate with the factor $3/2$ in place of the printed
 $4/3$ in IUT IV, Proposition 1.6. The weaker estimate suffices for the implication to *abc*. The
 package records the place and admissibility hypotheses used by its local volume lemmas.
-[Upstream account of the formalized statements](https://github.com/lana-agents/iut/blob/b4a9966ffe09b5019b57e05b2497972b22799e4a/README.md#honesty-boundary)
+[Upstream account of the formalized statements](https://github.com/lana-agents/iut/blob/a6f2bedbcec772a606d3d902039cd6e7cba76b15/README.md#honesty-boundary)
 
 ## Build and check the proofs
 
@@ -52,7 +52,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**476** declarations in
+Both default builds check the transitive axioms of their named results (**491** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.

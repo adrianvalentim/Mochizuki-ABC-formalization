@@ -533,6 +533,7 @@ import Iut.Reconstruction.Cusp.Pi1GaloisPoint
 import Iut.Reconstruction.Cusp.Pi1GaloisQuotient
 import Iut.Reconstruction.Cusp.Pi1GaloisTransport
 import Iut.Reconstruction.Cusp.RouteBLevel
+import Iut.Reconstruction.Cusp.RouteBTate
 import Iut.Reconstruction.Cusp.RouteBVertex
 import Iut.Reconstruction.Cusp.SurfaceDiscrete
 import Iut.Reconstruction.Cusp.SurfaceGeom
@@ -594,6 +595,7 @@ import Iut.Reconstruction.Thm19.CuspDecomp
 import Iut.Reconstruction.Thm19.CuspEval
 import Iut.Reconstruction.Thm19.CuspPrincipal
 import Iut.Reconstruction.Thm19.CuspSync
+import Iut.Reconstruction.Thm19.CvLine
 import Iut.Reconstruction.Thm19.CycloBridge
 import Iut.Reconstruction.Thm19.CycloIso
 import Iut.Reconstruction.Thm19.DecompIso
@@ -609,6 +611,7 @@ import Iut.Reconstruction.Thm19.GalEquiv
 import Iut.Reconstruction.Thm19.GalInertia
 import Iut.Reconstruction.Thm19.GeomLim
 import Iut.Reconstruction.Thm19.InertiaConj
+import Iut.Reconstruction.Thm19.KappaCoric
 import Iut.Reconstruction.Thm19.KummerLift
 import Iut.Reconstruction.Thm19.KummerRangeG
 import Iut.Reconstruction.Thm19.KummerRangeIso
@@ -628,6 +631,7 @@ import Iut.Reconstruction.Thm19.NFEval
 import Iut.Reconstruction.Thm19.NFJInvariant
 import Iut.Reconstruction.Thm19.NFKummer
 import Iut.Reconstruction.Thm19.NFLimit
+import Iut.Reconstruction.Thm19.NFModelLine
 import Iut.Reconstruction.Thm19.NFPoints
 import Iut.Reconstruction.Thm19.NFShrink
 import Iut.Reconstruction.Thm19.NFStage
@@ -671,6 +675,7 @@ import Iut.Reconstruction.Thm19.ValCompat
 import Iut.Reconstruction.Transfer
 import Iut.Reconstruction.Uchida.Basic
 import Iut.Reconstruction.Uchida.FunctionField
+import Iut.Reconstruction.Uchida.KappaCoric
 import Iut.ThetaLink.Gauss
 import Iut.ThetaLink.Kummer
 import Iut.ThetaLink.Link

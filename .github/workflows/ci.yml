@@ -145,9 +145,51 @@ jobs:
             +TemperedFundamentalGroups.SemistableReduction.TateLineDatum
             +TemperedFundamentalGroups.SemistableReduction.P1ThreeFlatStructure
 
+  lean-core:
+    name: Build MochizukiABC library
+    needs: [detect-changes, tate-dependency]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - &checkout-main
+        uses: actions/checkout@v4
+        if: needs.detect-changes.outputs.lean_main == 'true'
+
+      - &prepare-main
+        name: Set up Lean and restore pinned dependencies
+        uses: leanprover/lean-action@v1
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        with:
+          lake-package-directory: lean
+          build: "false"
+          test: "false"
+          lint: "false"
+
+      # Save each successful stage under its own key. Lake uses its build
+      # traces to decide which outputs can be reused after a source change.
+      - &cache-main
+        name: Restore and save Lean build outputs
+        uses: actions/cache@v5
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        with:
+          path: |
+            lean/.lake/build
+            lean/vendor/iut/.lake/build
+            lean/.lake/packages/**/.lake/build
+            !lean/.lake/packages/mathlib/.lake/build
+          key: main-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.job }}
+          restore-keys: |
+            main-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-
+            main-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-
+
+      - name: Build the core library
+        if: needs.detect-changes.outputs.lean_main == 'true'
+        working-directory: lean
+        run: lake build MochizukiABC
+
   lean-main:
     name: Lean 4.32 build & ABCAudit
-    needs: [detect-changes, tate-dependency]
+    needs: [detect-changes, lean-core]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -155,13 +197,14 @@ jobs:
         if: needs.detect-changes.outputs.lean_main != 'true'
         run: echo "No main Lean files changed; skipping Lean 4.32 build."
 
-      - uses: actions/checkout@v4
-        if: needs.detect-changes.outputs.lean_main == 'true'
+      - *checkout-main
+      - *prepare-main
+      - *cache-main
 
-      - uses: leanprover/lean-action@v1
+      - name: Build the default targets and run the axiom audit
         if: needs.detect-changes.outputs.lean_main == 'true'
-        with:
-          lake-package-directory: lean
+        working-directory: lean
+        run: lake build
 
       - name: Kernel replay check (StepXIAudit)
         if: needs.detect-changes.outputs.lean_main == 'true'

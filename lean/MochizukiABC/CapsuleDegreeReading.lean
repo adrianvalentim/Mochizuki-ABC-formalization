@@ -1,6 +1,7 @@
 import MochizukiABC.ThetaHistogram
 import MochizukiABC.HullRationality
 import Iut.NumberTheory.SixExponentials.LogPrimes
+import Iut.EtaleTheta.Wall
 
 /-! Recover a marked finite contribution after summing the designated
 theta hulls with their tuple weights. Two capsule sizes eliminate the
@@ -246,11 +247,10 @@ private theorem finite_profile (i : Fin (nC D)) :
     exact hp (by exact_mod_cast hz)
   exact ⟨Finsupp.ofSupportFinite q hq,h⟩
 
-/-- Removing the archimedean term from the final designated procession
-average determines its rational coefficient at every finite prime. -/
-theorem processionDegree_primeCoefficient (p : Nat.Primes) :
-    ((primeLogCoefficients (D.rhsData.rhs - archimedeanShellVolume D.ℓ) p:ℚ):ℝ)*Real.log p =
-      (∑ i, designatedPacket D i (.finite p)) / (nC D:ℝ) := by
+private theorem procession_profile :
+    ∃ z : Nat.Primes →₀ ℚ, D.rhsData.rhs - archimedeanShellVolume D.ℓ =
+      Finsupp.linearCombination ℚ (fun p : Nat.Primes => Real.log p) z ∧
+      ∀ p, (z p:ℝ)*Real.log p = (∑ i, designatedPacket D i (.finite p))/(nC D:ℝ) := by
   choose r hr using finite_profile D
   let L := Finsupp.linearCombination ℚ (fun p : Nat.Primes => Real.log p)
   let n := nC D
@@ -273,11 +273,20 @@ theorem processionDegree_primeCoefficient (p : Nat.Primes) :
       average_arch_terms D,L.map_smul,map_sum]
     simp only [Rat.smul_def,Rat.cast_inv,Rat.cast_natCast]
     ring
-  have hz : primeLogCoefficients (L z) = z := Function.leftInverse_invFun Real.linearIndependent_log_primes z
-  rw [he,hz]
+  refine ⟨z,he,fun p => ?_⟩
   simp only [z,Finsupp.smul_apply,smul_eq_mul,Finsupp.finsetSum_apply,Rat.cast_mul,
     Rat.cast_inv,Rat.cast_natCast,Rat.cast_sum,hr,← Finset.sum_mul]
   ring
+
+/-- Removing the archimedean term from the final designated procession
+average determines its rational coefficient at every finite prime. -/
+theorem processionDegree_primeCoefficient (p : Nat.Primes) :
+    ((primeLogCoefficients (D.rhsData.rhs - archimedeanShellVolume D.ℓ) p:ℚ):ℝ)*Real.log p =
+      (∑ i, designatedPacket D i (.finite p)) / (nC D:ℝ) := by
+  obtain ⟨z,hz,hm⟩ := procession_profile D
+  rw [hz,show primeLogCoefficients (Finsupp.linearCombination ℚ (fun q : Nat.Primes => Real.log q) z) = z
+    from Function.leftInverse_invFun Real.linearIndependent_log_primes z]
+  exact hm p
 
 /-- The single corrected difference of *global* degrees separates every
 finite prime. The coefficient at p is the normalized difference of the
@@ -437,6 +446,231 @@ theorem capsuleDegrees_selected (d : ℕ) :
     push_cast
     nlinarith only [hs,hprod,mul_nonneg (sub_nonneg.mpr h16r) (show 0 ≤ (ℓ:ℝ) by positivity),
       (show 0 ≤ (k:ℝ) by positivity)]
+
+/-- At a marked completion the zero-label normalized analytic theta ratio
+is one. Its ℓ-th root representatives are precisely the ℓ-torsion elements
+of the multiplicative group. -/
+theorem zeroLabel_thetaRatio_roots {w : FinitePlace D.Kt} (hw : IsBadK D w) (x : completionAt D.Kt w) :
+    x ^ D.ℓ = (Iut.EtaleTheta.thetaRatio (D.tate.S w hw).t (Iut.EtaleTheta.sqrtQ D w) 0)⁻¹ ↔ x ^ D.ℓ = 1 := by
+  have h := Iut.EtaleTheta.qroot_pow_ell_mul_thetaRatio D hw 0
+  simp only [Iut.EtaleTheta.lgpValue,zero_pow (by decide : 2 ≠ 0),pow_zero,one_pow,one_mul] at h
+  change Iut.EtaleTheta.thetaRatio (D.tate.S w hw).t (Iut.EtaleTheta.sqrtQ D w) 0 = 1 at h
+  rw [h,inv_one]
+
+open scoped Pointwise in
+/-- Kill the finite ambiguity in the zero-label representatives before the
+tensor action. For every tensor tuple and slot, the union over the full
+2ℓ-root orbit and (Ind2) is exactly the unscaled shell used in the
+reference procession. This calculation only powers the reference multipliers. -/
+theorem zeroLabel_powered_packet (i : Fin (nC D)) (p : Nat.Primes)
+    (c : InitialThetaData.Lab (nC D) i → Fiber D.Fmod (.finite p)) (l : InitialThetaData.Lab (nC D) i) :
+    let C := tuple D.placeSect (.finite p) c
+    let w := sectPlace D.placeSect (c l)
+    (⋃ φ ∈ LocalTheory.indAut D.Kt (.finite p) C, φ '' (⋃ ζ : completionAt D.Kt w, ⋃ _ : ζ^(2*D.ℓ) = 1,
+      (LocalTheory.incl D.Kt p C l w (tuple_finite D.placeSect c l) (ζ^(2*D.ℓ))) • LocalTheory.shell D.Kt p C)) =
+        vcIComp D i (.finite p) c := by
+  intro C w
+  let W := tensorLogShell p C
+  have hz : (⋃ ζ : completionAt D.Kt w, ⋃ _ : ζ^(2*D.ℓ) = 1,
+      (LocalTheory.incl D.Kt p C l w (tuple_finite D.placeSect c l) (ζ^(2*D.ℓ))) • W) = W := by
+    apply Set.Subset.antisymm
+    · exact Set.iUnion_subset fun ζ => Set.iUnion_subset fun h => by rw [h,map_one,one_smul]
+    · intro y hy
+      apply Set.mem_iUnion₂.mpr
+      exact ⟨1,one_pow _,by simpa using hy⟩
+  change (⋃ φ ∈ indAut (.finite p) C, φ '' _) = W
+  rw [hz]
+  apply Set.Subset.antisymm
+  · apply Set.iUnion₂_subset
+    intro φ hφ
+    simpa [W] using (image_smul_tensorLogShell (tensorAut_subset_latticeAut p C hφ) (1:ℚ_[p])).le
+  · intro y hy
+    exact Set.mem_iUnion₂.mpr ⟨id,id_mem_indAut (.finite p) C,Set.mem_image_of_mem id hy⟩
+
+private theorem shellMass_rat (p : Nat.Primes) : ∃ a : ℚ, primeShellMass D p = (a:ℝ)*Real.log p := by
+  have hrad (v : Fiber D.Fmod (.finite p)) : ∃ a : ℚ,
+      logShellRadius (sectPlace D.placeSect v) p = (a:ℝ) := by
+    obtain ⟨y,_,hy,_,hr⟩ := exists_isGreatest_logShellRadius (K := D.Kt) (p := p)
+      (residueChar_sectPlace D.placeSect v)
+    obtain ⟨a,ha⟩ := ordp_rat _ y hy
+    exact ⟨-a,by rw [hr,ha,Rat.cast_neg]⟩
+  choose a ha using hrad
+  refine ⟨∑ v : Fiber D.Fmod (.finite p),
+    ((localDeg _ (fiberPlace D.Fmod v):ℚ)/Module.finrank ℚ D.Fmod)*a v,?_⟩
+  rw [primeShellMass,Rat.cast_sum,Finset.sum_mul]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  rw [weight_finite_eq,placeWeight,ha]
+  push_cast
+  ring
+
+/-- The difference between the procession-averaged unscaled shell and the
+designated hull has, at each prime, exactly the averaged integer orbit loss
+after weighting the moduli places. The two global averages suffice. -/
+theorem processionLoss_primeCoefficient (p : Nat.Primes) :
+    (primeLogCoefficients (logVol D (hullOf D (vcI D))-D.rhsData.rhs) p:ℝ) =
+      (∑ i : Fin (nC D), ∑ v : Fiber D.Fmod (.finite p),
+        weight D.Fmod (.finite p) v * diagonalThetaLoss D i p v)/(nC D:ℝ) := by
+  let L := Finsupp.linearCombination ℚ (fun p : Nat.Primes => Real.log p)
+  let T : ℚ := ((D.ℓ:ℚ)+5)/4
+  have hT : (T:ℝ) = ((D.ℓ:ℝ)+5)/4 := by dsimp [T]; push_cast; rfl
+  choose a ha using shellMass_rat D
+  let b : Nat.Primes →₀ ℚ := ∑ q ∈ shellPrimes D, Finsupp.single q (T*a q)
+  have hb : logVol D (hullOf D (vcI D))-archimedeanShellVolume D.ℓ = L b := by
+    rw [hullVolume_eq_primeShellMass,archimedeanShellVolume]
+    simp only [b,L,map_sum,Finsupp.linearCombination_single,Rat.smul_def,Rat.cast_mul,hT,ha,
+      mul_assoc,← Finset.mul_sum]
+    ring
+  have hbp : (b p:ℝ)*Real.log p = (T:ℝ)*primeShellMass D p := by
+    by_cases hp : p ∈ shellPrimes D
+    · simp [b,Finsupp.finsetSum_apply,Finsupp.single_apply,hp,ha,mul_assoc]
+    · simp [b,Finsupp.finsetSum_apply,Finsupp.single_apply,hp,primeShellMass_eq_zero_outside D hp]
+  obtain ⟨r,hr,hm⟩ := procession_profile D
+  have he : logVol D (hullOf D (vcI D))-D.rhsData.rhs = L (b-r) := by
+    change D.rhsData.rhs-_ = L r at hr
+    rw [map_sub,← hb,← hr]
+    ring
+  have hpr : primeLogCoefficients (L (b-r)) = b-r :=
+    Function.leftInverse_invFun Real.linearIndependent_log_primes (b-r)
+  have hlog := Real.log_pos (show 1 < (p:ℝ) by exact_mod_cast p.2.one_lt)
+  have hloc (i : Fin (nC D)) : ((i.val:ℝ)+2)*primeShellMass D p-designatedPacket D i (.finite p) =
+      meanLoss D i p*Real.log p := by
+    rw [← hullPacket_eq_card_mul_primeShellMass]
+    exact (div_eq_iff hlog.ne').mp (designatedPacket_eq_meanLoss D i p)
+  apply mul_right_cancel₀ hlog.ne'
+  rw [he,hpr,Finsupp.sub_apply,Rat.cast_sub,sub_mul,hbp,hm,hT,← average_capsule_card_mul,
+    ← sub_div,← Finset.sum_sub_distrib]
+  simp_rw [hloc]
+  rw [← Finset.sum_mul]
+  unfold meanLoss
+  ring
+
+/-- The exact Gaussian average of a marked order normalized by 2ℓ. -/
+theorem processionMean_square (a : ℝ) :
+    (∑ i : Fin (nC D), ((i.val:ℝ)+1)^2*(a/(2*(D.ℓ:ℝ))))/(nC D:ℝ) = ((D.ℓ:ℝ)+1)/24*a := by
+  have hn0 : (0:ℝ) < nC D := by exact_mod_cast nC_pos D
+  have hn : 2*(nC D:ℝ)+1 = D.ℓ := by exact_mod_cast Theorem110Invariants.two_mul_lstar_add_one (X := concreteVariantData D)
+  rw [← Finset.sum_mul,Fin.sum_univ_eq_sum_range (fun j : ℕ => ((j:ℝ)+1)^2)]
+  have hs : sFactor (nC D) = D.ℓ*((D.ℓ:ℝ)+1)/12 := by rw [sFactor_eq (nC_pos D),← hn]; ring
+  rw [sFactor,div_eq_iff hn0.ne'] at hs
+  rw [hs]
+  field_simp [D.ℓ_pos.ne',hn0.ne']
+  ring
+
+/-- After removing the unscaled shell, each prime coefficient of the
+procession differs from its Gaussian multiple of the marked order by less
+than one log-lattice width, even with several moduli places over p. -/
+theorem processionLoss_bounds (p : Nat.Primes) {C : ℝ}
+    (width : ∀ v : Fiber D.Fmod (.finite p), let e := ramIdx D.Kt (sectPlace D.placeSect v)
+      1+logLatticeA p e+logLatticeB p e ≤ C) :
+    let b : ℝ := primeLogCoefficients (logVol D (hullOf D (vcI D))-D.rhsData.rhs) p
+    let y := ((D.ℓ:ℝ)+1)/24*((markedPrimeOrder D p:ℝ)/Module.finrank ℚ D.Fmod)
+    0 ≤ y-b ∧ y-b < C := by
+  intro b y
+  let h : ℝ := (markedPrimeOrder D p:ℝ)/Module.finrank ℚ D.Fmod
+  let f (i : Fin (nC D)) := ((i.val:ℝ)+1)^2*(h/(2*D.ℓ))-meanLoss D i p
+  have hnorm : h/(2*D.ℓ) = markedPrimeOrder D p/orderGrid D := by dsimp [h,orderGrid]; ring
+  have he (i : Fin (nC D)) : 0 ≤ f i ∧ f i < C := by
+    dsimp only [f]
+    rw [hnorm]
+    exact meanLoss_bounds D i p width
+  have hb : y-b = (∑ i, f i)/(nC D:ℝ) := by
+    dsimp only [b,f]
+    rw [processionLoss_primeCoefficient,Finset.sum_sub_distrib,sub_div,processionMean_square]
+    rfl
+  have hn0 : (0:ℝ) < nC D := by exact_mod_cast nC_pos D
+  rw [hb]
+  refine ⟨div_nonneg (Finset.sum_nonneg fun i _ => (he i).1) hn0.le, (div_lt_iff₀ hn0).mpr ?_⟩
+  calc
+    _ < ∑ _i : Fin (nC D), C := Finset.sum_lt_sum_of_nonempty ⟨⟨0,nC_pos D⟩,Finset.mem_univ _⟩
+      fun i _ => (he i).2
+    _ = _ := by simp [mul_comm]
+
+/-- One prime coefficient of the scalar difference of the two means
+recovers the residue-degree weighted marked order on any moduli field
+once its bounded rounding error fits in one integer grid interval. -/
+theorem markedPrimeOrder_from_processionLoss (p : Nat.Primes) {C : ℝ}
+    (width : ∀ v : Fiber D.Fmod (.finite p), let e := ramIdx D.Kt (sectPlace D.placeSect v)
+      1+logLatticeA p e+logLatticeB p e ≤ C)
+    (resolve : (Module.finrank ℚ D.Fmod:ℝ)*C ≤ ((D.ℓ:ℝ)+1)/24) :
+    ⌈(Module.finrank ℚ D.Fmod:ℝ)*(primeLogCoefficients (logVol D (hullOf D (vcI D))-D.rhsData.rhs) p:ℝ) /
+      (((D.ℓ:ℝ)+1)/24)⌉ = (markedPrimeOrder D p:ℤ) := by
+  let d : ℝ := Module.finrank ℚ D.Fmod
+  let g := ((D.ℓ:ℝ)+1)/24
+  let m : ℝ := markedPrimeOrder D p
+  let b : ℝ := primeLogCoefficients (logVol D (hullOf D (vcI D))-D.rhsData.rhs) p
+  have hd : 0 < d := by dsimp [d]; exact_mod_cast Module.finrank_pos
+  have hg : 0 < g := by dsimp [g]; positivity
+  have he := processionLoss_bounds D p width
+  change 0 ≤ g*(m/d)-b ∧ g*(m/d)-b < C at he
+  have heq : d*(g*(m/d)) = m*g := by field_simp
+  have hhi := mul_le_mul_of_nonneg_left (sub_nonneg.mp he.1) hd.le
+  have hlo := mul_lt_mul_of_pos_left he.2 hd
+  rw [mul_sub,heq] at hlo
+  rw [heq] at hhi
+  apply Int.ceil_eq_iff.mpr
+  change m-1 < d*b/g ∧ d*b/g ≤ m
+  exact ⟨(lt_div_iff₀ hg).mpr (by change d*C ≤ g at resolve; linarith only [hlo,resolve]),
+    (div_le_iff₀ hg).mpr hhi⟩
+
+/-- Decode the q-pilot magnitude from one shell-relative global
+procession reading Y, the auxiliary prime and the moduli degree. -/
+def pilotFromProcessionLoss (ℓ d : ℕ) (Y : ℝ) : ℝ :=
+  ∑ᶠ p : Nat.Primes, (⌈(d:ℝ)*(primeLogCoefficients Y p:ℝ)/(((ℓ:ℝ)+1)/24)⌉:ℝ)*Real.log p/(2*ℓ*d)
+
+theorem pilotFromProcessionLoss_eq {C : ℝ}
+    (width : ∀ (p : Nat.Primes) (v : Fiber D.Fmod (.finite p)), let e := ramIdx D.Kt (sectPlace D.placeSect v)
+      1+logLatticeA p e+logLatticeB p e ≤ C)
+    (resolve : (Module.finrank ℚ D.Fmod:ℝ)*C ≤ ((D.ℓ:ℝ)+1)/24) :
+    pilotFromProcessionLoss D.ℓ (Module.finrank ℚ D.Fmod) (logVol D (hullOf D (vcI D))-D.rhsData.rhs) =
+      D.qPilot.absLogQ := by
+  have ht : (finiteThetaTotals D).1 = D.qPilot.absLogQ := congrArg Prod.fst (finiteThetaTotals_eq D)
+  rw [← ht]
+  unfold pilotFromProcessionLoss finiteThetaTotals
+  dsimp only
+  apply finsum_congr
+  intro p
+  rw [markedPrimeOrder_from_processionLoss D p (width p) resolve,(two_finiteThetaReadings D p).1,logQAt_eq_markedPrimeOrder]
+  push_cast
+  ring
+
+/-- On sufficiently high bounded-degree tripod points, every admissible
+selection resolves the entire marked magnitude from the difference of the
+two final procession averages. The residual order test uses the measured
+designated output R and this same recovered input. -/
+theorem processionLoss_selected (d : ℕ) :
+    ∃ H : ℝ, ∀ x ∈ ptLE d, H < tripodProviders.h x → ∀ (ℓ : ℕ)
+      (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound d) ℓ)
+      (h7 : 7 ≤ ℓ) (hsl hP2 hP5 hcore),
+      let D := thetaDataOf tripodProviders x s.prime h7 hsl hP2 hP5 hcore
+      let a := pilotFromProcessionLoss ℓ (Module.finrank ℚ D.Fmod) (logVol D (hullOf D (vcI D))-D.rhsData.rhs)
+      a = D.qPilot.absLogQ ∧ (Corollary312Variant (concreteVariantData D) ↔ -a ≤ D.rhsData.rhs) := by
+  let N := max 1 (552960*d)
+  obtain ⟨L,hL⟩ := logarithmic_factor_eventually (N := N) (Nat.zero_lt_one.trans_le (le_max_left _ _))
+    (by norm_num : (0:ℝ) < 1/48)
+  refine ⟨(max 7 L)^2,fun x hx hh ℓ s h7 hsl hP2 hP5 hcore => ?_⟩
+  let P := tripodProviders
+  let D := thetaDataOf P x s.prime h7 hsl hP2 hP5 hcore
+  have hbound : max 7 L ≤ (ℓ:ℝ) := (le_abs_self _).trans ((Real.abs_le_sqrt hh.le).trans s.lower)
+  let C := 7+2*Real.log N+8*Real.log ℓ
+  have hdeg : Module.finrank ℚ D.F ≤ N := (deg_le x (P.torsionFinite3 x.1) (P.torsionFinite5 x.1)
+    (torsionDegreeBound_three' x) (torsionDegreeBound_five' x)).trans
+    ((Nat.mul_le_mul_left _ hx).trans (le_max_right _ _))
+  have hN : Module.finrank ℚ D.Fmod ≤ N := ((dmod_le x (P.torsionFinite3 x.1) (P.torsionFinite5 x.1)).trans hx).trans
+    ((show d ≤ 552960*d by omega).trans (le_max_right _ _))
+  have h := pilotFromProcessionLoss_eq D (C := C) (fun p v => by
+    have hw := localShellWidth_mul_log_le D hdeg p (sectPlace D.placeSect v)
+    rw [mul_comm (Real.log _),← add_assoc] at hw
+    exact le_of_mul_le_mul_right hw (Real.log_pos (by exact_mod_cast p.2.one_lt))) (by
+      have hC : 0 ≤ C := by dsimp [C]; positivity [Real.log_natCast_nonneg]
+      have hb : (Module.finrank ℚ D.Fmod:ℝ)*C ≤ (1/48:ℝ)*(ℓ+9) :=
+        (mul_le_mul_of_nonneg_right (by exact_mod_cast hN) hC).trans (hL ℓ ((le_max_right _ _).trans hbound))
+      change _ ≤ ((ℓ:ℝ)+1)/24
+      have h7r : (7:ℝ) ≤ ℓ := by exact_mod_cast h7
+      linarith only [hb,h7r])
+  refine ⟨h,?_⟩
+  change Corollary312Variant (concreteVariantData D) ↔ -pilotFromProcessionLoss D.ℓ _ _ ≤ D.rhsData.rhs
+  rw [h]
+  rfl
 
 end
 end MochizukiABC

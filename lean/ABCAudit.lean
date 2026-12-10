@@ -754,3 +754,8 @@ import Check
   MochizukiABC.markedPrimeOrder_from_procession_large_prime, MochizukiABC.processionOrder_tripod_large_prime
 #audit_abc MochizukiABC.processionCoefficient_nonintegral_of_marked, MochizukiABC.markedSupport_from_procession,
   MochizukiABC.pilot_eq_procession_add_small_excess, MochizukiABC.variant_of_procession_lower
+
+#audit_abc MochizukiABC.processionLoss_primeCoefficient, MochizukiABC.processionMean_square,
+  MochizukiABC.processionLoss_bounds, MochizukiABC.markedPrimeOrder_from_processionLoss,
+  MochizukiABC.pilotFromProcessionLoss_eq, MochizukiABC.processionLoss_selected
+#audit_abc MochizukiABC.zeroLabel_thetaRatio_roots, MochizukiABC.zeroLabel_powered_packet

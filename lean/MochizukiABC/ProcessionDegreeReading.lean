@@ -110,15 +110,7 @@ private theorem mean_floor_interval (h : ℕ) :
     m ≤ y ∧ y < m+1 := by
   let x (i : Fin (nC D)) := ((i.val:ℝ)+1)^2*(h/(2*(D.ℓ:ℝ)))
   have hn0 : (0:ℝ) < nC D := by exact_mod_cast nC_pos D
-  have hn : 2*(nC D:ℝ)+1 = D.ℓ := by exact_mod_cast Theorem110Invariants.two_mul_lstar_add_one (X := concreteVariantData D)
-  have hx : (∑ i, x i)/(nC D:ℝ) = ((D.ℓ:ℝ)+1)/24*h := by
-    unfold x
-    rw [← Finset.sum_mul,Fin.sum_univ_eq_sum_range (fun j : ℕ => ((j:ℝ)+1)^2)]
-    have hs : sFactor (nC D) = D.ℓ*((D.ℓ:ℝ)+1)/12 := by rw [sFactor_eq (nC_pos D),← hn]; ring
-    rw [sFactor,div_eq_iff hn0.ne'] at hs
-    rw [hs]
-    field_simp [D.ℓ_pos.ne',hn0.ne']
-    ring
+  have hx : (∑ i, x i)/(nC D:ℝ) = ((D.ℓ:ℝ)+1)/24*h := processionMean_square D h
   dsimp only
   rw [← hx]
   constructor

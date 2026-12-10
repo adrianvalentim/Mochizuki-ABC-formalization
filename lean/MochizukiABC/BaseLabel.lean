@@ -39,6 +39,37 @@ theorem baseMean_sum_coord (w : V → ℝ) (hw : ∑ v, w v = 1) (α : L) (v : V
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => baseMean_coord w hw α j v (f j)
 
+/-- Averaging the fixed-base profiles over the place at the base recovers the
+original joint average for every function of a tensor tuple. -/
+theorem sum_baseMean (w : V → ℝ) (hw : ∑ v, w v = 1) (α : L) (F : (L → V) → ℝ) :
+    (∑ v, w v * baseMean w α v F) = ∑ c : L → V, (∏ j, w (c j)) * F c := by
+  let swap (z : V × (L → V)) : V × (L → V) := (z.2 α, Function.update z.2 α z.1)
+  have hswap : Function.Involutive swap := by
+    rintro ⟨v,c⟩
+    simp [swap, Function.update_idem]
+  let e := hswap.toPerm
+  let W (c : L → V) := ∏ j, w (c j)
+  have hweight (v : V) (c : L → V) : w v * W c = w (c α) * W (Function.update c α v) := by
+    unfold W
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ α),
+      ← Finset.mul_prod_erase _ (fun j => w (Function.update c α v j)) (Finset.mem_univ α),
+      Function.update_self]
+    rw [Finset.prod_congr rfl (show ∀ j ∈ Finset.univ.erase α,
+      w (Function.update c α v j) = w (c j) from fun j hj => by
+        rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)])]
+    ring
+  calc
+    _ = ∑ z : V × (L → V), (w z.1 * W z.2) * F (Function.update z.2 α z.1) := by
+      rw [Fintype.sum_prod_type]
+      simp only [baseMean, Finset.mul_sum, W, mul_assoc]
+    _ = ∑ z : V × (L → V), (w z.1 * W z.2) * F z.2 := by
+      apply Fintype.sum_equiv e
+      rintro ⟨v,c⟩
+      exact congrArg (· * F (Function.update c α v)) (hweight v c)
+    _ = _ := by
+      rw [Fintype.sum_prod_type]
+      simp only [mul_assoc, ← Finset.mul_sum, ← Finset.sum_mul, hw, one_mul, W]
+
 variable (D : InitialThetaData.{0}) (i : Fin (nC D)) (p : Nat.Primes)
 local notation "L" => InitialThetaData.Lab (nC D) i
 local notation "V" => Fiber D.Fmod (RationalPlace.finite p)

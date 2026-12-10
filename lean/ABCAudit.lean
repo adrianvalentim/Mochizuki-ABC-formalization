@@ -451,3 +451,22 @@ import Check
   MochizukiABC.packetMean_mono,
   MochizukiABC.section_order_ge_packet_deficit,
   MochizukiABC.unbounded_global_recovery_with_strict_local_deficit
+
+#audit_abc MochizukiABC.packetMean_theta_gap,
+  MochizukiABC.unbounded_global_recovery_with_height_scale_local_deficit,
+  MochizukiABC.no_uniform_primewise_approximation
+
+#audit_abc MochizukiABC.sum_baseMean,
+  MochizukiABC.summandPower_pos,
+  MochizukiABC.weightedPacketNorm_twist,
+  MochizukiABC.weightedPacketNorm_degree,
+  MochizukiABC.finiteDetPower_pos,
+  MochizukiABC.exists_weighted_base_determinant,
+  MochizukiABC.packetDetDegree_qLine,
+  MochizukiABC.baseMean_qDeterminant,
+  MochizukiABC.exists_weighted_designated_determinant,
+  MochizukiABC.thetaPacket_eq_sum_baseMean
+
+#audit_abc MochizukiABC.capsuleVolume_fixed_by_shell_transport,
+  MochizukiABC.packetMean_fullKummer_transport,
+  MochizukiABC.transported_algorithm_output_gap

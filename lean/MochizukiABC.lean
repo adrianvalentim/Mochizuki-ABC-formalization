@@ -44,3 +44,4 @@ import MochizukiABC.PrimeStripPacket
 import MochizukiABC.PacketDeterminant
 import MochizukiABC.BaseLabel
 import MochizukiABC.LocalPilotComparison
+import MochizukiABC.WeightedPacketDeterminant

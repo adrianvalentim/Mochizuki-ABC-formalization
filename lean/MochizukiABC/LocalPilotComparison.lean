@@ -3,6 +3,7 @@ import MochizukiABC.CanonicalFamily
 import MochizukiABC.PilotSection
 import MochizukiABC.PrimeStripPacket
 import MochizukiABC.RationalPilotDivisor
+import Iut.LogLink.GalKummerAll
 
 /-! # A finite-place obstruction after the full procession average
 
@@ -50,11 +51,11 @@ private theorem tame_capsule_bound
 
 /-- On a one-place fiber the designated hull at this prime still falls short
 of the input after averaging over *all* capsules and tuple weights. -/
-theorem packetMean_theta_lt_qRegion (hs : ∀ t : Fiber D.Fmod (.finite p), t = v)
+theorem packetMean_theta_gap (hs : ∀ t : Fiber D.Fmod (.finite p), t = v)
     (ht : ramIdx D.Kt w ≤ (p : ℕ) - 2) (hz : 8 / (D.ℓ : ℝ) ≤ z) (h7 : 7 ≤ D.ℓ)
     (labels : ∀ i, InitialThetaData.Lab (nC D) i) :
     packetMean D (hullOf D (thetaImage D labels)) (.finite p) <
-      packetMean D (qRegion D) (.finite p) := by
+      packetMean D (qRegion D) (.finite p) - (D.ℓ : ℝ) / 42 * Real.log p := by
   classical
   let n := nC D
   let U := hullOf D (thetaImage D labels)
@@ -89,7 +90,7 @@ theorem packetMean_theta_lt_qRegion (hs : ∀ t : Fiber D.Fmod (.finite p), t = 
     change _ / (n : ℝ) = _
     field_simp [hn.ne', D.ℓ_pos.ne']
     ring
-  rw [hq]
+  rw [hq, ← sub_mul, ← hℓ]
   change (∑ i : Fin n, capsulePacketVolumes D U i (.finite p)) / n < _
   apply (div_lt_iff₀ hn).mpr
   have hlog : 0 < Real.log (p:ℝ) := Real.log_pos (by exact_mod_cast p.2.one_lt)
@@ -99,19 +100,28 @@ theorem packetMean_theta_lt_qRegion (hs : ∀ t : Fiber D.Fmod (.finite p), t = 
       intro i _
       simpa only [hcap, one_mul, neg_mul, sub_eq_add_neg] using tame_capsule_bound D p v ht i (labels i)
     _ ≤ _ := by
-      rw [← Finset.sum_mul, sum_affine_quadratic, mul_right_comm (-z) (Real.log p) (n:ℝ)]
+      rw [← Finset.sum_mul, sum_affine_quadratic, mul_right_comm (-z - (2*(n:ℝ)+1)/42) (Real.log p) (n:ℝ)]
       apply mul_le_mul_of_nonneg_right _ hlog.le
       have hsz := (div_le_iff₀ D.ℓ_pos).mp hz
       rw [← hℓ] at hsz
       have hs : (2*(n:ℝ)+1) * ((n+1)/6) - 1 ≥ 0 := by nlinarith [sq_nonneg (n:ℝ)]
       have hpos : 0 < 2*(n:ℝ)+1 := by positivity
       have hge := mul_le_mul_of_nonneg_right hsz hs
-      have hnum : (2*(n:ℝ)+1) * ((n+5)/2) ≤ 8 * ((2*n+1)*((n+1)/6)-1) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hn3) (show (0:ℝ) ≤ 10*n+21 by positivity)]
+      have hnum : (2*(n:ℝ)+1) * ((n+5)/2 + (2*n+1)/42) ≤ 8 * ((2*n+1)*((n+1)/6)-1) := by
+        nlinarith [mul_nonneg (sub_nonneg.mpr hn3) (show (0:ℝ) ≤ 66*n+131 by positivity)]
       have hh := (mul_le_mul_iff_left₀ hpos).mp
-        (show ((n:ℝ)+5)/2 * (2*n+1) ≤ (z*((2*n+1)*((n+1)/6)-1))*(2*n+1) by
+        (show (((n:ℝ)+5)/2 + (2*n+1)/42) * (2*n+1) ≤ (z*((2*n+1)*((n+1)/6)-1))*(2*n+1) by
           nlinarith only [hnum.trans hge])
       nlinarith only [mul_le_mul_of_nonneg_left hh hn.le]
+
+/-- Strict local comparison without an explicit error term. -/
+theorem packetMean_theta_lt_qRegion (hs : ∀ t : Fiber D.Fmod (.finite p), t = v)
+    (ht : ramIdx D.Kt w ≤ (p : ℕ) - 2) (hz : 8 / (D.ℓ : ℝ) ≤ z) (h7 : 7 ≤ D.ℓ)
+    (labels : ∀ i, InitialThetaData.Lab (nC D) i) :
+    packetMean D (hullOf D (thetaImage D labels)) (.finite p) <
+      packetMean D (qRegion D) (.finite p) :=
+  (packetMean_theta_gap D p v hs ht hz h7 labels).trans_le
+    (sub_le_self _ (mul_nonneg (by positivity) (Real.log_natCast_nonneg _)))
 
 /-- Taking smaller adelic regions can only decrease a prime's procession mean. -/
 theorem packetMean_mono {U V : Region D} (hU : IsAdelic D U) (hV : IsAdelic D V)
@@ -123,6 +133,48 @@ theorem packetMean_mono {U V : Region D} (hU : IsAdelic D U) (hV : IsAdelic D V)
   obtain ⟨fam,hfam,he⟩ := hV i t
   rw [he, proj_productRegion D.placeSect t fam (fun b => admissible_nonempty _ t _ _ (hfam b)) c]
   exact admissible_haar_lt_top (hfam c)
+
+open Iut.ThetaLink Iut.LogLink in
+/-- A shell-preserving scaling preserves the volume of each capsule at each
+rational place. Evaluating the scaling on the invariant shell determines its
+additive shift separately in every packet. -/
+theorem capsuleVolume_fixed_by_shell_transport (g : Scaling D) (hg : LogShellCompat D g)
+    (U : Region D) (hu : IsAdelic D U) (i : Fin (nC D)) (t : RationalPlace) :
+    capsulePacketVolumes D (act D g U) i t = capsulePacketVolumes D U i t := by
+  have href := packetVol_act D g (isAdelic_vcI D) i t
+  rw [show act D g (vcI D) = vcI D from hg] at href
+  rw [capsulePacketVolumes_apply, capsulePacketVolumes_apply, packetVol_act D g hu]
+  linarith only [href]
+
+open Iut.ThetaLink Iut.LogLink in
+/-- In the all-place Kummer model, passage between any two vertices leaves
+the finite procession reading at p unchanged, including on non-canonical regions. -/
+theorem packetMean_fullKummer_transport {L : LogThetaLattice D} (K : FullKummer L)
+    (a b : ℤ × ℤ) (U : Region D) (hu : IsAdelic D U) :
+    packetMean D (K.transport a b U) (.finite p) = packetMean D U (.finite p) := by
+  unfold packetMean
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  change capsulePacketVolumes D (act D (K.non.kum b * (K.non.kum a)⁻¹) U) i (.finite p) = _
+  apply capsuleVolume_fixed_by_shell_transport D _ _ U hu
+  exact logShellCompat_mul (K.toLatticeKummer.logShellCompat b)
+    (logShellCompat_inv (K.toLatticeKummer.logShellCompat a))
+
+open Iut.ThetaLink Iut.LogLink in
+/-- Every output of the concrete Theorem 3.11 algorithm, after full Kummer
+transport, has the strict finite-place loss on a one-place tame fiber with a
+sufficiently deep root. This tests the transported output for every (Ind3) choice. -/
+theorem transported_algorithm_output_gap (hs : ∀ t : Fiber D.Fmod (.finite p), t = v)
+    (ht : ramIdx D.Kt w ≤ (p : ℕ) - 2) (hz : 8 / (D.ℓ : ℝ) ≤ z) (h7 : 7 ≤ D.ℓ)
+    {L : LogThetaLattice D} (K : FullKummer L) (a b : ℤ × ℤ) (S : Ind3 D)
+    (choice : K.toLatticeKummer.model.alg.Choice (K.toLatticeKummer.model.alg.qBPS b) a) :
+    packetMean D (K.transport a b (K.toLatticeKummer.model.alg.out choice S)) (.finite p) <
+      packetMean D (qRegion D) (.finite p) - (D.ℓ : ℝ) / 42 * Real.log p := by
+  rw [K.toLatticeKummer.model_out, packetMean_fullKummer_transport D p K a b _ (isAdelic_lgp D S.2.1)]
+  obtain ⟨labels,hsub⟩ := inHullOfImage_lgp D S
+  exact (packetMean_mono D (isAdelic_lgp D S.2.1) (isAdmissible_hullOf D _ (thetaImage_isAdmissible D labels))
+    (.finite p) (fun i => hsub i (.finite p))).trans_lt (packetMean_theta_gap D p v hs ht hz h7 labels)
+
 
 open Iut.Frobenioid in
 /-- On a degree-one field of moduli, a section that corrects a local packet
@@ -150,9 +202,9 @@ theorem section_order_ge_packet_deficit
 open Tripod in
 /-- Arbitrarily high rational points have a prime at which *every* adelic
 region in the all-label hull loses local degree, at every selected auxiliary
-prime. On the same data another equality, recovery of the total log-volume,
-is attained by an adelic region in that hull. -/
-theorem unbounded_global_recovery_with_strict_local_deficit (H : ℝ) :
+prime. The loss is bounded below on the height scale in IUT IV. An adelic
+region in the same hull recovers the total log-volume. -/
+theorem unbounded_global_recovery_with_height_scale_local_deficit (H : ℝ) :
     ∃ (p : Nat.Primes) (x : Pt), x ∈ QuadraticLegendre.compact.set ∧ deg x.1 = 1 ∧
       H < tripodProviders.h x ∧
       (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
@@ -160,10 +212,11 @@ theorem unbounded_global_recovery_with_strict_local_deficit (H : ℝ) :
         ∃ A : AdmissibleLegendrePrime x s.prime,
           let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
           (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
-            packetMean D U (.finite p) < packetMean D (qRegion D) (.finite p)) ∧
+            packetMean D U (.finite p) < packetMean D (qRegion D) (.finite p) -
+              tripodProviders.h x * ((ℓ : ℝ) + 9) / 7560) ∧
           ∃ U : Region D, IsAdelic D U ∧ (∀ i, U i ≤ D.rhsDataLit.thetaHull i) ∧
             logVol D U = logVol D (qRegion D) := by
-  obtain ⟨p,a,b,ha,hb,hprime,_,hdiv,_,hcop,_,_,_,hx,hdeg,hH,_,_,hsel,hall⟩ :=
+  obtain ⟨p,a,b,ha,hb,hprime,h11,hdiv,_,hcop,_,_,hsum,hx,hdeg,hH,_,hh,hsel,hall⟩ :=
     unbounded_primePower_legendre_comparisons 552960 H
   let x := triplePoint a b ha hb
   refine ⟨⟨p,hprime⟩,x,hx,hdeg,hH,hsel,fun ℓ s => ?_⟩
@@ -189,9 +242,65 @@ theorem unbounded_global_recovery_with_strict_local_deficit (H : ℝ) :
     simp only [he]
   obtain ⟨U,hU,hsub,_,_,hvol⟩ := (variant_iff_exactHullRecovery D labels).mp hcomp
   refine ⟨A,fun V hV hinc => ?_, U,hU,(hle U).mpr hsub,hvol.trans (logVol_qRegion D).symm⟩
-  exact (packetMean_mono D hV (isAdmissible_hullOf D _ (thetaImage_isAdmissible D labels))
+  have hsize : a+b ≤ p^10 := hsum.trans (by
+    rw [show 10 = 2+8 by decide, pow_add]
+    exact Nat.mul_le_mul_right _ (by nlinarith : 20 ≤ p^2))
+  have hlelog : Real.log ((a:ℝ)+b) ≤ 10 * Real.log (p:ℝ) := by
+    have h := Real.log_le_log (by positivity : (0:ℝ) < a+b)
+      (show (a:ℝ)+b ≤ (p:ℝ)^10 by exact_mod_cast hsize)
+    simpa using h
+  have hheight : tripodProviders.h x ≤ 60 * Real.log (p:ℝ) := by linarith only [hh,hlelog]
+  have hfactor : (ℓ : ℝ) + 9 ≤ 3*ℓ := by
+    have h : (7 : ℝ) ≤ ℓ := by exact_mod_cast A.seven
+    linarith
+  have hbudget : tripodProviders.h x * ((ℓ:ℝ)+9)/7560 ≤ (D.ℓ : ℝ)/42 * Real.log q := by
+    change _ ≤ (ℓ:ℝ)/42 * Real.log (p:ℝ)
+    nlinarith only [mul_le_mul hheight hfactor (by positivity)
+      (mul_nonneg (by norm_num) (Real.log_natCast_nonneg p))]
+  exact ((packetMean_mono D hV (isAdmissible_hullOf D _ (thetaImage_isAdmissible D labels))
     (.finite q) (fun i => (hle V).mp hinc i (.finite q))).trans_lt
-    (packetMean_theta_lt_qRegion D q v hs ht hz A.seven labels)
+    (packetMean_theta_gap D q v hs ht hz A.seven labels)).trans_le (sub_le_sub_left hbudget _)
+
+open Tripod in
+/-- Arbitrarily high rational points have a prime at which *every* adelic
+region in the all-label hull loses local degree, at every selected auxiliary
+prime. On the same data another equality, recovery of the total log-volume,
+is attained by an adelic region in that hull. -/
+theorem unbounded_global_recovery_with_strict_local_deficit (H : ℝ) :
+    ∃ (p : Nat.Primes) (x : Pt), x ∈ QuadraticLegendre.compact.set ∧ deg x.1 = 1 ∧
+      H < tripodProviders.h x ∧
+      (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
+      ∀ (ℓ : ℕ) (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ),
+        ∃ A : AdmissibleLegendrePrime x s.prime,
+          let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
+          (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
+            packetMean D U (.finite p) < packetMean D (qRegion D) (.finite p)) ∧
+          ∃ U : Region D, IsAdelic D U ∧ (∀ i, U i ≤ D.rhsDataLit.thetaHull i) ∧
+            logVol D U = logVol D (qRegion D) := by
+  obtain ⟨p,x,hx,hd,hh,hs,h⟩ := unbounded_global_recovery_with_height_scale_local_deficit H
+  refine ⟨p,x,hx,hd,hh,hs,fun ℓ s => ?_⟩
+  obtain ⟨A,hloc,hvol⟩ := h ℓ s
+  refine ⟨A,fun U hu hsub => (hloc U hu hsub).trans_le (sub_le_self _ ?_),hvol⟩
+  have := (tripodProviders.localData x).height_nonneg
+  change 0 ≤ tripodProviders.h x * ((ℓ:ℝ)+9)/7560
+  positivity
+
+open Tripod in
+/-- Even with a point-dependent selected prime and a freely chosen adelic
+region, this fixed positive tolerance cannot control the loss at every prime. -/
+theorem no_uniform_primewise_approximation :
+    ¬ ∃ H : ℝ, ∀ x ∈ QuadraticLegendre.compact.set, deg x.1 = 1 → H < tripodProviders.h x →
+      ∃ (ℓ : ℕ) (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ)
+        (A : AdmissibleLegendrePrime x s.prime),
+        let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
+        ∃ U : Region D, IsAdelic D U ∧ (∀ i, U i ≤ D.rhsDataLit.thetaHull i) ∧
+          ∀ p : Nat.Primes, packetMean D (qRegion D) (.finite p) - tripodProviders.h x *
+            ((ℓ : ℝ) + 9) / 7560 ≤ packetMean D U (.finite p) := by
+  rintro ⟨H,h⟩
+  obtain ⟨p,x,hx,hd,hh,_,hall⟩ := unbounded_global_recovery_with_height_scale_local_deficit H
+  obtain ⟨ℓ,s,A,U,hu,hsub,hloc⟩ := h x hx hd hh
+  obtain ⟨_,hbad,_⟩ := hall ℓ s
+  exact (hbad U hu hsub).not_ge (hloc p)
 
 end
 end MochizukiABC

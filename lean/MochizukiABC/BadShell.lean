@@ -12,11 +12,11 @@ open scoped Classical
 universe u
 variable (D : InitialThetaData.{u})
 
-/-- Coprimality of the Tate order with ℓ and the existence of the 2ℓ-th root force ℓ
-to divide the absolute ramification index of every place of K above the bad locus. -/
-theorem ell_dvd_ramIdx_of_bad {v : FinitePlace D.Kt} (hv : IsBadK D v) :
-    D.ℓ ∣ ramIdx D.Kt v := by
-  obtain ⟨w, hw, hvw⟩ := exists_liesOver_of_isBadPlace D.E D.prime.torsionField hv
+/-- The root in the torsion field forces ramification of order divisible by ℓ
+already relative to the field where the ordinary Tate order is prime to ℓ. -/
+theorem ell_dvd_relRamIdx_of_qroot {v : FinitePlace D.Kt} {w : FinitePlace D.F}
+    (hvw : FinitePlace.LiesOver v w) (hw : w ∈ badPlacesOver D.F D.E D.VBad) :
+    D.ℓ ∣ relRamIdx v w := by
   let p : ℕ := residueChar v
   haveI : Fact p.Prime := ⟨residueChar_prime v⟩
   obtain ⟨a, ha, _⟩ := LocalConstruct.exists_pow_eq_zpow_mul (p := p) (w := v) rfl
@@ -24,13 +24,21 @@ theorem ell_dvd_ramIdx_of_bad {v : FinitePlace D.Kt} (hv : IsBadK D v) :
   rw [D.ordp_qroot v w hvw hw] at ha
   have hr : (ramIdx D.F w : ℝ) ≠ 0 := by exact_mod_cast (ramIdx_pos' w).ne'
   have hℓ : (D.ℓ : ℝ) ≠ 0 := by exact_mod_cast D.prime.ℓ_prime.ne_zero
-  have hid : (ramIdx D.Kt v : ℝ) * D.qOrder w hw = D.ℓ * (2 * a * ramIdx D.F w) := by
+  rw [ramIdx_eq_mul hvw, Nat.cast_mul] at ha
+  have hid : (relRamIdx v w : ℝ) * D.qOrder w hw = D.ℓ * (2 * a) := by
     field_simp at ha
-    linarith only [ha]
+    linear_combination -ha
   apply (D.coprime_qOrder w hw).dvd_of_dvd_mul_right
   apply Int.natCast_dvd_natCast.mp
   push_cast
-  exact ⟨2 * a * ramIdx D.F w, by exact_mod_cast hid⟩
+  exact ⟨2 * a, by exact_mod_cast hid⟩
+
+/-- At every bad place of the torsion field, ℓ divides the absolute ramification index. -/
+theorem ell_dvd_ramIdx_of_bad {v : FinitePlace D.Kt} (hv : IsBadK D v) :
+    D.ℓ ∣ ramIdx D.Kt v := by
+  obtain ⟨w, hw, hvw⟩ := exists_liesOver_of_isBadPlace D.E D.prime.torsionField hv
+  rw [ramIdx_eq_mul hvw]
+  exact dvd_mul_of_dvd_right (ell_dvd_relRamIdx_of_qroot D hvw hw) _
 
 /-- Every local shell radius is nonnegative, since the shell contains the unit element. -/
 theorem logShellRadius_nonneg {K : Type u} [Field K] [NumberField K]

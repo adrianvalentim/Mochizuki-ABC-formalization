@@ -39,3 +39,4 @@ import MochizukiABC.PrimeImageCertificate
 import MochizukiABC.NitajAdmissibility
 import MochizukiABC.LabelPoleOrders
 import MochizukiABC.BelyiModuliDescent
+import MochizukiABC.PrimeStripPilot

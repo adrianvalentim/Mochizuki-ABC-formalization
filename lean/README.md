@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**552** declarations in
+Both default builds check the transitive axioms of their named results (**568** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -456,3 +456,5 @@ outstanding. The paper-to-code identification of these objects remains a mathema
 The survey records the origin and license of the reused files, the projects on different
 interfaces, and the published work for which code was unavailable.
 [Sources and integration decisions](SOURCES.md)
+
+The marked prime-strip recovers the input at every genuine datum after dividing the local generator degrees by the relative completion degrees. The ordinary normalized degree of the raw negative divisor is at most $-\ell|\log q|$. [Prime-strip calculation](MochizukiABC/PrimeStripPilot.lean) · [Scope in Step (xi-e)](../RESEARCH_DIRECTIONS.md#what-the-prime-strip-isomorphism-preserves)

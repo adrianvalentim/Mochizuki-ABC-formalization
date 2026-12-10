@@ -406,3 +406,20 @@ import Check
   MochizukiABC.exists_belyi_avoiding_place_with_nondescending_j,
   MochizukiABC.eigenvalueRatio_order_dvd_four_or_six,
   MochizukiABC.rational_matrix_eigenvalue_ratio_order
+
+#audit_abc MochizukiABC.ell_dvd_relRamIdx_of_qroot,
+  MochizukiABC.stripGenerator_eq,
+  MochizukiABC.map_stripGenerator,
+  MochizukiABC.stripPilotAt_eq_of_iso,
+  MochizukiABC.stripPilotAt_coordinate,
+  MochizukiABC.stripPilotLine_eq_of_iso,
+  MochizukiABC.stripPilotLine_degree,
+  MochizukiABC.stripPilotLine_degree_neg,
+  MochizukiABC.stripOrd_eq_ordp,
+  MochizukiABC.stripOrdTau_eq_qroot,
+  MochizukiABC.stripPilotAt_degree,
+  MochizukiABC.stripPilotWeight_eq,
+  MochizukiABC.stripPilot_reading,
+  MochizukiABC.stripPilot_localDeg_ge_ell,
+  MochizukiABC.stripPilotLine_degreeNorm_le,
+  MochizukiABC.stripPilotLine_degreeNorm_lt_input

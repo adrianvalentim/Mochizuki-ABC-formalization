@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**577** declarations in
+Both default builds check the transitive axioms of their named results (**591** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -460,3 +460,7 @@ interfaces, and the published work for which code was unavailable.
 The marked prime-strip recovers the input at every genuine datum after dividing the local generator degrees by the relative completion degrees. The ordinary normalized degree of the raw negative divisor is at most $-\ell|\log q|$. [Prime-strip calculation](MochizukiABC/PrimeStripPilot.lean) · [Scope in Step (xi-e)](../RESEARCH_DIRECTIONS.md#what-the-prime-strip-isomorphism-preserves)
 
 The corrected divisor pulls back coefficient by coefficient to the input on the torsion field. The rational packet average preserves that divisor exactly if the Tate orders are constant above each rational prime. On a mixed fiber equality of divisors fails even for unrestricted packets. [Divisor and packet comparison](MochizukiABC/PrimeStripPacket.lean)
+
+The determinant of multiplication over any chosen tensor factor recovers the finite hull degree after restriction to the rational prime. Fixing its base place retains the local coefficient of a line in that factor and averages a line in any other factor. [Determinant](MochizukiABC/PacketDeterminant.lean) · [Base-label formulas](MochizukiABC/BaseLabel.lean)
+
+On an unbounded rational Legendre family, every adelic region in the all-label hull has strictly smaller procession mean than the input at a specified prime. Some adelic region in the same hull attains the total input log-volume. A principal correction on a degree-one field of moduli has an explicit necessary order at each place of the torsion field over a prime with a deficit. [Local deficit and global recovery](MochizukiABC/LocalPilotComparison.lean)

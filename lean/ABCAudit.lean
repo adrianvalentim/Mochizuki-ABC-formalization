@@ -434,3 +434,20 @@ import Check
   MochizukiABC.qRegion_divisor_of_constant_qDeg,
   MochizukiABC.exists_exact_packetDivisor_iff,
   MochizukiABC.no_exact_packetDivisor_of_mixed_fiber
+
+#audit_abc MochizukiABC.packet_norm_le_one_of_integral,
+  MochizukiABC.packetDetDegree_pure,
+  MochizukiABC.packet_norm_eq_of_lattice_eq,
+  MochizukiABC.norm_basePacketNorm,
+  MochizukiABC.packetDetDegree_orbitHull,
+  MochizukiABC.designatedHull_base_determinant
+
+#audit_abc MochizukiABC.baseMean_coord,
+  MochizukiABC.baseMean_sum_coord,
+  MochizukiABC.baseMean_qLine,
+  MochizukiABC.baseMean_thetaHull
+
+#audit_abc MochizukiABC.packetMean_theta_lt_qRegion,
+  MochizukiABC.packetMean_mono,
+  MochizukiABC.section_order_ge_packet_deficit,
+  MochizukiABC.unbounded_global_recovery_with_strict_local_deficit

@@ -41,3 +41,6 @@ import MochizukiABC.LabelPoleOrders
 import MochizukiABC.BelyiModuliDescent
 import MochizukiABC.PrimeStripPilot
 import MochizukiABC.PrimeStripPacket
+import MochizukiABC.PacketDeterminant
+import MochizukiABC.BaseLabel
+import MochizukiABC.LocalPilotComparison

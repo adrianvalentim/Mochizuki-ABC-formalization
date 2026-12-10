@@ -111,7 +111,7 @@ theorem hullPacket_eq_card_mul_primeShellMass (i : Fin (nC D)) (p : Nat.Primes) 
   simpa only [LocalTheory.card_labelType, Nat.cast_add, Nat.cast_ofNat,
     primeShellMass, LocalTheory.tupleWeight, LocalTheory.sectPlace, InitialThetaData.Lab] using h
 
-private theorem average_capsule_card_mul (z : ℝ) :
+theorem average_capsule_card_mul (z : ℝ) :
     (∑ i : Fin (nC D), (i.val + 2 : ℝ) * z) / nC D = ((D.ℓ : ℝ) + 5) / 4 * z := by
   let n := nC D
   have hn : 0 < n := nC_pos D

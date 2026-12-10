@@ -334,9 +334,9 @@ theorem factorOrbit_eq_primePower_shell (hw : residueChar w = p) {x : E} (hx : x
 
 /-- The local gain is the order of the multiplier minus the integral
 exponent of its saturated orbit, in units of log p. -/
-theorem placeOrbitGain_eq_order_sub_int (hw : residueChar w = p) {x : E} (hx : x ≠ 0) :
-    ∃ m : ℤ, m ≤ ⌊ordp K w x⌋ ∧
-      placeOrbitGain p w x = (ordp K w x - m) * Real.log p := by
+theorem factorOrbit_with_gain (hw : residueChar w = p) {x : E} (hx : x ≠ 0) :
+    ∃ m : ℤ, factorOrbit p (.finite w) x = ((((p:ℕ):E)^m) * ·) '' Iut.logShell E p ∧
+      m ≤ ⌊ordp K w x⌋ ∧ placeOrbitGain p w x = (ordp K w x - m) * Real.log p := by
   have hv : IsOver K p (.finite w) := ⟨w,rfl,hw⟩
   obtain ⟨m,hm⟩ := factorOrbit_eq_primePower_shell w hw hx
   obtain ⟨y,hy,hy0,hymax⟩ := exists_largest_factorOrbit hv (s := 1) one_ne_zero
@@ -361,12 +361,18 @@ theorem placeOrbitGain_eq_order_sub_int (hw : residueChar w = p) {x : E} (hx : x
   have ho : ordp K w P ≤ ordp K w x := div_le_div_of_nonneg_right (neg_le_neg hl)
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _))
   rw [hPm] at ho
-  refine ⟨m,Int.le_floor.mpr ho,?_⟩
+  refine ⟨m,hm,Int.le_floor.mpr ho,?_⟩
   rw [placeOrbitGain,orbitRadius_eq hPy (show P*y ≠ (0 : E) from mul_ne_zero hP hy0) hmax]
   change (-ordp K w (P*y) - logShellRadius w p + ordp K w x) * _ = _
   change logShellRadius w p = -ordp K w y at hyord
   rw [LocalConstruct.ordp_mul w _ _ hP hy0,hPm,hyord]
   ring
+
+theorem placeOrbitGain_eq_order_sub_int (hw : residueChar w = p) {x : E} (hx : x ≠ 0) :
+    ∃ m : ℤ, m ≤ ⌊ordp K w x⌋ ∧
+      placeOrbitGain p w x = (ordp K w x - m) * Real.log p := by
+  obtain ⟨m, _, hm, hg⟩ := factorOrbit_with_gain w hw hx
+  exact ⟨m, hm, hg⟩
 
 theorem fract_le_placeOrbitGain (hw : residueChar w = p) {x : E} (hx : x ≠ 0) :
     Int.fract (ordp K w x) * Real.log p ≤ placeOrbitGain p w x := by

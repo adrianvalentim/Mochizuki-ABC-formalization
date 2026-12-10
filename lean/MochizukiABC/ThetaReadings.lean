@@ -41,7 +41,7 @@ def diagonalThetaLoss (i : Fin (nC D)) (p : Nat.Primes) (v : Fiber D.Fmod (.fini
   ((i.val:ℝ)+2)*logShellRadius (sectPlace D.placeSect v) p -
     labelHullVolume D i (.finite p) (fun _ => v) {InitialThetaData.distinguished _ i} / Real.log p
 
-private theorem diagonalThetaLoss_eq_neg_shift (i : Fin (nC D)) (p : Nat.Primes) (v : Fiber D.Fmod (.finite p)) :
+theorem diagonalThetaLoss_eq_neg_shift (i : Fin (nC D)) (p : Nat.Primes) (v : Fiber D.Fmod (.finite p)) :
     diagonalThetaLoss D i p v = -labelOrbitShift D i p v := by
   unfold diagonalThetaLoss
   rw [singleton_labelHullVolume, mul_div_cancel_right₀ _ (Real.log_pos (by exact_mod_cast p.2.one_lt)).ne']
@@ -256,6 +256,41 @@ theorem diagonalThetaLoss_unmarked (i : Fin (nC D)) (p : Nat.Primes) (v : Fiber 
   have ho := orbitRadius_one (show IsOver D.Kt p (.finite w) from
     ⟨w,rfl,residueChar_sectPlace D.placeSect v⟩)
   exact neg_eq_zero.mpr (sub_eq_zero.mpr (he.trans ho))
+
+/-- Recover a normalized order on a common integer grid. The width T can be
+chosen from the moduli degree alone, without knowing which place was read. -/
+theorem normalizedOrder_from_thetaGrid (i : Fin (nC D)) (p : Nat.Primes)
+    (v : Fiber D.Fmod (.finite p)) {T : ℕ} (hT : 0 < T)
+    (hd : ramIdx D.Fmod (fiberPlace D.Fmod v) ∣ T)
+    (resolve : fiberPlace D.Fmod v ∈ D.VBad → let e := ramIdx D.Kt (sectPlace D.placeSect v)
+      2*(D.ℓ:ℝ)*T*(1+logLatticeA p e+logLatticeB p e) ≤ ((i.val:ℝ)+1)^2) :
+    (⌈2*(D.ℓ:ℝ)*T*diagonalThetaLoss D i p v/((i.val:ℝ)+1)^2⌉₊ : ℝ) =
+      T*D.qDeg (fiberPlace D.Fmod v) := by
+  let u := fiberPlace D.Fmod v
+  by_cases hv : u ∈ D.VBad
+  · obtain ⟨t, ht⟩ := hd
+    let m := moduliPoleOrder D u
+    let w := sectPlace D.placeSect v
+    let k := ((i.val:ℝ)+1)^2
+    let G := 2*(D.ℓ:ℝ)*T
+    have hG : 0 < G := by dsimp [G]; positivity [D.ℓ_pos]
+    have hk : 0 < k := by dsimp [k]; positivity
+    have he : (ramIdx D.Fmod u:ℝ) ≠ 0 := by exact_mod_cast (ramIdx_pos' u).ne'
+    have ht' : (T:ℝ) = (ramIdx D.Fmod u:ℝ)*t := by exact_mod_cast ht
+    have hval : thetaOrder D i w = k*(m*t:ℕ)/G := by
+      rw [thetaOrder_marked D i p v hv]
+      change k*m/(2*D.ℓ*ramIdx D.Fmod u) = k*((m*t:ℕ):ℝ)/G
+      field_simp [hG.ne', D.ℓ_pos.ne',he]
+      simp [G,ht']
+      ring
+    obtain ⟨hlo,hhi⟩ := diagonalThetaLoss_bounds D i p v
+    rw [hval] at hlo hhi
+    have h := ceil_scaled_interval (m*t) hG hk (resolve hv) hlo hhi
+    rw [← Int.ceil_toNat,h,Int.toNat_natCast,(marked_moduliPole D hv).2.2, ht',Nat.cast_mul]
+    change (m:ℝ)*t = _ * _ * ((m:ℝ) / ramIdx D.Fmod u)
+    field_simp
+  · rw [diagonalThetaLoss_unmarked D i p v hv]
+    simp [InitialThetaData.qDeg, u, hv] at *
 
 /-- The normalized input reading itself follows by weighting the recovered
 diagonal pole orders. The formula on the left uses no membership test for

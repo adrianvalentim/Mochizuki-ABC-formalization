@@ -184,7 +184,7 @@ def labelOrbitShift (v : Fiber D.Fmod (.finite p)) : ℝ :=
   let w := sectPlace D.placeSect v
   orbitRadius p (.finite w) (D.qroot w ^ (i.val + 1) ^ 2) - logShellRadius w p
 
-private theorem singleton_hull_generator (l : L) :
+theorem singleton_hull_generator (l : L) :
     ∃ y : ∀ j, completionAt D.Kt (W j), (∀ j, y j ≠ 0) ∧
       (∀ j, orbitRadius p (C j) (inputFactors D i p c l ((i.val+1)^2) j) =
         -ordp D.Kt (W j) (y j)) ∧

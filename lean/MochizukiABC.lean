@@ -65,3 +65,4 @@ import MochizukiABC.SeventhPowerFamily
 import MochizukiABC.CapsuleFamily
 import MochizukiABC.SeventhPowerComparison
 import MochizukiABC.ThetaRadius
+import MochizukiABC.ThetaHistogram

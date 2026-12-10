@@ -722,3 +722,12 @@ import Check
   MochizukiABC.finiteThetaRadiusInput_transport
 #audit_abc MochizukiABC.finiteThetaRadius_power_rational,
   MochizukiABC.finiteThetaRadius_le_pi_of_odd_denominator
+
+#audit_abc MochizukiABC.tuple_event_mass, MochizukiABC.singleton_hull_generator,
+  MochizukiABC.diagonalThetaLoss_eq_neg_shift, MochizukiABC.normalizedOrder_from_thetaGrid,
+  MochizukiABC.literalThetaLoss_eq_min, MochizukiABC.literalThetaHull_primePower_iff
+#audit_abc MochizukiABC.literalThetaHull_additive_test, MochizukiABC.existsUnique_literalThetaHull_scale,
+  MochizukiABC.literalThetaTail_root, MochizukiABC.markedReading_from_literalThetaTail,
+  MochizukiABC.finiteThetaTotals_from_literalThetaTail
+#audit_abc MochizukiABC.localShellWidth_mul_log_le, MochizukiABC.logarithmic_factor_eventually,
+  MochizukiABC.lastHistogram_selected

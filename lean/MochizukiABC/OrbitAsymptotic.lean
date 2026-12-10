@@ -29,42 +29,44 @@ theorem sum_badChars_log_le (D : InitialThetaData.{0}) :
       nlinarith only [mul_le_mul_of_nonneg_right (one_le_mul_of_one_le_of_one_le hf hq)
         (Real.log_natCast_nonneg (residueChar w.val))]
 
-/-- A degree-uniform estimate for the gain from independent integral changes of
-basis. The dependence on the auxiliary prime is logarithmic. -/
-theorem orbitGainBound_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
-    (hN : Module.finrank ℚ D.F ≤ N) :
-    orbitGainBound D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) := by
+/-- Uniform logarithmic bound for the rounding width of one local log-shell. -/
+theorem localShellWidth_mul_log_le (D : InitialThetaData.{0}) {N : ℕ}
+    (hN : Module.finrank ℚ D.F ≤ N) (p : Nat.Primes) (w : FinitePlace D.Kt) :
+    (1 + (logLatticeA p (ramIdx D.Kt w) + logLatticeB p (ramIdx D.Kt w))) * Real.log p ≤
+      Real.log p * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) := by
   have hNpos : 0 < N := Module.finrank_pos.trans_le hN
   have hLpos := D.ℓ_pos
   have hNr : (0 : ℝ) < N := by exact_mod_cast hNpos
   have hK : Module.finrank ℚ D.Kt ≤ N * D.ℓ^4 := by
     rw [← Module.finrank_mul_finrank ℚ D.F D.Kt]
     exact Nat.mul_le_mul hN ((finrank_torsionField_le D.prime).trans (card_GL_two_le _))
+  have he0 : (0 : ℝ) < ramIdx D.Kt w := by exact_mod_cast ramIdx_pos' w
+  have he : Real.log (ramIdx D.Kt w) ≤ Real.log N + 4 * Real.log D.ℓ := by
+    have h := Real.log_le_log he0 (show (ramIdx D.Kt w : ℝ) ≤ N * (D.ℓ : ℝ)^4 by
+      exact_mod_cast (ramIdx_le_finrank w).trans hK)
+    rw [Real.log_mul hNr.ne' (pow_ne_zero _ hLpos.ne'), Real.log_pow] at h
+    exact h
+  have hp : (1/2 : ℝ) ≤ Real.log p := by
+    have h := Real.log_le_log (by norm_num : (0:ℝ) < 2)
+      (show (2:ℝ) ≤ p by exact_mod_cast p.2.two_le)
+    linarith [Real.log_two_gt_d9]
+  have hh := mul_le_mul_of_nonneg_right hp
+    (by positivity [Real.log_natCast_nonneg] : 0 ≤ 6 + 2*Real.log N + 8*Real.log D.ℓ)
+  linarith only [hh, he, logLatticeA_add_B_le p.2.two_le (ramIdx_pos' w)]
+
+/-- A degree-uniform estimate for the gain from independent integral changes of
+basis. The dependence on the auxiliary prime is logarithmic. -/
+theorem orbitGainBound_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
+    (hN : Module.finrank ℚ D.F ≤ N) :
+    orbitGainBound D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) := by
   let C := 7 + 2 * Real.log N + 8 * Real.log D.ℓ
   have hC : 0 ≤ C := by dsimp [C]; positivity [Real.log_natCast_nonneg]
-  have hloc (p : Nat.Primes) (w : FinitePlace D.Kt) :
-      (1 + (logLatticeA p (ramIdx D.Kt w) + logLatticeB p (ramIdx D.Kt w))) * Real.log p ≤
-        Real.log p * C := by
-    have he0 : (0 : ℝ) < ramIdx D.Kt w := by exact_mod_cast ramIdx_pos' w
-    have he : Real.log (ramIdx D.Kt w) ≤ Real.log N + 4 * Real.log D.ℓ := by
-      have h := Real.log_le_log he0 (show (ramIdx D.Kt w : ℝ) ≤ N * (D.ℓ : ℝ)^4 by
-        exact_mod_cast (ramIdx_le_finrank w).trans hK)
-      rw [Real.log_mul hNr.ne' (pow_ne_zero _ hLpos.ne'), Real.log_pow] at h
-      exact h
-    have hp : (1/2 : ℝ) ≤ Real.log p := by
-      have h := Real.log_le_log (by norm_num : (0:ℝ) < 2)
-        (show (2:ℝ) ≤ p by exact_mod_cast p.2.two_le)
-      linarith [Real.log_two_gt_d9]
-    have hh := mul_le_mul_of_nonneg_right hp
-      (by positivity [Real.log_natCast_nonneg] : 0 ≤ 6 + 2*Real.log N + 8*Real.log D.ℓ)
-    dsimp [C]
-    linarith only [hh, he, logLatticeA_add_B_le p.2.two_le (ramIdx_pos' w)]
   calc
     _ ≤ ∑ p ∈ D.badChars.subtype Nat.Prime, Real.log p * C := by
       refine Finset.sum_le_sum fun p _ => ?_
       calc _ ≤ ∑ v : Fiber D.Fmod (.finite p), weight D.Fmod _ v * (Real.log p * C) := by
                   exact Finset.sum_le_sum fun v _ =>
-                    mul_le_mul_of_nonneg_left (hloc p _) (weight_pos D.Fmod _ v).le
+                    mul_le_mul_of_nonneg_left (localShellWidth_mul_log_le D hN p _) (weight_pos D.Fmod _ v).le
            _ = _ := by rw [← Finset.sum_mul, weight_sum_one, one_mul]
     _ ≤ (Module.finrank ℚ D.F : ℝ) * D.qPilot.logQ * C := by
       rw [← Finset.sum_mul]
@@ -81,7 +83,7 @@ theorem processionOrbitGain_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
     processionOrbitGain D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) :=
   (processionOrbitGain_le D).trans (orbitGainBound_le_logarithmic D hN)
 
-private theorem logarithmic_factor_eventually {N : ℕ} (hN : 0 < N) {t : ℝ} (ht : 0 < t) :
+theorem logarithmic_factor_eventually {N : ℕ} (hN : 0 < N) {t : ℝ} (ht : 0 < t) :
     ∃ L : ℝ, ∀ l : ℝ, L ≤ l →
       N * (7 + 2 * Real.log N + 8 * Real.log l) ≤ t * (l + 9) := by
   have hn : 0 < (N : ℝ) := by exact_mod_cast hN

@@ -13,7 +13,7 @@ open Iut Iut.LocalTheory Iut.Wall
 noncomputable section
 open scoped Classical
 
-private theorem tuple_event_mass {L V : Type*} [Fintype L] [DecidableEq L] [Fintype V]
+theorem tuple_event_mass {L V : Type*} [Fintype L] [DecidableEq L] [Fintype V]
     (w : V → ℝ) (P : V → Prop) :
     (∑ c : L → V, if ∀ l, P (c l) then ∏ l, w (c l) else 0) =
       (∑ v, if P v then w v else 0) ^ Fintype.card L := by

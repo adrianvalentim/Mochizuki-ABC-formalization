@@ -53,6 +53,7 @@ import MochizukiABC.ThetaHullDescent
 import MochizukiABC.ThetaPowerDescent
 import MochizukiABC.GaloisPilotTransport
 import MochizukiABC.GaloisOrbitBound
+import MochizukiABC.QuadraticShellAction
 import MochizukiABC.WeightedPacketDeterminant
 import MochizukiABC.BasePlaceDivisor
 import MochizukiABC.CapsuleRecovery

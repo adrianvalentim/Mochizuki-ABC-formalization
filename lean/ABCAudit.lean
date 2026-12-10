@@ -672,3 +672,6 @@ import Check
   MochizukiABC.scaledShell_not_subset_integralSpan, MochizukiABC.galoisPilot_outside_orderSpan,
   MochizukiABC.galoisPilot_volumeProduct_lt, MochizukiABC.markedProfile_subset_orderShell,
   MochizukiABC.pilotOrderSum_lt_floorSum, MochizukiABC.unbounded_galoisPilot_separation
+
+#audit_abc MochizukiABC.quadratic_trace_transvection, MochizukiABC.transported_span_contains_principal,
+  MochizukiABC.shell_witness_haarRatio, MochizukiABC.transported_ball_span_volume

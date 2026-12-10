@@ -1,4 +1,4 @@
-import MochizukiABC.MarkedLegendre
+import MochizukiABC.RationalTorsionShell
 
 /-! # Signed-hull certificates for two examples from Nitaj’s abc–Szpiro table -/
 namespace MochizukiABC
@@ -93,6 +93,41 @@ private noncomputable abbrev curveFour := tripodProviders.curve (triplePoint aFo
 
 set_option maxRecDepth 8192 in
 set_option exponentiation.threshold 8192 in
+/-- Every initial datum having the rational invariant of Table II row 4
+satisfies the comparison at 13, for any field, twist and marking. -/
+theorem szpiroRowFour13_all_fields (D : InitialThetaData.{0})
+    [(legendre ((aFour:ℚ)/(aFour+bFour))).IsElliptic]
+    (hj : D.E.j = algebraMap ℚ D.F (legendre ((aFour:ℚ)/(aFour+bFour))).j) (hℓ : D.ℓ = 13) :
+    0 < D.rhsData.rhs - WallEquiv.gap D ∧ SimultaneousInputVolume D := by
+  let T : Finset ℕ := {3,5,13,19,29,37,43,101,149,911}
+  let j (p : ℕ) := if p = 5 then 2 else if p = 3 ∨ p = 13 ∨ p = 19 ∨ p = 29 then 1 else 0
+  let k (p : ℕ) := torsionPoleIndex D.ℓ (padicValNat p NFour)
+  suffices h : 0 < D.rhsData.rhs - WallEquiv.gap D from ⟨h,(recovery_of_positive_before_gap D h).2⟩
+  apply rationalLegendre_positive_of_torsion D (by decide) (by decide) (by decide) hj T
+    (by decide) k j (fun p _ => ⟨torsionPoleIndex_pos D.prime.ℓ_prime.pos _,le_rfl⟩)
+  have cert : (5:ℝ)^2530 * 19^394 * 37^444 * 43^44 ≤
+      2^273 * 3^1404 * 13^1170 * 29^518 * 101^502 * 149^320 * 911^502 := by
+    exact_mod_cast (by decide : (5:ℕ)^2530 * 19^394 * 37^444 * 43^44 ≤
+      2^273 * 3^1404 * 13^1170 * 29^518 * 101^502 * 149^320 * 911^502)
+  have logs := Real.log_le_log (by positivity) cert
+  simp (disch := positivity) only [Real.log_mul,Real.log_pow] at logs
+  dsimp only [T,k]
+  rw [hℓ,eligibleFour13]
+  change _ * (∑ p ∈ ({5,19,29,37,43,101,149,911} : Finset ℕ), (padicValNat p NFour:ℝ)*Real.log p) ≤ _
+  simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton,
+    valuationsFour 3 13 (by decide) (by decide) (by decide),
+    valuationsFour 5 23 (by decide) (by decide) (by decide),
+    valuationsFour 13 1 (by decide) (by decide) (by decide),
+    valuationsFour 19 8 (by decide) (by decide) (by decide),
+    valuationsFour 29 2 (by decide) (by decide) (by decide),
+    valuationsFour 37 6 (by decide) (by decide) (by decide),
+    valuationsFour 43 4 (by decide) (by decide) (by decide),
+    valuationsFour 101 1 (by decide) (by decide) (by decide),
+    valuationsFour 149 2 (by decide) (by decide) (by decide),
+    valuationsFour 911 1 (by decide) (by decide) (by decide)]
+  norm_num [j,torsionPoleIndex,Nat.gcd] at logs ⊢
+  linarith only [logs]
+
 /-- Row 4 at 13, allowing every marking from Definition 3.1. The strict margin
 already occurs before (Ind2), so a modeled input recovers the marked mean. -/
 theorem szpiroRowFour13_recovery {M : Set (FinitePlace (fieldOfModuli curveFour.F curveFour.E))}
@@ -102,32 +137,8 @@ theorem szpiroRowFour13_recovery {M : Set (FinitePlace (fieldOfModuli curveFour.
     (L : LocalThetaData curveFour.F curveFour.E curveFour.Fbar M A O) (hℓ : A.ℓ = 13) :
     let D := thetaWithMarking curveFour G A O L
     0 < D.rhsData.rhs - WallEquiv.gap D ∧ SimultaneousInputVolume D := by
-  let j (p : ℕ) := if p = 5 then 2 else 0
-  suffices h : 0 < (thetaWithMarking curveFour G A O L).rhsData.rhs -
-      WallEquiv.gap (thetaWithMarking curveFour G A O L) from
-    ⟨h,(recovery_of_positive_before_gap _ h).2⟩
-  apply markedLegendre_positive_before_gap tripodProviders (a := aFour) (b := bFour)
-    (by decide) (by decide) (by decide) G A O L (by omega) j
-  dsimp only
-  rw [hℓ,eligibleFour13]
-  have cert : (5:ℝ)^2755 * 19^808 * 37^444 * 43^80 ≤
-      2^273 * 3^702 * 29^284 * 101^493 * 149^284 * 911^493 := by
-    exact_mod_cast (by decide : (5:ℕ)^2755 * 19^808 * 37^444 * 43^80 ≤
-      2^273 * 3^702 * 29^284 * 101^493 * 149^284 * 911^493)
-  have logs := Real.log_le_log (by positivity) cert
-  simp (disch := positivity) only [Real.log_mul,Real.log_pow] at logs
-  change _ * (∑ p ∈ ({5,19,29,37,43,101,149,911} : Finset ℕ), (padicValNat p NFour:ℝ)*Real.log p) ≤ _
-  simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton,
-    valuationsFour 5 23 (by decide) (by decide) (by decide),
-    valuationsFour 19 8 (by decide) (by decide) (by decide),
-    valuationsFour 29 2 (by decide) (by decide) (by decide),
-    valuationsFour 37 6 (by decide) (by decide) (by decide),
-    valuationsFour 43 4 (by decide) (by decide) (by decide),
-    valuationsFour 101 1 (by decide) (by decide) (by decide),
-    valuationsFour 149 2 (by decide) (by decide) (by decide),
-    valuationsFour 911 1 (by decide) (by decide) (by decide)]
-  norm_num [j,squareShellIndex] at logs ⊢
-  linarith only [logs]
+  letI := legendre_isElliptic_triple aFour bFour (by decide) (by decide)
+  exact szpiroRowFour13_all_fields _ (triplePoint_curve_j_cast tripodProviders (by decide) (by decide)) hℓ
 
 /-- An actual datum marked just above 19 exists on this curve as soon as its
 mod-13 representation over the stabilizing field contains one root-free element. -/

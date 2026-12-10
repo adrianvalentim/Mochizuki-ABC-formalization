@@ -73,6 +73,16 @@ theorem logQ_le_eligible_triple (D : InitialThetaData.{0}) {a b : ℕ}
   exact mul_nonneg (by unfold placeWeight; positivity)
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _))
 
+/-- Summing shell masses over any finite set gives a lower bound for the full shell. -/
+theorem sum_primeShellMass_le_total (D : InitialThetaData.{0}) (S : Finset Nat.Primes) :
+    ∑ p ∈ S, primeShellMass D p ≤ ∑ p ∈ shellPrimes D, primeShellMass D p := by
+  calc
+    _ ≤ ∑ p ∈ S ∪ shellPrimes D, primeShellMass D p :=
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
+        (fun p _ _ => Finset.sum_nonneg fun v _ => mul_nonneg (weight_pos _ _ _).le
+          (mul_nonneg (logShellRadius_nonneg (residueChar_sectPlace D.placeSect v)) (Real.log_natCast_nonneg _)))
+    _ = _ := (Finset.sum_subset Finset.subset_union_right (fun p _ h => primeShellMass_eq_zero_outside D h)).symm
+
 /-- A ramified fiber contributes to the shell whether or not it was marked.
 The estimate must hold for every place the valuation section could choose. -/
 theorem shellMass_ge_unmarked_fibers (D : InitialThetaData.{0}) (T : Finset ℕ)
@@ -93,12 +103,7 @@ theorem shellMass_ge_unmarked_fibers (D : InitialThetaData.{0}) (T : Finset ℕ)
         (mul_le_mul_of_nonneg_right (hlocal p (Finset.mem_subtype.mp hp) _
           (residueChar_sectPlace D.placeSect v)) (Real.log_natCast_nonneg _)) (weight_pos _ _ _).le
   refine (Finset.sum_le_sum hpoint).trans ?_
-  calc
-    _ ≤ ∑ p ∈ S ∪ shellPrimes D, primeShellMass D p :=
-      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
-        (fun p _ _ => Finset.sum_nonneg fun v _ => mul_nonneg (weight_pos _ _ _).le
-          (mul_nonneg (logShellRadius_nonneg (residueChar_sectPlace D.placeSect v)) (Real.log_natCast_nonneg _)))
-    _ = _ := (Finset.sum_subset Finset.subset_union_right (fun p _ h => primeShellMass_eq_zero_outside D h)).symm
+  exact sum_primeShellMass_le_total D S
 
 /-- Paying the full Gaussian degree before the nonnegative (Ind2) enlargement
 proves strict positivity of the designated hull and exact recovery of the
@@ -109,6 +114,34 @@ theorem recovery_of_positive_before_gap (D : InitialThetaData.{0})
   refine ⟨by linarith only [h, WallEquiv.gap_nonneg D], (simultaneousInputVolume_iff_ss D).mpr ?_⟩
   apply (WallEquiv.ss_iff_le_rhs_sub_gap D).mpr
   exact (neg_nonpos.mpr (Wall.absLogQ_pos D).le).trans h.le
+
+/-- Compare an upper bound for the marked Tate degree with a lower bound for
+the total shell before the second indeterminacy. -/
+theorem positive_before_gap_of_cost_shell (D : InitialThetaData.{0}) (V B : ℝ)
+    (hq : D.qPilot.logQ ≤ 2*V)
+    (hm : B ≤ ∑ p ∈ shellPrimes D, primeShellMass D p)
+    (h : ((D.ℓ:ℝ)+1)*V ≤ 3*((D.ℓ:ℝ)+5)*(Real.log 3+B)+3*((D.ℓ:ℝ)+1)/2*Real.log 2) :
+    0 < D.rhsData.rhs - WallEquiv.gap D := by
+  rw [rhs_eq_full_gaussian]
+  let m := ∑ p ∈ shellPrimes D, primeShellMass D p
+  change 0 < (((D.ℓ:ℝ)+5)/4*Real.log Real.pi + ((D.ℓ:ℝ)+1)/8*Real.log 2) +
+    ((D.ℓ:ℝ)+5)/4*m + WallEquiv.gap D - ((D.ℓ:ℝ)+1)*D.qPilot.logQ/24 - WallEquiv.gap D
+  change B ≤ m at hm
+  have hpi := Real.log_lt_log (by norm_num : (0:ℝ) < 3) Real.pi_gt_three
+  linarith only [h, mul_le_mul_of_nonneg_left hq (show 0 ≤ (D.ℓ:ℝ)+1 by positivity),
+    mul_le_mul_of_nonneg_left hm (show 0 ≤ 3*((D.ℓ:ℝ)+5) by positivity),
+    mul_lt_mul_of_pos_left hpi (show 0 < 3*((D.ℓ:ℝ)+5) by positivity)]
+
+theorem gaussian_budget_of_three_shell (ℓ : ℕ) {V B : ℝ} (hnon : 0 ≤ V) (hV : V ≤ 3*B) :
+    ((ℓ:ℝ)+1)*V ≤ 3*((ℓ:ℝ)+5)*(Real.log 3+B)+3*((ℓ:ℝ)+1)/2*Real.log 2 := by
+  have hB : 0 ≤ B := by linarith
+  have h3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  calc
+    _ ≤ ((ℓ:ℝ)+1)*(3*B) := mul_le_mul_of_nonneg_left hV (by positivity)
+    _ = 3*((ℓ:ℝ)+1)*B := by ring
+    _ ≤ 3*((ℓ:ℝ)+5)*(Real.log 3+B) := by gcongr <;> linarith
+    _ ≤ _ := le_add_of_nonneg_right (by positivity)
 
 /-- Bundle the fields of Definition 3.1 with a fixed underlying elliptic curve.
 Each of the marking, admissible prime, orbicurve and valuation section is a free input. -/
@@ -307,19 +340,7 @@ theorem markedLegendre_positive_before_gap
   let V := ∑ p ∈ T, (v p:ℝ)*Real.log p
   let B := ∑ p ∈ T, (1+(j p:ℝ)-(p:ℝ)^(j p)/squareShellIndex A.ℓ p (v p))*Real.log p
   obtain ⟨hq,hm⟩ := markedLegendre_cost_and_shell P ha hb hab G A O L h7 j
-  change (D).qPilot.logQ ≤ 2*V at hq
-  change B ≤ _ at hm
-  change ((A.ℓ:ℝ)+1)*V ≤ 3*((A.ℓ:ℝ)+5)*(Real.log 3+B)+3*((A.ℓ:ℝ)+1)/2*Real.log 2 at h
-  change 0 < D.rhsData.rhs - WallEquiv.gap D
-  rw [rhs_eq_full_gaussian]
-  let m := ∑ p ∈ shellPrimes D, primeShellMass D p
-  change 0 < (((A.ℓ:ℝ)+5)/4*Real.log Real.pi + ((A.ℓ:ℝ)+1)/8*Real.log 2) +
-    ((A.ℓ:ℝ)+5)/4*m + WallEquiv.gap D - ((A.ℓ:ℝ)+1)*(D).qPilot.logQ/24 - WallEquiv.gap D
-  change B ≤ m at hm
-  have hpi := Real.log_lt_log (by norm_num : (0:ℝ) < 3) Real.pi_gt_three
-  linarith only [h, mul_le_mul_of_nonneg_left hq (show 0 ≤ (A.ℓ:ℝ)+1 by positivity),
-    mul_le_mul_of_nonneg_left hm (show 0 ≤ 3*((A.ℓ:ℝ)+5) by positivity),
-    mul_lt_mul_of_pos_left hpi (show 0 < 3*((A.ℓ:ℝ)+5) by positivity)]
+  exact positive_before_gap_of_cost_shell D V B hq hm h
 
 /-- One lower bound at L covers every auxiliary prime at least L, still
 allowing arbitrary markings and omitting the actual auxiliary prime from T. -/
@@ -350,13 +371,6 @@ theorem markedLegendre_positive_of_shell_floor
   have hnon : 0 ≤ V := Finset.sum_nonneg fun p _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)
   apply markedLegendre_positive_before_gap P ha hb hab G A O L h7 j
   change ((A.ℓ:ℝ)+1)*V ≤ 3*((A.ℓ:ℝ)+5)*(Real.log 3+B)+3*((A.ℓ:ℝ)+1)/2*Real.log 2
-  have hB : 0 ≤ B := by linarith
-  have h3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
-  have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  calc
-    _ ≤ ((A.ℓ:ℝ)+1)*(3*B) := mul_le_mul_of_nonneg_left hV (by positivity)
-    _ = 3*((A.ℓ:ℝ)+1)*B := by ring
-    _ ≤ 3*((A.ℓ:ℝ)+5)*(Real.log 3+B) := by gcongr <;> linarith
-    _ ≤ _ := le_add_of_nonneg_right (by positivity)
+  exact gaussian_budget_of_three_shell A.ℓ hnon hV
 
 end MochizukiABC

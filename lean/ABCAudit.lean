@@ -543,3 +543,49 @@ import Check
   MochizukiABC.markedLegendre_positive_of_shell_floor,
   MochizukiABC.szpiroRowFour13_recovery, MochizukiABC.szpiroRowFour13_exists_of_rootFree,
   MochizukiABC.szpiroRowFour13_frobenius_numbers, MochizukiABC.szpiroRowFour13_frobenius_powers
+
+#audit_abc MochizukiABC.sum_primeShellMass_le_total,
+  MochizukiABC.positive_before_gap_of_cost_shell,
+  MochizukiABC.gaussian_budget_of_three_shell
+
+#audit_abc MochizukiABC.card_sixTorsion,
+  MochizukiABC.dvd_tateOrder_of_full_torsion,
+  MochizukiABC.six_mul_aux_dvd_tateOrder,
+  MochizukiABC.six_mul_aux_dvd_pole,
+  MochizukiABC.six_mul_aux_dvd_relative_pole,
+  MochizukiABC.valuation_ratCast_eq_exp,
+  MochizukiABC.rational_pole_dvd_ramIdx_mul,
+  MochizukiABC.torsionPoleIndex_dvd,
+  MochizukiABC.aux_le_torsionPoleIndex,
+  MochizukiABC.torsionPoleIndex_pos,
+  MochizukiABC.torsionPoleIndex_odd,
+  MochizukiABC.odd_poleIndex_shell_term,
+  MochizukiABC.moduliPoleIndex_dvd_relative,
+  MochizukiABC.poleRadiusTerm_le_shell,
+  MochizukiABC.primeShellMass_ge_moduliPole
+
+#audit_abc MochizukiABC.marked_moduliPole,
+  MochizukiABC.qDeg_le_eligibleModuliCost,
+  MochizukiABC.recovery_of_moduli_shell_lower,
+  MochizukiABC.recovery_of_moduli_poles
+
+#audit_abc MochizukiABC.goodReduction_elliptic_orders,
+  MochizukiABC.integral_moduli_orders,
+  MochizukiABC.integral_moduli_forces_ramification,
+  MochizukiABC.ellipticPointRadius_le_shell,
+  MochizukiABC.primeShellMass_ge_threePoint,
+  MochizukiABC.recovery_of_threePoint_bounds
+
+#audit_abc MochizukiABC.rationalLegendre_torsionPoleIndex_dvd,
+  MochizukiABC.rationalLegendre_shell_of_torsion,
+  MochizukiABC.rationalLegendre_positive_of_torsion,
+  MochizukiABC.rationalLegendre_positive_of_torsion_floor,
+  MochizukiABC.rationalLegendre_positive_of_mean_le_three
+
+#audit_abc MochizukiABC.recovery_of_rational_threePoint,
+  MochizukiABC.threePoint_example_certificates,
+  MochizukiABC.threePoint_example_recovery,
+  MochizukiABC.threePoint_example_pole_budget_fails,
+  MochizukiABC.threePoint_example_residue_checks
+
+#audit_abc MochizukiABC.szpiroRowFour13_all_fields

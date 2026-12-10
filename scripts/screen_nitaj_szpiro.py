@@ -22,6 +22,23 @@ TRIPLES = [
 ]
 
 
+def field_independent_margin(factors, ell):
+    """Exact sign certificate using the full torsion at every odd pole."""
+    # The denominator 6*ell clears all local fractions and the archimedean half.
+    denominator = 6 * ell
+    powers = {}
+    for p, exponent in factors.items():
+        if p == 2:
+            continue
+        index = 3 * ell // gcd(3 * ell, exponent)
+        numerator = log_term_numerator(p, index) * (denominator // index)
+        marked_cost = exponent if p != ell and exponent % ell else 0
+        powers[p] = denominator * (ell + 1) * marked_cost - 3 * (ell + 5) * numerator
+    powers[3] = powers.get(3, 0) - 3 * denominator * (ell + 5)
+    powers[2] = -3 * denominator * (ell + 1) // 2
+    return product_at_most_one(powers)
+
+
 def screen_table():
     floor = 101
     max_base = max(p for row in TRIPLES for fs in row for p in fs)
@@ -33,6 +50,9 @@ def screen_table():
         assert all(p in primes and 0 < v < floor for fs in row for p, v in fs.items())
         factors = row[0] | row[1] | row[2]
         improved, inadmissible = [], []
+        for ell in [5, *small_primes]:
+            if not field_independent_margin(factors, ell):
+                raise ValueError(f"Unresolved field-independent margin at row {number}, ell={ell}")
         for ell in small_primes:
             retained = {p: v for p, v in factors.items() if p not in (2, ell)}
             # MarkedLegendre bounds the Tate degree on this entire eligible
@@ -59,7 +79,7 @@ def screen_table():
                 raise ValueError(f"Unresolved tail at row {number}, omitted prime {excluded}")
         print(f"Row {number}: doubled-index successes {improved}, "
               f"remaining pairs excluded by standard marking (ell, witness prime) {inadmissible}; "
-              "all permitted markings covered through the tail")
+              "all fields and markings covered from ell=5 through the tail")
 
 
 if __name__ == "__main__":

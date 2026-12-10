@@ -59,21 +59,19 @@ theorem rationalThetaData_exact_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h
     (rationalThetaData_shellMass_ge_terms P ha hb hab hℓ h7 hsl hP2 hP5 hcore j) h
 
 omit ha hb hab in
-private theorem local_cost_le_hybrid (p ℓ v : ℕ) (hp : p.Prime) (h7 : 7 ≤ ℓ)
+private theorem local_fullCost_le_hybrid (p ℓ v : ℕ) (hp : p.Prime) (h7 : 7 ≤ ℓ)
     (h : v ≤ 3 ∨ 8*p^v ≤ ℓ^3) :
-    ((ℓ:ℝ)+1-12/ℓ) * ((v:ℝ)*Real.log p) ≤ 3*((ℓ:ℝ)+5) *
+    ((ℓ:ℝ)+1) * ((v:ℝ)*Real.log p) ≤ 3*((ℓ:ℝ)+5) *
       max ((1-(ℓ:ℝ)⁻¹)*Real.log p) (Real.log ℓ - Real.log p/p) := by
   have hℓ : (7:ℝ) ≤ ℓ := by exact_mod_cast h7
   have hℓ' : (0:ℝ) < ℓ := by linarith
   have hpin : (0:ℝ) < p := by exact_mod_cast hp.pos
   have hlog : 0 ≤ Real.log p := Real.log_natCast_nonneg _
-  have hcoef : 0 ≤ (ℓ:ℝ)+1-12/ℓ := by
-    rw [le_sub_iff_add_le,zero_add,div_le_iff₀ hℓ']
-    nlinarith
+  have hcoef : 0 ≤ (ℓ:ℝ)+1 := by positivity
   rcases h with h|h
   · refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity))
     have hv : (v:ℝ) ≤ 3 := by exact_mod_cast h
-    have hfactor : (ℓ:ℝ)+1-12/ℓ ≤ (ℓ+5)*(1-(ℓ:ℝ)⁻¹) := by
+    have hfactor : (ℓ:ℝ)+1 ≤ (ℓ+5)*(1-(ℓ:ℝ)⁻¹) := by
       field_simp
       linarith
     nlinarith only [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hv hcoef) hlog,
@@ -89,8 +87,8 @@ private theorem local_cost_le_hybrid (p ℓ v : ℕ) (hp : p.Prime) (h7 : 7 ≤ 
     have hval : (v:ℝ)*Real.log p ≤ 3*(Real.log ℓ-Real.log p/p) := by
       push_cast at hc
       linarith only [hc, hratio]
-    have hsmall : (ℓ:ℝ)+1-12/ℓ ≤ (ℓ:ℝ)+5 := by
-      linarith only [div_nonneg (by norm_num : (0:ℝ)≤12) hℓ'.le]
+    have hsmall : (ℓ:ℝ)+1 ≤ (ℓ:ℝ)+5 := by
+      linarith
     nlinarith only [mul_le_mul_of_nonneg_right hsmall (mul_nonneg (Nat.cast_nonneg v) hlog),
       mul_le_mul_of_nonneg_left hval (by positivity : 0 ≤ (ℓ:ℝ)+5)]
 
@@ -105,8 +103,11 @@ theorem rationalThetaData_exact_of_hybrid {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7
       Corollary312Variant (concreteVariantData D) := by
   apply rationalThetaData_exact_of_shell_sum P ha hb hab
   rw [Finset.mul_sum, Finset.mul_sum]
-  exact Finset.sum_le_sum fun p hp => local_cost_le_hybrid _ _ _
-    (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1) h7 (h p hp)
+  apply Finset.sum_le_sum
+  intro p hp
+  refine le_trans (mul_le_mul_of_nonneg_right (sub_le_self _ (by positivity))
+    (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg p))) ?_
+  exact local_fullCost_le_hybrid p ℓ _ (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1) h7 (h p hp)
 
 private theorem prime_power_le_triple_sum {p : ℕ} (hp : p.Prime) :
     p^(padicValNat p (a*b*(a+b))) ≤ a+b := by
@@ -135,6 +136,62 @@ theorem rationalThetaData_exact_of_sum_le_aux_cube {ℓ : ℕ} (hℓ : ℓ.Prime
   intro p hp
   exact Or.inr ((Nat.mul_le_mul_left _ (prime_power_le_triple_sum ha hb hab
     (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1))).trans h)
+
+/-- The prime-by-prime hybrid test covers the full finite Gaussian degree. -/
+theorem rationalThetaData_archShell_le_rhs_of_hybrid {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (h : ∀ p ∈ triplePrimes a b ℓ, padicValNat p (a*b*(a+b)) ≤ 3 ∨
+      8*p^(padicValNat p (a*b*(a+b))) ≤ ℓ^3) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    archimedeanShellVolume ℓ ≤ D.rhsData.rhs := by
+  let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+  apply archShell_le_rhs_of_full_gaussian D
+  have hloc := Finset.sum_le_sum (s := triplePrimes a b ℓ) (fun p hp =>
+    local_fullCost_le_hybrid p ℓ (padicValNat p (a*b*(a+b)))
+      (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1) h7 (h p hp))
+  rw [← Finset.mul_sum,← Finset.mul_sum] at hloc
+  obtain ⟨hq,_⟩ := rationalThetaData_triple_sums P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  change D.qPilot.logQ = _ at hq
+  simp_rw [mul_assoc (2:ℝ)] at hq
+  rw [← Finset.mul_sum] at hq
+  rw [hq]
+  have hm := rationalThetaData_shellMass_ge_prime_max P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  change _ ≤ ∑ p ∈ shellPrimes D, primeShellMass D p at hm
+  change ((ℓ:ℝ)+1)*_ / 24 ≤ ((ℓ:ℝ)+5)/4 * _
+  linarith only [hloc,mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 3*((ℓ:ℝ)+5))]
+
+/-- In the auxiliary-cube range the last-step bound is already positive before
+the marked q-volume is compared with it. -/
+theorem rationalThetaData_archShell_le_rhs_of_sum_le_aux_cube {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (h : 8*(a+b) ≤ ℓ^3) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    archimedeanShellVolume ℓ ≤ D.rhsData.rhs := by
+  apply rationalThetaData_archShell_le_rhs_of_hybrid P ha hb hab
+  intro p hp
+  exact Or.inr ((Nat.mul_le_mul_left _ (prime_power_le_triple_sum ha hb hab
+    (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1))).trans h)
+
+/-- A test for positivity of the signed hull. Replacing π by 3 makes the
+logarithmic comparison an integer prime-power certificate and gives a strict margin. -/
+theorem rationalThetaData_rhs_pos_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (j : ℕ → ℕ)
+    (h : ((ℓ:ℝ)+1)*(∑ p ∈ triplePrimes a b ℓ, (padicValNat p (a*b*(a+b)):ℝ)*Real.log p) ≤
+      3*((ℓ:ℝ)+5)*(Real.log 3 + ∑ p ∈ triplePrimes a b ℓ,
+        (1+(j p:ℝ)-(p:ℝ)^(j p)/ℓ)*Real.log p) + 3*((ℓ:ℝ)+1)/2*Real.log 2) :
+    0 < (thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore).rhsData.rhs := by
+  let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+  obtain ⟨hq,_⟩ := rationalThetaData_triple_sums P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  change D.qPilot.logQ = _ at hq
+  simp_rw [mul_assoc (2:ℝ)] at hq
+  rw [← Finset.mul_sum] at hq
+  change 0 < D.rhsData.rhs
+  rw [rhs_eq_full_gaussian, hq, archimedeanShellVolume]
+  have hm := rationalThetaData_shellMass_ge_terms P ha hb hab hℓ h7 hsl hP2 hP5 hcore j
+  change _ ≤ ∑ p ∈ shellPrimes D, primeShellMass D p at hm
+  have hp := Real.log_lt_log (by norm_num : (0:ℝ) < 3) Real.pi_gt_three
+  change 0 < (((ℓ:ℝ)+5)/4*Real.log Real.pi+((ℓ:ℝ)+1)/8*Real.log 2) +
+    ((ℓ:ℝ)+5)/4*(∑ p ∈ shellPrimes D, primeShellMass D p) + _ - ((ℓ:ℝ)+1)*_/24
+  linarith only [h, WallEquiv.gap_nonneg D, mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 3*((ℓ:ℝ)+5)),
+    mul_lt_mul_of_pos_left hp (by positivity : 0 < 3*((ℓ:ℝ)+5))]
 
 omit ha hb hab
 

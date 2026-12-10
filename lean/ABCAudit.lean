@@ -508,3 +508,18 @@ import Check
   MochizukiABC.transported_all_q_capsules_iff,
   MochizukiABC.unbounded_seventhPower_conductor,
   MochizukiABC.unbounded_global_lastCapsule_shortfall
+
+#audit_abc MochizukiABC.log_den_le_htCan_triple,
+  MochizukiABC.seventhPower_conductor_le,
+  MochizukiABC.eventually_lastCapsule_shortfall_of_conductor,
+  MochizukiABC.retained_prime_product_of_radical_margin,
+  MochizukiABC.seventhPower_recovery_of_squarefree,
+  MochizukiABC.squarefree_seventhPower_155_177,
+  MochizukiABC.seventhPower_mean_and_lastCapsule,
+  MochizukiABC.archShell_le_rhs_of_full_gaussian,
+  MochizukiABC.archShell_le_rhs_of_tateConductor,
+  MochizukiABC.rationalThetaData_archShell_le_rhs_of_sum_le_aux_cube,
+  MochizukiABC.rational_rhs_neg_requires_radical_excess,
+  MochizukiABC.rhs_eq_full_gaussian,
+  MochizukiABC.rationalThetaData_archShell_le_rhs_of_hybrid,
+  MochizukiABC.rationalThetaData_rhs_pos_of_shell_terms

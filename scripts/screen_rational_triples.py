@@ -68,21 +68,26 @@ def product_at_most_one(powers):
         k *= 2
 
 
-def shell_terms_hold(factors, ell):
-    """Test rationalThetaData_exact_of_shell_terms at each maximizing exponent."""
+def shell_terms_hold(factors, ell, *, positive_hull=False):
+    """Test the input comparison or strict hull positivity at the maximizing exponents."""
     powers = {}
+    coefficient = ell * (ell + 1) if positive_hull else ell * (ell + 1) - 12
     for p, exponent in factors.items():
         # Consecutive terms 1+j-p^j/ell differ by 1-(p-1)p^j/ell.
         j, prime_power = 0, 1
         while (p - 1) * prime_power < ell:
             j += 1
             prime_power *= p
-        powers[p] = ((ell**2 + ell - 12) * exponent
+        powers[p] = (coefficient * exponent
                      - 3 * (ell + 5) * (ell * (1 + j) - prime_power))
+    if positive_hull:
+        # rationalThetaData_rhs_pos_of_shell_terms uses π > 3 and the complex factor 2.
+        powers[3] = powers.get(3, 0) - 3 * ell * (ell + 5)
+        powers[2] = -3 * ell * (ell + 1) // 2
     return product_at_most_one(powers)
 
 
-def screen(limit):
+def screen(limit, *, positive_hull=False):
     factors, primes = factorizations(limit)
     odd_part = [prod(p**v for p, v in fs.items() if p != 2) for fs in factors]
     odd_radical = [prod(p for p in fs if p != 2) for fs in factors]
@@ -113,7 +118,9 @@ def screen(limit):
                 if all(v <= 3 or 8 * p**v <= ell**3 for p, v in retained.items()):
                     continue
                 shell_tests += 1
-                if not shell_sum_holds(retained, ell) and not shell_terms_hold(retained, ell):
+                if not positive_hull and shell_sum_holds(retained, ell):
+                    continue
+                if not shell_terms_hold(retained, ell, positive_hull=positive_hull):
                     survivors.append((a, b, c, ell))
     return triples, shell_tests, survivors
 
@@ -121,10 +128,13 @@ def screen(limit):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-sum", type=int, default=1000)
-    limit = parser.parse_args().max_sum
+    parser.add_argument("--positive-hull", action="store_true",
+                        help="certify the designated signed hull is strictly positive")
+    args = parser.parse_args()
+    limit = args.max_sum
     if limit < 2:
         parser.error("--max-sum must be at least 2")
-    triples, shell_tests, survivors = screen(limit)
+    triples, shell_tests, survivors = screen(limit, positive_hull=args.positive_hull)
     print(f"Primitive positive triples with a <= b and a+b <= {limit}: {triples}")
     print(f"Triple/prime pairs requiring the logarithmic shell test: {shell_tests}")
     print(f"Pairs outside the sufficient bounds: {len(survivors)}")

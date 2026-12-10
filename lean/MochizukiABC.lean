@@ -49,3 +49,4 @@ import MochizukiABC.BasePlaceDivisor
 import MochizukiABC.CapsuleRecovery
 import MochizukiABC.SeventhPowerFamily
 import MochizukiABC.CapsuleFamily
+import MochizukiABC.SeventhPowerComparison

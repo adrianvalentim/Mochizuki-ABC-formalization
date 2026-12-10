@@ -44,7 +44,7 @@ private theorem seventhPower_data (m : ℕ) :
   exact ⟨by dsimp [a,u]; positivity, by dsimp only [a,b]; omega, heq, (hcop.pow_left _).pow_right _,
     ⟨a/2, by omega⟩, ⟨b/4, by omega⟩, by omega, heq ▸ hbound, by dsimp only [a] at *; omega⟩
 
-private theorem log_den_le_htCan_triple {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : a.Coprime (a+b)) :
+theorem log_den_le_htCan_triple {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : a.Coprime (a+b)) :
     Real.log ((a+b:ℕ):ℝ) ≤ htCan (triplePoint a b ha hb) := by
   let q := (a:ℚ)/(a+b)
   have h0 : q ≠ 0 := by dsimp [q]; positivity
@@ -62,6 +62,43 @@ private theorem log_den_le_htCan_triple {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (h
   rw [Rat.logHeight₁_eq_log_max,he] at h
   apply le_trans _ h
   exact Real.log_le_log (by positivity) (by exact_mod_cast le_max_right q.num.natAbs (a+b))
+
+/-- The conductor bound holds across primitive seventh-power triples in two
+independent variables. -/
+theorem seventhPower_conductor_le {u v b : ℕ} (hu : 0 < u) (hb : 0 < b)
+    (he : u^7+b = v^7) (hac : (u^7).Coprime (u^7+b)) :
+    let x := triplePoint (u^7) b (pow_pos hu _) hb
+    7*(logDiff x+logCond x) ≤ 9*htCan x := by
+  let a := u^7
+  let ha := pow_pos hu 7
+  let x := triplePoint a b ha hb
+  have huv : u < v := by
+    by_contra! h
+    have := Nat.pow_le_pow_left h 7
+    omega
+  have hvpos := hu.trans huv
+  have hl := log_den_le_htCan_triple ha hb hac
+  change Real.log ((a+b:ℕ):ℝ) ≤ htCan x at hl
+  rw [he,Nat.cast_pow,Real.log_pow] at hl
+  change 7*Real.log (v:ℝ) ≤ htCan x at hl
+  have hdiv : radical (a*b*(a+b)) ∣ u*b*v := by
+    rw [he]
+    refine radical_mul_dvd.trans (Nat.mul_dvd_mul ?_ (radical_pow_dvd.trans radical_dvd_self))
+    exact radical_mul_dvd.trans (Nat.mul_dvd_mul (radical_pow_dvd.trans radical_dvd_self) radical_dvd_self)
+  have hprod : u*b*v ≤ v^9 := by
+    calc u*b*v ≤ v*v^7*v := Nat.mul_le_mul_right _ (Nat.mul_le_mul huv.le (by omega))
+         _ = _ := by ring
+  have hrad : radical (a*b*(a+b)) ≤ v^9 :=
+    (Nat.le_of_dvd (Nat.mul_pos (Nat.mul_pos hu hb) hvpos) hdiv).trans hprod
+  have hrpos : 0 < radical (a*b*(a+b)) := Nat.pos_of_ne_zero (by simp)
+  have hlog := Real.log_le_log (show (0:ℝ) < ((radical (a*b*(a+b)) : ℕ) : ℝ) by exact_mod_cast hrpos)
+    (show ((radical (a*b*(a+b)) : ℕ) : ℝ) ≤ (v:ℝ)^9 by simpa only [Nat.cast_pow] using (Nat.cast_le (α := ℝ)).mpr hrad)
+  rw [Real.log_pow] at hlog
+  have hcond : logDiff x+logCond x ≤ Real.log ((radical (a*b*(a+b)) : ℕ) : ℝ) := triplePoint_different_conductor_le ha hb
+  change Real.log ((radical (a*b*(a+b)) : ℕ) : ℝ) ≤ 9 * Real.log (v:ℝ) at hlog
+  calc 7*(logDiff x+logCond x) ≤ 7*(9*Real.log (v:ℝ)) := by gcongr; exact hcond.trans hlog
+       _ = 9*(7*Real.log (v:ℝ)) := by ring
+       _ ≤ 9*htCan x := by gcongr
 
 set_option maxHeartbeats 800000 in
 /-- Arbitrarily high rational points in one compact set have different plus
@@ -92,24 +129,7 @@ theorem unbounded_seventhPower_conductor (H : ℝ) :
   have hl0 : 0 ≤ Real.log (v:ℝ) := Real.log_natCast_nonneg _
   have hcan : htCan x ≤ (1/6:ℝ)*tripodProviders.h x+C := hC x hx
   refine ⟨x, hx, deg_ratPt _ _, by linarith only [hcan, hl, hmhi, hl0], ?_⟩
-  have hdiv : radical (a*b*(a+b)) ∣ u*b*v := by
-    rw [he]
-    refine radical_mul_dvd.trans (Nat.mul_dvd_mul ?_ (radical_pow_dvd.trans radical_dvd_self))
-    exact radical_mul_dvd.trans (Nat.mul_dvd_mul (radical_pow_dvd.trans radical_dvd_self) radical_dvd_self)
-  have hprod : u*b*v ≤ v^9 := by
-    calc u*b*v ≤ v*v^7*v := Nat.mul_le_mul_right _ (Nat.mul_le_mul (by dsimp [u,v]; omega) (by dsimp [b]; omega))
-         _ = _ := by ring
-  have hrad : radical (a*b*(a+b)) ≤ v^9 :=
-    (Nat.le_of_dvd (Nat.mul_pos (Nat.mul_pos (by dsimp [u]; positivity) hb) hvpos) hdiv).trans hprod
-  have hrpos : 0 < radical (a*b*(a+b)) := Nat.pos_of_ne_zero (by simp)
-  have hlog := Real.log_le_log (show (0:ℝ) < ((radical (a*b*(a+b)) : ℕ) : ℝ) by exact_mod_cast hrpos)
-    (show ((radical (a*b*(a+b)) : ℕ) : ℝ) ≤ (v:ℝ)^9 by simpa only [Nat.cast_pow] using (Nat.cast_le (α := ℝ)).mpr hrad)
-  rw [Real.log_pow] at hlog
-  have hcond : logDiff x+logCond x ≤ Real.log ((radical (a*b*(a+b)) : ℕ) : ℝ) := triplePoint_different_conductor_le ha hb
-  change Real.log ((radical (a*b*(a+b)) : ℕ) : ℝ) ≤ 9 * Real.log (v:ℝ) at hlog
-  calc 7*(logDiff x+logCond x) ≤ 7*(9*Real.log (v:ℝ)) := by gcongr; exact hcond.trans hlog
-       _ = 9*(7*Real.log (v:ℝ)) := by ring
-       _ ≤ 9*htCan x := by gcongr
+  exact seventhPower_conductor_le (u := u) (v := v) (by dsimp [u]; positivity) hb he (he.symm ▸ hac)
 
 end
 end MochizukiABC

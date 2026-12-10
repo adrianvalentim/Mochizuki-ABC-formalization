@@ -26,6 +26,43 @@ theorem finiteNormProduct_surplus_of_six_shellMass (D : InitialThetaData.{0})
   rw [log_finiteNormProduct_comparison D l m Z hz]
   exact mul_le_mul_of_nonneg_left (finite_surplus_of_six_shellMass D hq) (by positivity)
 
+/-- Exact signed hull before comparison with the input in the designated reading. -/
+theorem rhs_eq_full_gaussian (D : InitialThetaData.{0}) :
+    D.rhsData.rhs = archimedeanShellVolume D.ℓ +
+      ((D.ℓ:ℝ)+5)/4 * (∑ p ∈ shellPrimes D, primeShellMass D p) + WallEquiv.gap D -
+      ((D.ℓ:ℝ)+1)*D.qPilot.logQ/24 := by
+  have he := WallEquiv.gap_eq_rhs_add D
+  have hc := gaussianCost_eq D
+  have hoff : D.qPilot.absLogQ = (12/(D.ℓ:ℝ))*D.qPilot.logQ/24 := by
+    unfold QPilotData.absLogQ
+    field_simp
+    ring
+  rw [hullVolume_eq_primeShellMass] at he
+  unfold archimedeanShellVolume
+  change WallEquiv.gap D = D.rhsData.rhs + _ - _ at he
+  linarith only [he,hc,hoff]
+
+/-- Covering the full Gaussian degree at the finite places puts the signed
+designated hull on the positive side, with the archimedean contribution to spare. -/
+theorem archShell_le_rhs_of_full_gaussian (D : InitialThetaData.{0})
+    (h : ((D.ℓ:ℝ)+1)*D.qPilot.logQ/24 ≤ ((D.ℓ:ℝ)+5)/4 * ∑ p ∈ shellPrimes D, primeShellMass D p) :
+    archimedeanShellVolume D.ℓ ≤ D.rhsData.rhs := by
+  rw [rhs_eq_full_gaussian]
+  linarith only [h,WallEquiv.gap_nonneg D]
+
+/-- The ordinary six-times-conductor criterion already puts the designated
+hull strictly above zero on every genuine datum satisfying it. -/
+theorem archShell_le_rhs_of_tateConductor (D : InitialThetaData.{0})
+    (hq : D.qPilot.logQ ≤ 6*D.logConductorDeg) : archimedeanShellVolume D.ℓ ≤ D.rhsData.rhs := by
+  apply archShell_le_rhs_of_full_gaussian
+  have hℓ : (5:ℝ) ≤ D.ℓ := by exact_mod_cast D.prime.five_le
+  have hl : 0 < (D.ℓ:ℝ) := by linarith
+  have hcoef : ((D.ℓ:ℝ)+1)/4 ≤ ((D.ℓ:ℝ)+5)/4*(1-(D.ℓ:ℝ)⁻¹) := by
+    field_simp [hl]; linarith
+  linarith only [mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ ((D.ℓ:ℝ)+1)/24),
+    mul_le_mul_of_nonneg_right hcoef D.logConductorDeg_nonneg,
+    mul_le_mul_of_nonneg_left (primeShellMass_ge_logConductorDeg D) (by positivity : 0 ≤ ((D.ℓ:ℝ)+5)/4)]
+
 /-- A numerical certificate for the missing prime-product bound with rational
 base one, and for exact q-pilot recovery in the unit-induced model. -/
 theorem exactComparison_of_finite_gaussian (D : InitialThetaData.{0})

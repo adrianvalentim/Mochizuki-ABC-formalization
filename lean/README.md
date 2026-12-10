@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**644** declarations in
+Both default builds check the transitive axioms of their named results (**658** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -470,3 +470,5 @@ A common positive tensor power works at every finite place for the relative dete
 Holding the base place fixed gives a divisor on the field of moduli. With matching carrier and base labels it recovers the marked input at every place. A positive power of the designated hull divisor has integral finite coefficients. A scalar from the field of moduli can cancel every finite coefficient of the comparison on a power. The archimedean cost per power tends to the signed surplus. [Place-by-place comparison](MochizukiABC/BasePlaceDivisor.lean)
 
 For a fixed full Kummer transport, one (Ind3) input realizes prescribed global capsule readings exactly when each reading is below or equal to its capsule's explicit upper endpoint. On a seventh-power family of arbitrarily high rational points, the last capsule falls short of the input by more than $h(x)(\ell+9)/2000$ even in the full all-label hull. Any region recovering the mean there must have a positive reading greater than $h(x)/8000$ in another capsule. [Capsule range](MochizukiABC/CapsuleRecovery.lean) · [Family and compensation](MochizukiABC/CapsuleFamily.lean)
+
+For $x=u^7/v^7$ with $v\ge64$, $4(v^7-u^7)\ge v^7$, $0<u<v$, and $uv(v^7-u^7)$ squarefree, the averaged comparison holds and the signed designated hull is strictly positive at every admissible auxiliary prime. With both balance inequalities, fixed residues modulo four and sufficiently large $v$, the model recovers the mean and misses the last capsule on the same data. Lean checks the implication from these elementary inputs. Greaves's squarefree-value theorem supplies unbounded examples as detailed in the research directions. [Averaged comparison](MochizukiABC/SeventhPowerComparison.lean) · [Existence argument](../RESEARCH_DIRECTIONS.md#1-recover-the-comparison-from-the-published-argument)

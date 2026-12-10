@@ -70,11 +70,12 @@ Run the following from the repository root with Python 3.9 or later.
 
 ```sh
 python3 scripts/screen_rational_triples.py --max-sum 10000
+python3 scripts/screen_rational_triples.py --positive-hull --max-sum 10000
 ```
 
 For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, the script tests the rational Legendre parameter $a/c$. The inequalities used are symmetric in $a,b$. An auxiliary prime $\ell\ge 7$ with $8c\le\ell^3$ already satisfies the cube bound. For the remaining primes, the script factors $abc$, omits $2$ and $\ell$, then applies the radical-cube and prime-power bounds. If both are inconclusive, it tests the two-term shell inequality. If that also fails, it tries the strongest single logarithm term $1+j-p^j/\ell$ at each retained prime. That inequality involves rational multiples of logarithms of primes. After clearing denominators, the script compares a product of prime powers with one. It bounds each base-two logarithm between dyadic rationals using integer powers and bit lengths, refining until the sign is determined. A surviving pair would still need an admissible datum and the sign of its actual pilot deficit. [Cube, prime-power and shell bounds](../lean/MochizukiABC/RationalShellComparison.lean) · [Radical-cube bound](../lean/MochizukiABC/RationalLegendre.lean) · [Equality of hulls for rational $j$](../lean/MochizukiABC/LabelVolume.lean)
 
-At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
+At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass in each run. The second run proves strict positivity of the signed designated hull on this range by testing the full Gaussian degree and including the archimedean contribution. It checks the individual logarithm terms directly for those 87 pairs. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
 
 For Nitaj’s second example in Table II at $\ell=47$, the original test fails and the individual logarithm terms suffice. The following reproduces the two comparisons from the repository root. Lean independently verifies the improved bound on the factored triple and derives the designated comparison for any admissible datum at that prime. [Table II](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Checked arithmetic and implication](../lean/MochizukiABC/RationalShellComparison.lean) · [Admissibility proof and remaining Lean witness](../RESEARCH_DIRECTIONS.md#4-exhibit-a-counterexample-to-a-stated-inequality)
 
@@ -84,4 +85,19 @@ from scripts.screen_rational_triples import shell_sum_holds, shell_terms_hold
 retained = {3: 7, 5: 15, 7: 11, 11: 2, 19: 9, 37: 2, 743: 1}
 assert not shell_sum_holds(retained, 47)
 assert shell_terms_hold(retained, 47)
+```
+
+For the same triple, the following exact calculation verifies the signed positivity criterion at every prime $7\le\ell<2\cdot19^3$. At larger primes, the hybrid bound applies because $19^9$ is the largest retained odd prime power of exponent greater than three in the full factorization. Together these tests prove positivity at every admissible prime for this triple. [Hybrid bound and positivity criterion](../lean/MochizukiABC/RationalShellComparison.lean)
+
+```python
+from scripts.screen_rational_triples import factorizations, shell_terms_hold
+
+factors = {2: 5, 3: 7, 5: 15, 7: 11, 11: 2, 19: 9, 37: 2, 47: 1, 743: 1}
+limit = 2 * 19**3
+primes = [p for p in factorizations(limit - 1)[1] if p >= 7]
+assert len(primes) == 1619
+for ell in primes:
+    retained = {p: v for p, v in factors.items() if p not in (2, ell)}
+    assert shell_terms_hold(retained, ell, positive_hull=True)
+assert max(p**v for p, v in factors.items() if p != 2 and v > 3) == 19**9
 ```

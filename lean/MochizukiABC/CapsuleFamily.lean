@@ -85,24 +85,27 @@ private theorem positive_capsule_of_shortfall (D : InitialThetaData.{0}) (U : Re
   change _ < -A - _ at hmiss
   nlinarith only [hone,htotal,hbudget,hmiss,hroom,hh,(absLogQ_pos D).le]
 
-/-- There are rational points of unbounded height on one compact set for which
-every prime in the nonempty selection window admits genuine data. On those data
-the final capsule falls short even after summing all places. The estimate holds
-for the full all-label hull and, with a larger margin, for every transported output. -/
-theorem unbounded_global_lastCapsule_shortfall (H : ℝ) :
-    ∃ x ∈ QuadraticLegendre.compact.set, deg x.1 = 1 ∧ H < tripodProviders.h x ∧
+/-- The all-label and transported shortfalls at the final capsule, together
+with the positive contribution necessary for recovery of the mean. -/
+def LastCapsuleShortfall (x : Pt) (ℓ : ℕ) (D : InitialThetaData.{0}) : Prop :=
+  (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
+    capsuleVolume D U (lastCapsule D) <
+      capsuleVolume D (qRegion D) (lastCapsule D) - tripodProviders.h x*((ℓ:ℝ)+9)/2000 ∧
+    (logVol D (qRegion D) ≤ logVol D U → ∃ i, tripodProviders.h x/8000 < capsuleVolume D U i)) ∧
+  ∀ (L : LogThetaLattice D) (K : FullKummer L) (a b : ℤ × ℤ) (B : K.toLatticeKummer.model.alg.BPSA)
+    (choice : K.toLatticeKummer.model.alg.Choice B a) (S : Ind3 D),
+    capsuleVolume D (K.transport a b (K.toLatticeKummer.model.alg.out choice S)) (lastCapsule D) <
+      capsuleVolume D (qRegion D) (lastCapsule D) - tripodProviders.h x*((ℓ:ℝ)+9)/1000
+
+/-- The conductor bound suffices on every sufficiently high rational point of
+the compact set, uniformly throughout its nonempty selection window. -/
+theorem eventually_lastCapsule_shortfall_of_conductor :
+    ∃ H : ℝ, ∀ x ∈ QuadraticLegendre.compact.set, deg x.1 = 1 → H < tripodProviders.h x →
+      7*(logDiff x+logCond x) ≤ 9*htCan x →
       (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
       ∀ ℓ (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ),
         ∃ A : AdmissibleLegendrePrime x s.prime,
-          let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
-          (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
-            capsuleVolume D U (lastCapsule D) <
-              capsuleVolume D (qRegion D) (lastCapsule D) - tripodProviders.h x*((ℓ:ℝ)+9)/2000 ∧
-            (logVol D (qRegion D) ≤ logVol D U → ∃ i, tripodProviders.h x/8000 < capsuleVolume D U i)) ∧
-          ∀ (L : LogThetaLattice D) (K : FullKummer L) (a b : ℤ × ℤ) (B : K.toLatticeKummer.model.alg.BPSA)
-            (choice : K.toLatticeKummer.model.alg.Choice B a) (S : Ind3 D),
-            capsuleVolume D (K.transport a b (K.toLatticeKummer.model.alg.out choice S)) (lastCapsule D) <
-              capsuleVolume D (qRegion D) (lastCapsule D) - tripodProviders.h x*((ℓ:ℝ)+9)/1000 := by
+          LastCapsuleShortfall x ℓ (thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core) := by
   let C := QuadraticLegendre.compact
   let P := tripodProviders
   let arch := Real.log Real.pi + Real.log 2/2
@@ -112,13 +115,13 @@ theorem unbounded_global_lastCapsule_shortfall (H : ℝ) :
   obtain ⟨Hm, hm⟩ := shellMass_sublinear_tripod 1 (t := 1/100) (by norm_num)
   obtain ⟨Hg, hg⟩ := orbitGainBound_sublinear_selected 1 (t := 1/2000) (by norm_num)
   obtain ⟨c, hc⟩ := (legendreHeight P C).2
-  let H₀ := max (max (max H Hs) (max Ha Hq)) (max (max Hm Hg) (max 16000000 (1000*(9*c/7+arch))))
-  obtain ⟨x,hx,hd,hH,hcond⟩ := unbounded_seventhPower_conductor H₀
-  have hbds : H < P.h x ∧ Hs < P.h x ∧ Ha < P.h x ∧ Hq < P.h x ∧ Hm < P.h x ∧
+  let H₀ := max (max Hs (max Ha Hq)) (max (max Hm Hg) (max 16000000 (1000*(9*c/7+arch))))
+  refine ⟨H₀, fun x hx hd hH hcond => ?_⟩
+  have hbds : Hs < P.h x ∧ Ha < P.h x ∧ Hq < P.h x ∧ Hm < P.h x ∧
       Hg < P.h x ∧ 16000000 < P.h x ∧ 1000*(9*c/7+arch) < P.h x := by simpa [H₀,max_lt_iff,and_assoc,P] using hH
-  obtain ⟨hh,hs,ha,hq₀,hm₀,hg₀,hhigh,herr⟩ := hbds
+  obtain ⟨hs,ha,hq₀,hm₀,hg₀,hhigh,herr⟩ := hbds
   have hx' : x ∈ C.set ∩ ptLE 1 := ⟨hx,hd.le⟩
-  refine ⟨x,hx,hd,hh,select x hx' hs, fun ℓ s => ?_⟩
+  refine ⟨select x hx' hs, fun ℓ s => ?_⟩
   let A := admit x hx' ha ℓ s
   let D := thetaDataOf P x s.prime A.seven A.sl2 A.nondiv A.bad A.core
   refine ⟨A, ?_⟩
@@ -165,6 +168,21 @@ theorem unbounded_global_lastCapsule_shortfall (H : ℝ) :
   have hlim := (transported_capsule_profile_iff D K a b choice (capsuleVolume D out)).mp ⟨S,fun _ => rfl⟩
   rw [capsuleVolume_qRegion]
   exact (hlim (lastCapsule D)).trans_lt hcap
+
+/-- There are rational points of unbounded height on one compact set for which
+every prime in the nonempty selection window admits genuine data. On those data
+the final capsule falls short even after summing all places. The estimate holds
+for the full all-label hull and, with a larger margin, for every transported output. -/
+theorem unbounded_global_lastCapsule_shortfall (H : ℝ) :
+    ∃ x ∈ QuadraticLegendre.compact.set, deg x.1 = 1 ∧ H < tripodProviders.h x ∧
+      (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
+      ∀ ℓ (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ),
+        ∃ A : AdmissibleLegendrePrime x s.prime,
+          let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
+          LastCapsuleShortfall x ℓ D := by
+  obtain ⟨H₀, h₀⟩ := eventually_lastCapsule_shortfall_of_conductor
+  obtain ⟨x,hx,hd,hh,hcond⟩ := unbounded_seventhPower_conductor (max H H₀)
+  exact ⟨x,hx,hd,(le_max_left _ _).trans_lt hh,h₀ x hx hd ((le_max_right _ _).trans_lt hh) hcond⟩
 
 end
 end MochizukiABC

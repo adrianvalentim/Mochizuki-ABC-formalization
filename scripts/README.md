@@ -1,4 +1,6 @@
-# Building the IUT I–IV reference corpus
+# Research scripts
+
+## Building the IUT I–IV reference corpus
 
 These scripts generate the machine-readable reference copies of Shinichi Mochizuki's four papers on
 Inter-universal Teichmüller Theory (`markdown/`, `text/`, and `revisions.md`) from the original PDFs
@@ -61,3 +63,15 @@ python -I scripts/check_pages.py . I II III IV                  # page-by-page c
 ```
 
 `scripts/build_text_and_revisions.py` generated `text/` and `revisions.md`.
+
+## Searching for a rational Step (xi) counterexample
+
+Run the following from the repository root with Python 3.9 or later.
+
+```sh
+python3 scripts/screen_rational_triples.py --max-sum 10000
+```
+
+For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, the script tests the rational Legendre parameter $a/c$. The inequalities used are symmetric in $a,b$. An auxiliary prime $\ell\ge 7$ with $8c\le\ell^3$ already satisfies the cube bound. For the remaining primes, the script factors $abc$, omits $2$ and $\ell$, then applies the radical-cube and prime-power bounds. If both are inconclusive, it tests the full sufficient shell inequality from Lean. That inequality involves rational multiples of logarithms of primes. The script clears the denominators, exponentiates, and compares integers exactly. A surviving pair would still need an admissible datum and the sign of its actual pilot deficit. [Cube, prime-power and shell bounds](../lean/MochizukiABC/RationalShellComparison.lean) · [Radical-cube bound](../lean/MochizukiABC/RationalLegendre.lean) · [Equality of hulls for rational $j$](../lean/MochizukiABC/LabelVolume.lean)
+
+At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.

@@ -116,27 +116,27 @@ height estimate of Corollary 2.2 by $40\kappa$. The uniform estimates above rema
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$
-factors), and $G$ for the average gain from the second indeterminacy at the bad primes. Then
+factors), and $G_2$ for the average gain from the second indeterminacy at the bad primes. Then
 
 $$
 \mathrm{deficit} =
   \frac{(\ell+1-12/\ell)Q}{24}
   - \frac{\ell+5}{4}(\log\pi + M)
-  - \frac{\ell+1}{8}\log 2 - G.
+  - \frac{\ell+1}{8}\log 2 - G_2.
 $$
 
 For $m$ complex factors the archimedean hull is exactly the integral polydisc scaled by
 $\pi^m \sqrt{2^{m-1}}$. Every archimedean factor of the initial data here is complex. Only $2$ and
-primes ramified in the torsion field can contribute to $M$. For $G$, each local change of volume
+primes ramified in the torsion field can contribute to $M$. For $G_2$, each local change of volume
 depends only on the designated factor. Its orbit under log-shell automorphisms has an attained
 maximum norm. At a place with ramification index $e \le p - 2$ and multiplier of normalized order
 $v$, the gain lies between zero and $(v - \lfloor v \rfloor)\log p$.
 [Archimedean hull](MochizukiABC/LocalLower.lean) · [Shell radii and their weights](MochizukiABC/StepXI.lean) · [Factor orbits](MochizukiABC/FactorOrbit.lean) · [Bounds on the gain](MochizukiABC/Indeterminacy.lean)
 
-The theorem `processionOrbitGain_le` bounds $G$ at all primes in terms of the bad primes, their
+The theorem `processionOrbitGain_le` bounds $G_2$ at all primes in terms of the bad primes, their
 local weights, and their ramification indices. This bound is independent of the orders of the
 individual Tate multipliers once these data are fixed. In bounded degree the gain satisfies
-$G = o(h(\ell + 9))$ uniformly on all selected primes. Consequently the selected-prime sublinear
+$G_2 = o(h(\ell + 9))$ uniformly on all selected primes. Consequently the selected-prime sublinear
 estimate is equivalent for the model that identifies the copies and the model that varies them
 over the allowed automorphisms. The term $Q$ counts the Tate orders with their multiplicities.
 [Uniform gain estimate](MochizukiABC/OrbitAsymptotic.lean)
@@ -149,7 +149,7 @@ would need the stronger upper bound zero for every initial datum. In IUT III, Co
 possible output log-volumes.
 [Deficit and ABC theorem](MochizukiABC/PilotDeficit.lean) · [IUT III, p. 184](../pdf/IUTch-III.pdf#page=184)
 
-For a capsule of size $m$ and a bad prime $p$, write $s(v)$ for the change in orbit radius when the factor at $v$ receives the theta value, and $w(v)$ for its normalized local degree. The all-label hull on a tuple attains the largest of its $m$ shifts. To compute the weight of tuples attaining a particular shift $t$, take the difference between the weights of the two threshold events. The product weights on tuples give
+For a capsule of size $m$ and a bad prime $p$, write $s(v)$ for the change in orbit radius when the factor at $v$ receives the theta value, and $w(v)$ for its normalized local degree. The all-label hull on a tuple attains the largest of its $m$ shifts. To compute the weight of tuples attaining a particular shift $t$, subtract the weight with every shift strictly below $t$ from the weight with every shift at most $t$. This gives
 
 $$
 \left(\sum_{s(v)\le t}w(v)\right)^m -

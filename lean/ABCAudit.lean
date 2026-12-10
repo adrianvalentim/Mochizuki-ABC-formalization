@@ -667,3 +667,8 @@ import Check
   MochizukiABC.localGalLogMap_shell_logRatio, MochizukiABC.ism_after_localGalLogMap_mul,
   MochizukiABC.localGalLogMap_union_gain_iff, MochizukiABC.markedProfile_transport_logRatio,
   MochizukiABC.markedProfile_transport_mean
+
+#audit_abc MochizukiABC.factorOrbit_image_primePower, MochizukiABC.transportedOrderShell_subset,
+  MochizukiABC.scaledShell_not_subset_integralSpan, MochizukiABC.galoisPilot_outside_orderSpan,
+  MochizukiABC.galoisPilot_volumeProduct_lt, MochizukiABC.markedProfile_subset_orderShell,
+  MochizukiABC.pilotOrderSum_lt_floorSum, MochizukiABC.unbounded_galoisPilot_separation

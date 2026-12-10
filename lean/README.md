@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**805** declarations in
+Both default builds check the transitive axioms of their named results (**813** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -117,6 +117,8 @@ height estimate of Corollary 2.2 by $40\kappa$. The uniform estimates above rema
 The designated finite-place model uses independent full lattice automorphisms in its tensor factors. In a fixed logarithmic realization, the all-level group of IUT II, Example 1.8(iv), preserves every compact open additive subgroup of a factor. At a marked place the full group reaches values in a strictly larger set for every label. The calculation below uses the full group. [Group comparison](MochizukiABC/IsmNormLattice.lean) · [Lower bound for the designated gain](MochizukiABC/MarkedOrbitGain.lean)
 
 A local Galois-group isomorphism gives an additive log-shell comparison and a multiplicative reciprocity map. Transporting an already multiplied set gives the same target Haar measure as multiplying its additive image by the reciprocity image of the multiplier. For an individual theta-value profile, the exact loss against the single pilot persists after averaging over all labels with independent Galois identifications. The union theorem gives a separate test for enlargement before the hull. [Local comparisons, union criterion and marked mean](MochizukiABC/GaloisPilotTransport.lean)
+
+At a place with ramification index at most $p-2$, pool every representative of an order $d$ and every shell-preserving additive identification with a fixed target. The union lies in the target shell scaled by $p^{\lfloor d\rfloor}$. The product of target integral-span volumes over all labels falls strictly below the corresponding single-pilot product whenever the sum of the floored theta orders exceeds the sum of the single-pilot orders. The family theorem realizes that strict inequality at a marked place on arbitrarily high rational points for every prime in their selection window. [Volume product, marked profiles and realization](MochizukiABC/GaloisOrbitBound.lean)
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$

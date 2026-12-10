@@ -20,9 +20,8 @@ import MochizukiABC
 The premise asks for a lower bound on the log-volume of the theta hull for **every** initial
 $\Theta$-datum. It uses the designated-label region used in IUT IV, Theorem 1.10, steps (iv)–(v).
 The trunk also defines an all-label reading of IUT III and proves that the designated-label
-inequality implies the all-label inequality. A proof for the all-label region alone would still
-need an argument for the smaller designated-label region.
-[Two readings in Lean](vendor/iut/Iut/Concrete/Literal.lean) · [IUT III](../pdf/IUTch-III.pdf) · [IUT IV](../pdf/IUTch-IV.pdf)
+inequality implies the all-label inequality. The two hulls agree on data with rational $j$. For a general datum, the exact difference is the label gain computed below.
+[Two readings in Lean](vendor/iut/Iut/Concrete/Literal.lean) · [IUT III, Step (xi-f)](../pdf/IUTch-III.pdf#page=184) · [IUT IV, Theorem 1.10, Steps (iv)–(v)](../pdf/IUTch-IV.pdf#page=27)
 
 The reduction also uses a prime-counting estimate with the factor $3/2$ in place of the printed
 $4/3$ in IUT IV, Proposition 1.6. The weaker estimate suffices for the implication to *abc*. The
@@ -52,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**491** declarations in
+Both default builds check the transitive axioms of their named results (**504** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -150,9 +149,16 @@ would need the stronger upper bound zero for every initial datum. In IUT III, Co
 possible output log-volumes.
 [Deficit and ABC theorem](MochizukiABC/PilotDeficit.lean) · [IUT III, p. 184](../pdf/IUTch-III.pdf#page=184)
 
-The designated and all-label hulls can have strictly different right-hand sides if two places in
-the same packet satisfy the mixed-place conditions of `rhs_lt_literal_of_mixed_places`.
-[Recovery errors](MochizukiABC/PilotRecovery.lean) · [Label comparison](MochizukiABC/LabelVolume.lean)
+For a capsule of size $m$ and a bad prime $p$, write $s(v)$ for the change in orbit radius when the factor at $v$ receives the theta value, and $w(v)$ for its normalized local degree. The all-label hull on a tuple attains the largest of its $m$ shifts. To compute the weight of tuples attaining a particular shift $t$, take the difference between the weights of the two threshold events. The product weights on tuples give
+
+$$
+\left(\sum_{s(v)\le t}w(v)\right)^m -
+\left(\sum_{s(v)<t}w(v)\right)^m.
+$$
+
+Multiplying these weights by $t$ and summing over distinct shifts gives the mean maximum. Subtract the single-place mean $\sum_v w(v)s(v)$, multiply by $\log p$, sum over bad primes, and average over capsules. The result is exactly $G=R_{\mathrm{all}}-R_{\mathrm{des}}$. Thus the all-label inequality holds precisely when $\Delta\le G$. The designated inequality requires $\Delta\le 0$. All local orbit radii must still be determined or bounded for the chosen datum. [Finite-sum theorem](MochizukiABC/LabelFiberSum.lean) · [Arithmetic deficit](MochizukiABC/PilotDeficit.lean)
+
+The gain vanishes exactly when the shift is constant on each prime fiber for every capsule. In that case the actual hull regions coincide at every place. Rational $j$ guarantees this constancy. On arbitrarily high rational Legendre points in the checked family, every prime in a nonempty selection window admits data for which this common hull excludes the canonical $q$-region but contains an adelic region of the same global log-volume. [Hull and family theorems](MochizukiABC/LabelVolume.lean) · [Recovery errors](MochizukiABC/PilotRecovery.lean)
 
 ### Bad-place shell evaluation, ramification, and obstructions
 

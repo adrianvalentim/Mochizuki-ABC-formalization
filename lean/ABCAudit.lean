@@ -52,6 +52,15 @@ import Check
 #audit_abc MochizukiABC.mixedLabelVolume_loss, MochizukiABC.labelComponent_loss_le_global,
   MochizukiABC.rhs_lt_literal_of_mixed_places
 
+#audit_abc MochizukiABC.exists_constant_tuple_excluding_qRegion,
+  MochizukiABC.singleton_labelHullVolume, MochizukiABC.allLabelHull_eq_singleton_of_max,
+  MochizukiABC.labelHullVolume_sub_designated, MochizukiABC.rhsLit_sub_rhs_eq_labelExcess,
+  MochizukiABC.literalComparison_iff_pilotDeficit_le_labelExcess,
+  MochizukiABC.rhsLit_eq_rhs_iff_labelOrbitShift_constant, MochizukiABC.rhsLit_eq_rhs_of_rational_j,
+  MochizukiABC.thetaHull_region_eq_of_rhsLit_eq, MochizukiABC.qRegion_not_le_literalHull_of_moderate,
+  MochizukiABC.unbounded_literal_hull_excludes_qRegion, MochizukiABC.labelFiberExcess_eq_tuple_sum,
+  MochizukiABC.literalComparison_iff_pilotDeficit_le_fiberSum
+
 #audit_abc MochizukiABC.differentAndConductor_le_shellRadius,
   MochizukiABC.differentAndConductor_le_shellMass, MochizukiABC.exists_selectedPrime_eventually,
   MochizukiABC.statementII_of_sublinear_selectedPilotDeficit,

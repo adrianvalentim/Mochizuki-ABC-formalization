@@ -4,7 +4,7 @@ import MochizukiABC.ExplicitEstimates
 import MochizukiABC.Exceptions
 import MochizukiABC.Gaussian
 import MochizukiABC.HeightComparison
-import MochizukiABC.LabelVolume
+import MochizukiABC.LabelFiberSum
 import MochizukiABC.ShellUpper
 import MochizukiABC.CanonicalFamily
 import MochizukiABC.TateConductorObstruction

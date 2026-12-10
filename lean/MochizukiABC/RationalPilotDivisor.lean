@@ -16,7 +16,8 @@ theorem finrank_mod_one_iff_rational_j : Module.finrank ℚ D.Fmod = 1 ↔
     IntermediateField.adjoin_simple_eq_bot_iff,IntermediateField.mem_bot]
   exact exists_congr fun _ => eq_comm
 
-private theorem mod_prime_injective (hd : Module.finrank ℚ D.Fmod = 1) :
+/-- A degree-one field of moduli has at most one finite place over each prime. -/
+theorem residueChar_injective_of_finrank_mod_one (hd : Module.finrank ℚ D.Fmod = 1) :
     Function.Injective (fun w : FinitePlace D.Fmod =>
       (⟨residueChar w,residueChar_prime w⟩ : Nat.Primes)) := by
   intro u v huv
@@ -79,7 +80,7 @@ theorem exists_qPilot_integral_pole_profile (hj : ∃ q : ℚ, D.E.j = algebraMa
       ∀ v : InfinitePlace D.Kt, (qPilotObj D).α.2 v = 0 := by
   have hd := (finrank_mod_one_iff_rational_j D).mpr hj
   let f : FinitePlace D.Fmod ↪ Nat.Primes :=
-    ⟨fun w => ⟨residueChar w,residueChar_prime w⟩,mod_prime_injective D hd⟩
+    ⟨fun w => ⟨residueChar w,residueChar_prime w⟩,residueChar_injective_of_finrank_mod_one D hd⟩
   let m₀ : FinitePlace D.Fmod →₀ ℕ :=
     Finsupp.ofSupportFinite (fun w => ⌊D.qDeg w⌋₊) ((vbad_finite D.bad_finite).subset (by
       intro v hv

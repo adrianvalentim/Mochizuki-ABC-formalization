@@ -201,20 +201,24 @@ end
 
 open LocalTheory
 
-/-- A sufficiently deep q-root at one moderately ramified selected place
-excludes the canonical input region from every label image. The last capsule
-on the constant tuple over that place witnesses the failure. -/
-theorem qRegion_not_inHullOfImage_of_moderate (D : InitialThetaData.{0}) (p : Nat.Primes)
+/-- A single constant tuple over a moderately ramified place already
+excludes the canonical input for every choice of the theta label. -/
+theorem exists_constant_tuple_excluding_qRegion (D : InitialThetaData.{0}) (p : Nat.Primes)
     (v : Fiber D.Fmod (.finite p))
     (ht : ramIdx D.Kt (sectPlace D.placeSect v) ≤ (p:ℕ)-2)
-    (hz : 8/(D.ℓ:ℝ) ≤ ordp D.Kt (sectPlace D.placeSect v) (D.qroot (sectPlace D.placeSect v))) :
-    ¬ InHullOfImage D (qRegion D) := by
+    (hz : 8/(D.ℓ:ℝ) ≤ ordp D.Kt (sectPlace D.placeSect v) (D.qroot (sectPlace D.placeSect v)))
+    (labels : ∀ i, InitialThetaData.Lab (nC D) i) :
+    ∃ i, let c := fun _ : InitialThetaData.Lab (nC D) i => v
+         ¬ proj D.placeSect (.finite p) c ((qRegion D i).region (.finite p)) ⊆
+           proj D.placeSect (.finite p) c ((hullOf D (thetaImage D labels) i).region (.finite p)) := by
   classical
-  rintro ⟨labels,hsub⟩
   let n := nC D
   have hn : 2 ≤ n := D.two_le_ellStar
   let i : Fin (nC D) := ⟨n-1, by change n-1 < n; omega⟩
   let c (_ : InitialThetaData.Lab (nC D) i) := v
+  refine ⟨i, ?_⟩
+  dsimp only
+  intro hsub
   let w := sectPlace D.placeSect v
   let z := ordp D.Kt w (D.qroot w)
   let R := logShellRadius w p
@@ -223,8 +227,7 @@ theorem qRegion_not_inHullOfImage_of_moderate (D : InitialThetaData.{0}) (p : Na
   have hi : i.val+1 = n := by change n-1+1=n; omega
   have hplace (j) : tuple D.placeSect (.finite p) c j = .finite w := tuple_finite D.placeSect c j
   have hfin (j) : finPart D.Kt (tuple D.placeSect (.finite p) c j) = w := by rw [hplace,finPart_finite]
-  have hloc := (qRegion_component_subset_iff D i p c labels).mp
-    (by rintro _ ⟨x,hx,rfl⟩; exact ⟨x,hsub i _ hx,rfl⟩)
+  have hloc := (qRegion_component_subset_iff D i p c labels).mp hsub
   rw [input_order] at hloc
   let f (j : InitialThetaData.Lab (nC D) i) := orbitRadius p (tuple D.placeSect (.finite p) c j)
     (inputFactors D i p c l ((i.val+1)^2) j)
@@ -277,5 +280,17 @@ theorem qRegion_not_inHullOfImage_of_moderate (D : InitialThetaData.{0}) (p : Na
   have hh := (mul_le_mul_of_nonneg_left hz' ha).trans_lt hupper
   rw [← mul_div_assoc, div_lt_iff₀ D.ℓ_pos, ← hℓ] at hh
   nlinarith [sq_nonneg ((n:ℝ)-2)]
+
+/-- A sufficiently deep q-root at one moderately ramified selected place
+excludes the canonical input region from every label image. The last capsule
+on the constant tuple over that place witnesses the failure. -/
+theorem qRegion_not_inHullOfImage_of_moderate (D : InitialThetaData.{0}) (p : Nat.Primes)
+    (v : Fiber D.Fmod (.finite p))
+    (ht : ramIdx D.Kt (sectPlace D.placeSect v) ≤ (p:ℕ)-2)
+    (hz : 8/(D.ℓ:ℝ) ≤ ordp D.Kt (sectPlace D.placeSect v) (D.qroot (sectPlace D.placeSect v))) :
+    ¬ InHullOfImage D (qRegion D) := by
+  rintro ⟨labels,hsub⟩
+  obtain ⟨i,hexcl⟩ := exists_constant_tuple_excluding_qRegion D p v ht hz labels
+  exact hexcl (Set.image_mono (hsub i (.finite p)))
 
 end MochizukiABC

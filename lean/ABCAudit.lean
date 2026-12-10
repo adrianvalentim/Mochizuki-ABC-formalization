@@ -473,6 +473,18 @@ import Check
   MochizukiABC.eventually_sections_of_placeReadings,
   MochizukiABC.unbounded_pilot_section_height
 
+#audit_abc MochizukiABC.kummer_classes_eq_iff_ratio_power,
+  MochizukiABC.norm_inv_tateJ_sub_q_le,
+  MochizukiABC.marked_tateJ_eq_global,
+  MochizukiABC.global_inv_j_approximates_lgp,
+  MochizukiABC.primeToResidue_root_of_principal_unit,
+  MochizukiABC.algebraic_root_matches_tame_classes,
+  MochizukiABC.marked_theta_orbit_transcendental,
+  MochizukiABC.normalized_theta_root_transcendental,
+  MochizukiABC.principal_unit_detected_at_residue_power,
+  MochizukiABC.marked_theta_orbit_power_classes,
+  MochizukiABC.algebraic_theta_lift_detected_at_residue_power
+
 #audit_abc MochizukiABC.sum_baseMean,
   MochizukiABC.summandPower_pos,
   MochizukiABC.weightedPacketNorm_twist,

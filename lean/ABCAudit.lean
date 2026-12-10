@@ -399,3 +399,10 @@ import Check
   MochizukiABC.labelPole_error_sublinear_selected,
   MochizukiABC.abc_of_literal_of_sublinear_pole_excess,
   MochizukiABC.abc_of_literal_of_sublinear_qDegree_spread
+
+#audit_abc MochizukiABC.legendreJ_ramIdx_le,
+  MochizukiABC.belyi_cusp_of_legendreJ_descent,
+  MochizukiABC.legendreJ_not_descended_on_fermat_cover,
+  MochizukiABC.exists_belyi_avoiding_place_with_nondescending_j,
+  MochizukiABC.eigenvalueRatio_order_dvd_four_or_six,
+  MochizukiABC.rational_matrix_eigenvalue_ratio_order

@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**546** declarations in
+Both default builds check the transitive axioms of their named results (**552** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -161,6 +161,8 @@ Multiplying these weights by $t$ and summing over distinct shifts gives the mean
 The gain vanishes exactly when the shift is constant on each prime fiber for every capsule. In that case the actual hull regions coincide at every place. Rational $j$ guarantees this constancy. On arbitrarily high rational Legendre points in the checked family, every prime in a nonempty selection window admits data for which this common hull excludes the canonical $q$-region but contains an adelic region of the same global log-volume. [Hull and family theorems](MochizukiABC/LabelVolume.lean) · [Recovery errors](MochizukiABC/PilotRecovery.lean)
 
 The ordinary Tate orders already decide some all-label comparisons. If every bad rational prime has a non-bad place above it in the field of moduli of degree $d$, the all-label inequality holds for $(\ell-1)/2\ge d(d-1)(2d-1)$. For $d=2$ it holds for every admissible $\ell$. The proof uses the product weights to bound the mass of tuples missing a non-bad place. On general fibers the same calculation bounds the difference of hull volumes by the spread of the normalized pole orders and the (Ind2) gain. [Mixed-fiber proof and spread bounds](MochizukiABC/LabelPoleOrders.lean) · [Quadratic example and implications for the published argument](../RESEARCH_DIRECTIONS.md#2-complete-the-strategy-with-a-new-arithmetic-estimate)
+
+A geometric obstruction limits the rational-$j$ shortcut on Belyi covers. If a Belyi function $f$ avoids $0,1,\infty$ at a place of relative ramification index greater than three, its Legendre invariant $j(f)$ cannot descend as a function to the base. This applies to the Kummer–Fermat cover above a simple cusp. [Function-field proof](MochizukiABC/BelyiModuliDescent.lean) · [Implications for the rational reduction](../RESEARCH_DIRECTIONS.md#can-the-belyi-reduction-keep-the-two-hulls-equal)
 
 ### Bad-place shell evaluation, ramification, and obstructions
 

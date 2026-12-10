@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**504** declarations in
+Both default builds check the transitive axioms of their named results (**507** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -233,6 +233,8 @@ most $th$, $1/\ell \le t$, and $\Delta \le th(\ell + 9)$ for each $t > 0$. The e
 primes is equivalent to the bounded-degree tripod height inequality. The earlier sufficient
 pointwise threshold $\log\ell \ge 1 + \deg(x)h/6$ already forces this quantity above $h/6$.
 [Height bound with the actual support](MochizukiABC/SupportComparison.lean) · [Transfer between two admissible primes](MochizukiABC/PrimeTransfer.lean)
+
+For a primitive rational triple, one can choose an integer $j_p\ge 0$ independently at each retained bad prime and use the shell contribution $(1+j_p-p^{j_p}/\ell)\log p$. Its maximum occurs at the first $j_p$ with $(p-1)p^{j_p}\ge\ell$. Lean verifies the resulting comparison on Nitaj’s second abc–Szpiro triple at $\ell=47$ whenever its data are admissible. The two-term shell test alone is inconclusive on the same pair. [Finite test and checked example](MochizukiABC/RationalShellComparison.lean) · [Nitaj’s Table II](https://nitaj.users.lmno.cnrs.fr/abc.html)
 
 For a primitive rational triple write $N = ab(a + b)$ and $v_p = v_p(N)$. The linear window
 contains a prime giving the exact comparison whenever $8 p^{v_p} \le (th/10)^3$ for every odd

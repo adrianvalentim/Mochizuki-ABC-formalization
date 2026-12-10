@@ -10,6 +10,26 @@ variable (P : CurveProviders) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a.Cop
 local notation "x" => triplePoint a b ha hb
 include ha hb hab
 
+private theorem exact_of_rational_shell_lower {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) {B : ℝ}
+    (hm : let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+          B ≤ ∑ p ∈ shellPrimes D, primeShellMass D p)
+    (h : ((ℓ:ℝ)+1-12/ℓ) * (∑ p ∈ triplePrimes a b ℓ,
+      (padicValNat p (a*b*(a+b)) : ℝ)*Real.log p) ≤ 3*((ℓ:ℝ)+5) * B) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    HasPrimeProductBound D 1 ∧ SimultaneousInputVolume D ∧
+      Corollary312Variant (concreteVariantData D) := by
+  let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+  apply exactComparison_of_finite_gaussian
+  obtain ⟨hq,_⟩ := rationalThetaData_triple_sums P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  change (((ℓ:ℝ)+1-12/ℓ)*D.qPilot.logQ)/24 ≤ ((ℓ:ℝ)+5)/4 * ∑ p ∈ shellPrimes D, primeShellMass D p
+  change D.qPilot.logQ = _ at hq
+  change _ ≤ ∑ p ∈ shellPrimes D, primeShellMass D p at hm
+  rw [hq]
+  simp_rw [mul_assoc (2:ℝ)]
+  rw [← Finset.mul_sum]
+  linarith only [h,mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 3*((ℓ:ℝ)+5))]
+
 /-- The exact Gaussian cost can be tested against the sum of the larger of
 the two shell bounds separately at each retained prime. -/
 theorem rationalThetaData_exact_of_shell_sum {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
@@ -20,18 +40,23 @@ theorem rationalThetaData_exact_of_shell_sum {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 
         max ((1-(ℓ:ℝ)⁻¹)*Real.log p) (Real.log ℓ - Real.log p/p)) :
     let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
     HasPrimeProductBound D 1 ∧ SimultaneousInputVolume D ∧
-      Corollary312Variant (concreteVariantData D) := by
-  let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
-  apply exactComparison_of_finite_gaussian
-  obtain ⟨hq,_⟩ := rationalThetaData_triple_sums P ha hb hab hℓ h7 hsl hP2 hP5 hcore
-  have hm := rationalThetaData_shellMass_ge_prime_max P ha hb hab hℓ h7 hsl hP2 hP5 hcore
-  change (((ℓ:ℝ)+1-12/ℓ)*D.qPilot.logQ)/24 ≤ ((ℓ:ℝ)+5)/4 * ∑ p ∈ shellPrimes D, primeShellMass D p
-  change D.qPilot.logQ = _ at hq
-  change _ ≤ ∑ p ∈ shellPrimes D, primeShellMass D p at hm
-  rw [hq]
-  simp_rw [mul_assoc (2:ℝ)]
-  rw [← Finset.mul_sum]
-  linarith only [h,mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 3*((ℓ:ℝ)+5))]
+      Corollary312Variant (concreteVariantData D) :=
+  exact_of_rational_shell_lower P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+    (rationalThetaData_shellMass_ge_prime_max P ha hb hab hℓ h7 hsl hP2 hP5 hcore) h
+
+/-- A finite test on a rational triple using one logarithm term per bad
+prime. Clearing the factor ℓ leaves integer coefficients of log p. -/
+theorem rationalThetaData_exact_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (j : ℕ → ℕ)
+    (h : ((ℓ:ℝ)+1-12/ℓ) * (∑ p ∈ triplePrimes a b ℓ,
+      (padicValNat p (a*b*(a+b)) : ℝ)*Real.log p) ≤
+      3*((ℓ:ℝ)+5) * ∑ p ∈ triplePrimes a b ℓ,
+        (1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ) * Real.log p) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    HasPrimeProductBound D 1 ∧ SimultaneousInputVolume D ∧
+      Corollary312Variant (concreteVariantData D) :=
+  exact_of_rational_shell_lower P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+    (rationalThetaData_shellMass_ge_terms P ha hb hab hℓ h7 hsl hP2 hP5 hcore j) h
 
 omit ha hb hab in
 private theorem local_cost_le_hybrid (p ℓ v : ℕ) (hp : p.Prime) (h7 : 7 ≤ ℓ)
@@ -175,5 +200,57 @@ theorem rationalShellComparison_example_eventually :
   refine ⟨max N 373,fun ℓ hl hℓ => ?_⟩
   obtain ⟨A,_⟩ := hN ℓ ((le_max_left N 373).trans hl) hℓ
   exact ⟨A,rationalShellComparison_example hℓ ((le_max_right N 373).trans hl) A⟩
+
+section NitajExample
+
+private abbrev nitajA := 2^5 * 11^2 * 19^9
+private abbrev nitajB := 5^15 * 37^2 * 47
+
+set_option maxRecDepth 4096 in
+private theorem nitaj_primes : triplePrimes nitajA nitajB 47 = {3,5,7,11,19,37,743} := by
+  have hN : nitajA * nitajB * (nitajA+nitajB) =
+      2^5 * 3^7 * 5^15 * 7^11 * 11^2 * 19^9 * 37^2 * 47 * 743 := by decide
+  unfold triplePrimes
+  rw [hN]
+  simp (disch := first | positivity | decide) only [Nat.primeFactors_mul, Nat.primeFactors_prime_pow,
+    (by decide : Nat.Prime 47).primeFactors, (by norm_num1 : Nat.Prime 743).primeFactors]
+  decide
+
+set_option exponentiation.threshold 1600 in
+set_option maxRecDepth 8192 in
+/-- Nitaj's second abc–Szpiro example in Table II, at ℓ = 47. Every admissible
+datum for this triple at that prime satisfies the designated comparison. -/
+theorem rationalShellTerms_nitaj47 :
+    let a := 2^5 * 11^2 * 19^9
+    let b := 5^15 * 37^2 * 47
+    let pt := triplePoint a b (by decide) (by decide)
+    ∀ A : AdmissibleLegendrePrime pt (by decide : Nat.Prime 47),
+      let D := thetaDataOf tripodProviders pt (by decide : Nat.Prime 47)
+        A.seven A.sl2 A.nondiv A.bad A.core
+      HasPrimeProductBound D 1 ∧ SimultaneousInputVolume D ∧
+        Corollary312Variant (concreteVariantData D) := by
+  intro a b pt A
+  let j (p : ℕ) := if p = 3 then 3 else if p = 5 ∨ p = 7 then 2 else if p = 743 then 0 else 1
+  apply rationalThetaData_exact_of_shell_terms tripodProviders (a := nitajA) (b := nitajB)
+    (by decide) (by decide) (by decide) (by decide) A.seven A.sl2 A.nondiv A.bad A.core j
+  let N := nitajA*nitajB*(nitajA+nitajB)
+  have val (p n : ℕ) (hp : p ≠ 1) (hd : p^n ∣ N) (hn : ¬ p^(n+1) ∣ N) :
+      padicValNat p N = n := by
+    rw [padicValNat_dvd_iff_le_of_ne_one hp (by decide)] at hd hn
+    omega
+  have certificate : (5:ℝ)^1297 * 7^861 * 19^708 ≤ 3^784 * 11^705 * 37^367 * 743^411 := by
+    exact_mod_cast (by decide : (5:ℕ)^1297 * 7^861 * 19^708 ≤ 3^784 * 11^705 * 37^367 * 743^411)
+  have hlog := Real.log_le_log (by positivity) certificate
+  simp (disch := positivity) only [Real.log_mul, Real.log_pow] at hlog
+  rw [nitaj_primes]
+  change _ * (∑ p ∈ ({3,5,7,11,19,37,743} : Finset ℕ), (padicValNat p N : ℝ) * Real.log p) ≤ _
+  simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, val 3 7 (by decide) (by decide) (by decide),
+    val 5 15 (by decide) (by decide) (by decide), val 7 11 (by decide) (by decide) (by decide),
+    val 11 2 (by decide) (by decide) (by decide), val 19 9 (by decide) (by decide) (by decide),
+    val 37 2 (by decide) (by decide) (by decide), val 743 1 (by decide) (by decide) (by decide)]
+  norm_num [j] at hlog ⊢
+  linarith only [hlog]
+
+end NitajExample
 
 end MochizukiABC

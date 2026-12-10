@@ -72,6 +72,16 @@ Run the following from the repository root with Python 3.9 or later.
 python3 scripts/screen_rational_triples.py --max-sum 10000
 ```
 
-For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, the script tests the rational Legendre parameter $a/c$. The inequalities used are symmetric in $a,b$. An auxiliary prime $\ell\ge 7$ with $8c\le\ell^3$ already satisfies the cube bound. For the remaining primes, the script factors $abc$, omits $2$ and $\ell$, then applies the radical-cube and prime-power bounds. If both are inconclusive, it tests the full sufficient shell inequality from Lean. That inequality involves rational multiples of logarithms of primes. The script clears the denominators, exponentiates, and compares integers exactly. A surviving pair would still need an admissible datum and the sign of its actual pilot deficit. [Cube, prime-power and shell bounds](../lean/MochizukiABC/RationalShellComparison.lean) · [Radical-cube bound](../lean/MochizukiABC/RationalLegendre.lean) · [Equality of hulls for rational $j$](../lean/MochizukiABC/LabelVolume.lean)
+For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, the script tests the rational Legendre parameter $a/c$. The inequalities used are symmetric in $a,b$. An auxiliary prime $\ell\ge 7$ with $8c\le\ell^3$ already satisfies the cube bound. For the remaining primes, the script factors $abc$, omits $2$ and $\ell$, then applies the radical-cube and prime-power bounds. If both are inconclusive, it tests the two-term shell inequality. If that also fails, it tries the strongest single logarithm term $1+j-p^j/\ell$ at each retained prime. That inequality involves rational multiples of logarithms of primes. After clearing denominators, the script compares a product of prime powers with one. It bounds each base-two logarithm between dyadic rationals using integer powers and bit lengths, refining until the sign is determined. A surviving pair would still need an admissible datum and the sign of its actual pilot deficit. [Cube, prime-power and shell bounds](../lean/MochizukiABC/RationalShellComparison.lean) · [Radical-cube bound](../lean/MochizukiABC/RationalLegendre.lean) · [Equality of hulls for rational $j$](../lean/MochizukiABC/LabelVolume.lean)
 
 At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
+
+For Nitaj’s second example in Table II at $\ell=47$, the original test fails and the individual logarithm terms suffice. The following reproduces the two comparisons from the repository root. Lean independently verifies the improved bound on the factored triple and derives the designated comparison for any admissible datum at that prime. [Table II](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Checked arithmetic and implication](../lean/MochizukiABC/RationalShellComparison.lean)
+
+```python
+from scripts.screen_rational_triples import shell_sum_holds, shell_terms_hold
+
+retained = {3: 7, 5: 15, 7: 11, 11: 2, 19: 9, 37: 2, 743: 1}
+assert not shell_sum_holds(retained, 47)
+assert shell_terms_hold(retained, 47)
+```

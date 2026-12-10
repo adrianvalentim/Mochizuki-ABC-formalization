@@ -109,4 +109,40 @@ theorem rationalThetaData_shellMass_ge_prime_max {ℓ : ℕ} (hℓ : ℓ.Prime) 
   rw [heq,mul_assoc,mul_div_cancel₀ _ hlog.ne']
   exact badPrimeLogWeight_mul_max_le_shellMass D p
 
+/-- Retain a chosen term of the local logarithm at each bad rational prime.
+The choice of exponent can vary from prime to prime. -/
+theorem rationalThetaData_shellMass_ge_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (j : ℕ → ℕ) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    ∑ p ∈ triplePrimes a b ℓ, (1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ) * Real.log p ≤
+      ∑ p ∈ shellPrimes D, primeShellMass D p := by
+  let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+  let T := triplePrimes a b ℓ
+  let r (p : ℕ) := 1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ
+  have hbad := rationalThetaData_badMod_iff P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  have hpr (p) (hp : p ∈ T) := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
+  change ∑ p ∈ T, r p * Real.log p ≤ _
+  rw [← sum_badPlaceMass_of_full_fibers D T hpr hbad (fun p => r p * Real.log p)]
+  refine Finset.sum_le_sum fun p _ => ?_
+  have hlog : 0 < Real.log p := Real.log_pos (by exact_mod_cast p.2.one_lt)
+  rw [mul_assoc, mul_div_cancel₀ _ hlog.ne']
+  unfold badPrimeLogWeight primeShellMass
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun v _ => ?_
+  rw [mul_left_comm]
+  apply mul_le_mul_of_nonneg_left _ (weight_pos D.Fmod _ v).le
+  let q := fiberPlace D.Fmod v
+  let w := sectPlace D.placeSect v
+  have hw : residueChar w = p := residueChar_sectPlace D.placeSect v
+  have hq : residueChar q = p := residueChar_fiberPlace D.Fmod v
+  change r p * badLog D q ≤ LocalConstruct.logShellRadius w p * Real.log p
+  by_cases h : q ∈ D.VBad
+  · rw [badLog, if_pos h, hq]
+    have hp : (p : ℕ) ∈ T := hq ▸ (hbad q).mp h
+    have hd := ell_dvd_ramIdx_of_bad D (show IsBadK D w from ⟨q,h,D.V.sectFin_liesOver q⟩)
+    exact mul_le_mul_of_nonneg_right (logShellRadius_ge_prime_power_term w hw hℓ (by omega)
+      (Finset.mem_filter.mp hp).2.2 hd (j p)) hlog.le
+  · rw [badLog, if_neg h, mul_zero]
+    exact mul_nonneg (logShellRadius_nonneg hw) hlog.le
+
 end MochizukiABC

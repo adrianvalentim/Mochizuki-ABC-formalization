@@ -33,7 +33,7 @@ def shell_sum_holds(factors, ell):
     for p, exponent in factors.items():
         coefficients[p] = k * exponent
         # For p >= ell^2, A_p >= (log p)/2 >= log ell >= B_p.
-        use_first = p >= ell**2 or p ** ((ell - 1) * p + ell) >= ell ** (ell * p)
+        use_first = p >= ell**2 or product_at_most_one({p: -((ell - 1) * p + ell), ell: ell * p})
         if use_first:
             coefficients[p] -= scale * Fraction(ell - 1, ell)
         else:
@@ -42,9 +42,44 @@ def shell_sum_holds(factors, ell):
 
     denominator = lcm(*(x.denominator for x in coefficients.values()))
     powers = {p: int(x * denominator) for p, x in coefficients.items()}
-    lhs = prod(p**e for p, e in powers.items() if e > 0)
-    rhs = prod(p**-e for p, e in powers.items() if e < 0)
-    return lhs <= rhs
+    return product_at_most_one(powers)
+
+
+def product_at_most_one(powers):
+    """Compare a product of distinct prime powers with one, using integers."""
+    powers = {p: e for p, e in powers.items() if e}
+    if not powers:
+        return True
+    # Bound k log_2(p) by the neighboring integer powers of two. Unique
+    # factorization rules out equality here, so refinement always terminates.
+    k = 8
+    while True:
+        lower = upper = 0
+        for p, e in powers.items():
+            value = p**k
+            floor = value.bit_length() - 1
+            ceil = floor if value == 1 << floor else floor + 1
+            lower += min(e * floor, e * ceil)
+            upper += max(e * floor, e * ceil)
+        if upper <= 0:
+            return True
+        if lower > 0:
+            return False
+        k *= 2
+
+
+def shell_terms_hold(factors, ell):
+    """Test rationalThetaData_exact_of_shell_terms at each maximizing exponent."""
+    powers = {}
+    for p, exponent in factors.items():
+        # Consecutive terms 1+j-p^j/ell differ by 1-(p-1)p^j/ell.
+        j, prime_power = 0, 1
+        while (p - 1) * prime_power < ell:
+            j += 1
+            prime_power *= p
+        powers[p] = ((ell**2 + ell - 12) * exponent
+                     - 3 * (ell + 5) * (ell * (1 + j) - prime_power))
+    return product_at_most_one(powers)
 
 
 def screen(limit):
@@ -78,7 +113,7 @@ def screen(limit):
                 if all(v <= 3 or 8 * p**v <= ell**3 for p, v in retained.items()):
                     continue
                 shell_tests += 1
-                if not shell_sum_holds(retained, ell):
+                if not shell_sum_holds(retained, ell) and not shell_terms_hold(retained, ell):
                     survivors.append((a, b, c, ell))
     return triples, shell_tests, survivors
 

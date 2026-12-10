@@ -61,6 +61,9 @@ import Check
   MochizukiABC.unbounded_literal_hull_excludes_qRegion, MochizukiABC.labelFiberExcess_eq_tuple_sum,
   MochizukiABC.literalComparison_iff_pilotDeficit_le_fiberSum
 
+#audit_abc MochizukiABC.rationalThetaData_shellMass_ge_terms,
+  MochizukiABC.rationalThetaData_exact_of_shell_terms, MochizukiABC.rationalShellTerms_nitaj47
+
 #audit_abc MochizukiABC.differentAndConductor_le_shellRadius,
   MochizukiABC.differentAndConductor_le_shellMass, MochizukiABC.exists_selectedPrime_eventually,
   MochizukiABC.statementII_of_sublinear_selectedPilotDeficit,

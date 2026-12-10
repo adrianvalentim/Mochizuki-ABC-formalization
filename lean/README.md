@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**607** declarations in
+Both default builds check the transitive axioms of their named results (**628** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -466,3 +466,5 @@ The determinant of multiplication over any chosen tensor factor recovers the fin
 On an unbounded rational Legendre family, every adelic region in the all-label hull has strictly smaller procession mean than the input at a specified prime. Some adelic region in the same hull attains the total input log-volume. A principal correction on a degree-one field of moduli has an explicit necessary order at each place of the torsion field over a prime with a deficit. [Local deficit and global recovery](MochizukiABC/LocalPilotComparison.lean)
 
 A common positive tensor power works at every finite place for the relative determinants in a datum. The local output takes a base scalar to that power and gives the fixed-place weighted mean after normalization. Averaging over the base place restores the full designated packet reading. On the unbounded rational family the primewise shortfall exceeds $h(x)(\ell+9)/7560$ throughout the selection window. [Weighted determinant](MochizukiABC/WeightedPacketDeterminant.lean) · [Failure of uniform primewise approximation](MochizukiABC/LocalPilotComparison.lean)
+
+Holding the base place fixed gives a divisor on the field of moduli. With matching carrier and base labels it recovers the marked input at every place. A positive power of the designated hull divisor has integral finite coefficients. A scalar from the field of moduli can cancel every finite coefficient of the comparison on a power. The archimedean cost per power tends to the signed surplus. [Place-by-place comparison](MochizukiABC/BasePlaceDivisor.lean)

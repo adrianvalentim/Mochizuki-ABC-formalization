@@ -47,6 +47,24 @@ private theorem degree_classicalPrincipal_eq_zero (a : Additive Kˣ) :
 
 variable (D : InitialThetaData.{0}) (l : ∀ i : Fin (nC D), InitialThetaData.Lab (nC D) i)
 
+/-- For a divisor with rational finite coefficients, one global scalar cancels
+its entire finite part after a positive tensor power. -/
+theorem exists_scalar_cancelling_finite (X : ArithDiv K)
+    (hrat : ∀ w : FinitePlace K, ∃ r : ℚ, X.1 w = (r : ℝ)) :
+    ∃ n : ℕ, 0 < n ∧ ∃ a : Kˣ,
+      (n • X + classicalPrincipal K (Additive.ofMul a)).1 = 0 := by
+  obtain ⟨m,hm,Z,hZ⟩ := exists_integral_multiple_of_rational_finite X hrat
+  obtain ⟨n,hn,a,ha⟩ := principal_multiple_of_finite_divisor Z.1
+  have heq : (classicalPrincipal K a).1 = (n • (castDiv K Z)).1 := by
+    ext w
+    have h := DFunLike.congr_fun ha w
+    change ((divZ K a).1 w : ℝ) = _
+    rw [h]
+    simp [castDiv, nsmul_eq_mul]
+  refine ⟨n*m,mul_pos hn hm,(-a).toMul,?_⟩
+  change ((n*m) • X + classicalPrincipal K (-a)).1 = 0
+  rw [map_neg,Prod.fst_add,Prod.fst_neg,heq,hZ,← mul_smul,add_neg_cancel]
+
 /-- On every initial datum, all finite coefficients of the comparison can be canceled
 exactly and simultaneously by a single global element after a positive power. -/
 theorem exists_pilot_section_finite_eq_zero :
@@ -60,17 +78,7 @@ theorem exists_pilot_section_finite_eq_zero :
     rw [hr]
     push_cast
     rfl
-  obtain ⟨m,hm,Z,hZ⟩ := exists_integral_multiple_of_rational_finite X hrat
-  obtain ⟨n,hn,a,ha⟩ := principal_multiple_of_finite_divisor Z.1
-  have heq : (classicalPrincipal D.Kt a).1 = (n • (castDiv D.Kt Z)).1 := by
-    ext w
-    have h := DFunLike.congr_fun ha w
-    change ((divZ D.Kt a).1 w : ℝ) = _
-    rw [h]
-    simp [castDiv, nsmul_eq_mul]
-  refine ⟨n*m,mul_pos hn hm,(-a).toMul,?_⟩
-  change ((n*m) • X + classicalPrincipal D.Kt (-a)).1 = 0
-  rw [map_neg,Prod.fst_add,Prod.fst_neg,heq,hZ,← mul_smul,add_neg_cancel]
+  exact exists_scalar_cancelling_finite X hrat
 
 open NumberField.Units.dirichletUnitTheorem in
 /-- A field-dependent bound for reducing the entire archimedean degree-zero
@@ -128,6 +136,52 @@ theorem exists_uniform_unit_balance (K : Type*) [Field K] [NumberField K] :
     linarith only [h,hB]
   · exact (hsmall ⟨v,hv⟩).trans (le_mul_of_one_le_left hB (by linarith only [Nat.cast_nonneg (α := ℝ) (Fintype.card W)]))
 
+/-- Exact finite cancellation can be retained on arbitrarily large powers
+while global units balance the archimedean coefficients to within a bounded
+distance of the normalized degree on that power. -/
+theorem balanced_sections_of_finite_correction (Z : ArithDiv K) (d : ℝ)
+    (hd : degArith K Z = d * Module.finrank ℚ K)
+    (hfin₀ : ∃ n : ℕ, 0 < n ∧ ∃ a : Kˣ,
+      (n • Z + classicalPrincipal K (Additive.ofMul a)).1 = 0) :
+    ∃ n : ℕ, 0 < n ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ, ∃ a : Kˣ,
+      let R := (k*n) • Z + classicalPrincipal K (Additive.ofMul a)
+      R.1 = 0 ∧ ∀ v, |R.2 v - (k*n:ℕ) * d| ≤ C := by
+  obtain ⟨n,hn,b,hb⟩ := hfin₀
+  obtain ⟨C,hC,hunit⟩ := exists_uniform_unit_balance K
+  refine ⟨n,hn,C,hC,fun k => ?_⟩
+  let a₀ : Additive Kˣ := k • Additive.ofMul b
+  let R := (k*n) • Z + classicalPrincipal K a₀
+  have hsplit : R = k • (n • Z + classicalPrincipal K (Additive.ofMul b)) := by
+    dsimp only [R,a₀]
+    rw [smul_add,map_nsmul,mul_smul]
+  have hfin : R.1 = 0 := by rw [hsplit,Prod.smul_fst,hb,smul_zero]
+  let μ : ℝ := ((k*n:ℕ):ℝ) * d
+  have hdeg : degArith K R = μ * Module.finrank ℚ K := by
+    rw [show R = (k*n) • Z + classicalPrincipal K a₀ from rfl,map_add,map_nsmul,
+      nsmul_eq_mul,degree_classicalPrincipal_eq_zero,add_zero]
+    dsimp only [μ]
+    rw [hd]
+    ring
+  let Y (v : InfinitePlace K) := R.2 v - μ
+  have hsum : ∑ v : InfinitePlace K, (v.mult:ℝ)*Y v = 0 := by
+    rw [degArith_apply,hfin,Finsupp.sum_zero_index,zero_add] at hdeg
+    simp only [Y,mul_sub,Finset.sum_sub_distrib,hdeg,← Finset.sum_mul,← Nat.cast_sum,
+      InfinitePlace.sum_mult_eq]
+    ring
+  obtain ⟨u,hu,hu'⟩ := hunit Y hsum
+  refine ⟨(a₀+u).toMul,?_⟩
+  change ((k*n) • Z + classicalPrincipal K (a₀+u)).1 = 0 ∧
+    ∀ v, |((k*n) • Z + classicalPrincipal K (a₀+u)).2 v - (k*n:ℕ) * d| ≤ C
+  rw [map_add,← add_assoc]
+  change (R + classicalPrincipal K u).1 = 0 ∧ _
+  refine ⟨by rw [Prod.fst_add,hfin,hu,add_zero],fun v => ?_⟩
+  have heq : (R + classicalPrincipal K u).2 v - (k*n:ℕ)*d =
+      Y v + (classicalPrincipal K u).2 v := by
+    change R.2 v + _ - _ = (R.2 v - μ) + _
+    dsimp only [μ]
+    ring
+  exact heq ▸ hu' v
+
 /-- On every multiple of one positive exponent, finite cancellation can be exact
 while every archimedean coordinate differs from that power times the normalized
 comparison degree by a bounded amount. Both the field element and its finite
@@ -136,42 +190,9 @@ theorem pilot_sections_exact_finite_bounded_arch :
     ∃ n : ℕ, 0 < n ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ, ∃ a : D.Ktˣ,
       let R := (k*n) • pilotComparisonDivisor D l + classicalPrincipal D.Kt (Additive.ofMul a)
       R.1 = 0 ∧ ∀ v, |R.2 v + (k*n:ℕ) * pilotDeficit D| ≤ C := by
-  obtain ⟨n,hn,b,hb⟩ := exists_pilot_section_finite_eq_zero D l
-  obtain ⟨C,hC,hunit⟩ := exists_uniform_unit_balance D.Kt
-  refine ⟨n,hn,C,hC,fun k => ?_⟩
-  let Z := pilotComparisonDivisor D l
-  let a₀ : Additive D.Ktˣ := k • Additive.ofMul b
-  let R := (k*n) • Z + classicalPrincipal D.Kt a₀
-  have hsplit : R = k • (n • Z + classicalPrincipal D.Kt (Additive.ofMul b)) := by
-    dsimp only [R,a₀]
-    rw [smul_add,map_nsmul,mul_smul]
-  have hfin : R.1 = 0 := by rw [hsplit,Prod.smul_fst,hb,smul_zero]
-  let μ : ℝ := -((k*n:ℕ):ℝ) * pilotDeficit D
-  have hdeg : degArith D.Kt R = μ * Module.finrank ℚ D.Kt := by
-    rw [show R = (k*n) • Z + classicalPrincipal D.Kt a₀ from rfl,map_add,map_nsmul,
-      nsmul_eq_mul,degree_classicalPrincipal_eq_zero,add_zero]
-    dsimp only [Z,μ]
-    rw [degree_pilotComparisonDivisor]
-    ring
-  let Y (v : InfinitePlace D.Kt) := R.2 v - μ
-  have hsum : ∑ v : InfinitePlace D.Kt, (v.mult:ℝ)*Y v = 0 := by
-    rw [degArith_apply,hfin,Finsupp.sum_zero_index,zero_add] at hdeg
-    simp only [Y,mul_sub,Finset.sum_sub_distrib,hdeg,← Finset.sum_mul,← Nat.cast_sum,
-      InfinitePlace.sum_mult_eq]
-    ring
-  obtain ⟨u,hu,hu'⟩ := hunit Y hsum
-  refine ⟨(a₀+u).toMul,?_⟩
-  change ((k*n) • Z + classicalPrincipal D.Kt (a₀+u)).1 = 0 ∧
-    ∀ v, |((k*n) • Z + classicalPrincipal D.Kt (a₀+u)).2 v + (k*n:ℕ) * pilotDeficit D| ≤ C
-  rw [map_add,← add_assoc]
-  change (R + classicalPrincipal D.Kt u).1 = 0 ∧ _
-  refine ⟨by rw [Prod.fst_add,hfin,hu,add_zero],fun v => ?_⟩
-  have heq : (R + classicalPrincipal D.Kt u).2 v + (k*n:ℕ)*pilotDeficit D =
-      Y v + (classicalPrincipal D.Kt u).2 v := by
-    change R.2 v + _ + _ = (R.2 v - μ) + _
-    dsimp only [μ]
-    ring
-  exact heq ▸ hu' v
+  simpa only [mul_neg, sub_neg_eq_add] using
+    balanced_sections_of_finite_correction _ _ (degree_pilotComparisonDivisor D l)
+      (exists_pilot_section_finite_eq_zero D l)
 
 /-- Equivalently, the designated-label comparison asks for field elements with
 complete finite cancellation and arbitrarily small archimedean loss per power. -/

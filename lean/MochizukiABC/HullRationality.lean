@@ -34,7 +34,8 @@ theorem exists_integral_multiple_of_rational_finite {K : Type*} [Field K] [Numbe
   change (⌊(n : ℝ) * X.1 w⌋ : ℝ) = n • X.1 w
   simp [nsmul_eq_mul,hz]
 
-private theorem ordp_rat {K : Type*} [Field K] [NumberField K] (w : FinitePlace K)
+/-- The normalized order of a nonzero local scalar is rational. -/
+theorem ordp_rat {K : Type*} [Field K] [NumberField K] (w : FinitePlace K)
     (z : completionAt K w) (hz : z ≠ 0) :
     ∃ r : ℚ, ordp K w z = (r : ℝ) := by
   let p := residueChar w
@@ -45,7 +46,8 @@ private theorem ordp_rat {K : Type*} [Field K] [NumberField K] (w : FinitePlace 
   apply (eq_div_iff (by exact_mod_cast (ramIdx_pos' w).ne')).mpr
   simpa only [mul_comm] using hm.symm
 
-private theorem tupleWeight_rat {K : Type*} [Field K] [NumberField K] {ι : Type} [Fintype ι]
+/-- Every finite tuple has rational product weight. -/
+theorem tupleWeight_rat {K : Type*} [Field K] [NumberField K] {ι : Type} [Fintype ι]
     (p : Nat.Primes) (c : ι → LocalTheory.Fiber K (.finite p)) :
     ∃ r : ℚ, LocalTheory.tupleWeight (.finite p) c = (r : ℝ) := by
   refine ⟨∏ j, (localDeg K (LocalTheory.fiberPlace K (c j)) : ℚ) / Module.finrank ℚ K, ?_⟩
@@ -53,7 +55,8 @@ private theorem tupleWeight_rat {K : Type*} [Field K] [NumberField K] {ι : Type
 
 variable (D : InitialThetaData.{0}) (l : ∀ i : Fin (nC D), InitialThetaData.Lab (nC D) i)
 
-private theorem thetaComponent_hull_rat (i : Fin (nC D)) (p : Nat.Primes)
+/-- Each designated finite hull summand has log-volume a rational multiple of log p. -/
+theorem thetaComponent_hull_rat (i : Fin (nC D)) (p : Nat.Primes)
     (c : InitialThetaData.Lab (nC D) i → LocalTheory.Fiber D.Fmod (.finite p)) :
     ∃ r : ℚ, LocalTheory.componentVol D.Kt (.finite p) (LocalTheory.tuple D.placeSect (.finite p) c)
       (LocalTheory.proj D.placeSect (.finite p) c ((hullOf D (thetaImage D l) i).region (.finite p))) =

@@ -298,6 +298,100 @@ theorem literalTheta_rehull_union {K' : Type} [Field K'] [NumberField K'] (C' : 
   rw [← leastHull_integralSpan C',hU,leastHull_integralSpan]
   exact he
 
+local notation "U" => Θ (InitialThetaData.litLabels _ i) p c
+
+/-- The all-label raw region before any lattice automorphism is applied. -/
+def thetaBeforeInd2 : Set T := ⋃ l : L, D.scaleEltAt (nC D) i p c l • W
+
+theorem thetaBeforeInd2_subset : thetaBeforeInd2 D i p c ⊆ U := by
+  rintro x hx
+  obtain ⟨l,hl⟩ := Set.mem_iUnion.mp hx
+  exact Set.mem_iUnion₂.mpr ⟨id,id_mem_indAut D.Kt _ _,x,Set.mem_iUnion₂.mpr ⟨l,Set.mem_univ _,hl⟩,rfl⟩
+
+/-- Each scalar-shell containment test is invariant under saturation by (Ind2).
+It gives the same answer on any region between the original label union
+and its full saturation. -/
+theorem thetaBeforeInd2_test (X : Set T) (hlo : thetaBeforeInd2 D i p c ⊆ X)
+    (hhi : X ⊆ U) (t : ℚ_[p]) : X ⊆ t • W ↔ U ⊆ t • W := by
+  refine ⟨?_,fun h => hhi.trans h⟩
+  intro hx z hz
+  obtain ⟨φ,hφ,y,hy,rfl⟩ := Set.mem_iUnion₂.mp hz
+  obtain ⟨l,_,hy⟩ := Set.mem_iUnion₂.mp hy
+  have hy' : y ∈ thetaBeforeInd2 D i p c := Set.mem_iUnion.mpr ⟨l,hy⟩
+  exact (image_smul_tensorLogShell (tensorAut_subset_latticeAut p C hφ) t).le
+    ⟨y,hx (hlo hy'),rfl⟩
+
+private theorem primeScale_as_unit (m : ℤ) (S : Set T) :
+    (((p:ℕ):ℚ_[p])^m) • S = ((primeUnit p C ^ m : Tˣ) : T) • S := by
+  let l := InitialThetaData.distinguished (nC D) i
+  have hscalar : algebraMap ℚ_[p] T (((p:ℕ):ℚ_[p])^m) = ((primeUnit p C ^ m : Tˣ) : T) := by
+    rw [← incl_padicEmb (tuple_isOver D.placeSect p c) l, map_zpow₀, map_natCast]
+    exact incl_natCast_prime_zpow _ _ _ _
+  exact Set.image_congr fun x _ => (Algebra.smul_def _ x).trans (congrArg (· * x) hscalar)
+
+private theorem primeScale_volume (m : ℤ) :
+    LocalConstruct.componentVol (.finite p) C ((((p:ℕ):ℚ_[p])^m) • W) =
+      -(m:ℝ)*Real.log p + LocalConstruct.componentVol (.finite p) C W := by
+  let u := primeUnit p C ^ m
+  have hs := shell_admissible (K := D.Kt) p C
+  rw [primeScale_as_unit,LocalConstruct.componentVol_units_smul u.isUnit
+    (admissible_haar_pos hs) (admissible_haar_lt_top hs)]
+  congr 1
+  change LocalConstruct.componentVol (.finite p) C ((u:T) • LocalConstruct.integral p C) = _
+  rw [componentVol_units_smul_integral,show u = primeUnit p C ^ m from rfl,
+    log_unitModulus_zpow, log_unitModulus_primeUnit (tuple_isOver D.placeSect p c)]
+  have hd : (0:ℝ) < Module.finrank ℚ_[p] T := by exact_mod_cast finrank_tensor_finite_pos p (tuple_isOver D.placeSect p c)
+  change (m:ℝ)*(-(Module.finrank ℚ_[p] T:ℝ)*Real.log p)/(Module.finrank ℚ_[p] T:ℝ) = _
+  rw [div_eq_iff hd.ne']
+  ring
+
+/-- The pooled loss is the greatest exponent of a reference shell containing
+the raw region, even when only the original representative at each label
+is retained. -/
+theorem thetaBeforeInd2_threshold (X : Set T) (hlo : thetaBeforeInd2 D i p c ⊆ X)
+    (hhi : X ⊆ U) (t : ℤ) :
+    X ⊆ (((p:ℕ):ℚ_[p])^t) • W ↔ (t:ℝ) ≤ literalThetaLoss D i p c := by
+  obtain ⟨m,hm,he⟩ := literalTheta_span_scale D i p c
+  rw [thetaBeforeInd2_test D i p c X hlo hhi,hm]
+  let N := (((p:ℕ):ℚ_[p])^t) • (Submodule.span ℤ_[p] (logShellSet p C))
+  have hN : (N : Set T) = (((p:ℕ):ℚ_[p])^t) • W := rfl
+  have hs : U ⊆ (N : Set T) ↔ Submodule.span ℤ_[p] U ≤ N := Submodule.span_le.symm
+  rw [← hN, hs]
+  change ((Submodule.span ℤ_[p] U : Set T) ⊆ (N : Set T)) ↔ _
+  rw [he,hN]
+  constructor
+  · intro h
+    have hadm (n : ℤ) : (((p:ℕ):ℚ_[p])^n) • W ∈ LocalTheory.admissible D.Kt (.finite p) C := by
+      rw [primeScale_as_unit]
+      exact units_smul_mem_admissible (primeUnit p C ^ n).isUnit (shell_admissible p C)
+    have hv := componentVol_le_of_subset h (admissible_haar_pos (hadm m)) (admissible_haar_lt_top (hadm t))
+    rw [primeScale_volume,primeScale_volume] at hv
+    have hp := Real.log_pos (show 1 < (p:ℝ) by exact_mod_cast p.2.one_lt)
+    nlinarith
+  · intro h
+    exact scale_subset_of_le D i p c (by exact_mod_cast h)
+
+/-- The same test on the target works when each label has its own nonempty
+family of allowed comparisons. The observer needs only the pooled raw
+image and the common target reference shell. -/
+theorem transportedTheta_threshold {V : Type*} [AddCommGroup V] [Module ℚ_[p] V]
+    (B : Set V) {J : L → Type*} [∀ l, Nonempty (J l)]
+    (F : (l : L) → J l → T ≃ₗ[ℚ_[p]] V) (hB : ∀ l j, F l j '' W = B) (t : ℤ) :
+    (⋃ l, ⋃ j, F l j '' (D.scaleEltAt (nC D) i p c l • W)) ⊆ (((p:ℕ):ℚ_[p])^t) • B ↔
+      (t:ℝ) ≤ literalThetaLoss D i p c := by
+  let r := ((p:ℕ):ℚ_[p])^t
+  have hscale (l : L) (j : J l) : F l j '' (r • W) = r • B := by
+    rw [← hB l j]
+    change (F l j) '' ((fun x : T => r • x) '' W) = (fun x : V => r • x) '' (F l j '' W)
+    rw [Set.image_image,Set.image_image]
+    exact Set.image_congr fun x _ => (F l j).map_smul r x
+  have htest (l : L) (j : J l) (X : Set T) : F l j '' X ⊆ r • B ↔ X ⊆ r • W := by
+    rw [← hscale l j]
+    exact Set.image_subset_image_iff (F l j).injective
+  rw [← thetaBeforeInd2_threshold D i p c _ (Set.Subset.refl _) (thetaBeforeInd2_subset D i p c)]
+  change (⋃ l, ⋃ j, F l j '' _) ⊆ r • B ↔ (⋃ l, _) ⊆ r • W
+  simp only [Set.iUnion_subset_iff,htest,forall_const]
+
 end Theta
 end
 end MochizukiABC

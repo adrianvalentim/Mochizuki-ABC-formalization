@@ -738,4 +738,6 @@ import Check
   MochizukiABC.congr_image_tensorLogShell, MochizukiABC.leastHull_integralSpan
 #audit_abc MochizukiABC.singletonTheta_span_scale, MochizukiABC.literalTheta_span_scale,
   MochizukiABC.literalTheta_target_span, MochizukiABC.literalTheta_rehull,
-  MochizukiABC.literalTheta_rehull_union
+  MochizukiABC.literalTheta_rehull_union,
+  MochizukiABC.thetaBeforeInd2_subset, MochizukiABC.thetaBeforeInd2_test,
+  MochizukiABC.thetaBeforeInd2_threshold, MochizukiABC.transportedTheta_threshold

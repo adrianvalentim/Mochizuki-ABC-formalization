@@ -43,6 +43,32 @@ def transportedOrderShell (L : Type*) [Field L] [Valued L ℤᵐ⁰]
   {z | ∃ F : E ≃+ L, F '' Iut.logShell E p = Iut.logShell L p ∧ ∃ x : E, x ≠ 0 ∧
     ordp K w x = d ∧ ∃ y ∈ Iut.logShell E p, F (x * y) = z}
 
+/-- Shifting the source order by an integer shifts the entire union of target
+readings by exactly that power of the rational prime, with no tameness hypothesis. -/
+theorem transportedOrderShell_add_int (hw : residueChar w = p) (d : ℝ) (m : ℤ) :
+    transportedOrderShell w L p (d + m) =
+      (((p : ℕ) : L)^m * ·) '' transportedOrderShell w L p d := by
+  have hpE : ((p:ℕ) : E) ≠ 0 := by exact_mod_cast p.2.ne_zero
+  have ho (n : ℤ) : ordp K w (((p:ℕ) : E)^n) = n := by
+    simpa only [← hw] using ordp_zpow_residueChar w n
+  ext z
+  constructor
+  · rintro ⟨F,hF,x,hx,hd,y,hy,rfl⟩
+    let u := ((p:ℕ) : E)^(-m) * x
+    have hu : u ≠ 0 := mul_ne_zero (zpow_ne_zero _ hpE) hx
+    have hux : ((p:ℕ) : E)^m * u = x := by
+      simp [u, zpow_ne_zero m hpE]
+    refine ⟨F (u*y), ⟨F,hF,u,hu,?_,y,hy,rfl⟩, ?_⟩
+    · rw [show u = _ from rfl, ordp_mul _ _ _ (zpow_ne_zero _ hpE) hx, ho, hd]
+      push_cast
+      ring
+    · change ((p:ℕ) : L)^m * F (u*y) = F (x*y)
+      rw [← map_primePower_mul F p, ← mul_assoc, hux]
+  · rintro ⟨_,⟨F,hF,x,hx,hd,y,hy,rfl⟩,rfl⟩
+    refine ⟨F,hF,((p:ℕ) : E)^m*x,mul_ne_zero (zpow_ne_zero _ hpE) hx,?_,y,hy,?_⟩
+    · rw [ordp_mul _ _ _ (zpow_ne_zero _ hpE) hx, ho, hd, add_comm]
+    · rw [mul_assoc, map_primePower_mul]
+
 /-- At moderate ramification the entire union, before taking an integral
 span, lies in the target shell scaled by the floor of the source order. -/
 theorem transportedOrderShell_subset (hw : residueChar w = p)

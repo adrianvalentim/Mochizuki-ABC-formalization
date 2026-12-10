@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**817** declarations in
+Both default builds check the transitive axioms of their named results (**830** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -120,7 +120,7 @@ A local Galois-group isomorphism gives an additive log-shell comparison and a mu
 
 At a place with ramification index at most $p-2$, pool every representative of an order $d$ and every shell-preserving additive identification with a fixed target. The union lies in the target shell scaled by $p^{\lfloor d\rfloor}$. The product of target integral-span volumes over all labels falls strictly below the corresponding single-pilot product whenever the sum of the floored theta orders exceeds the sum of the single-pilot orders. The family theorem realizes that strict inequality at a marked place on arbitrarily high rational points for every prime in their selection window. [Volume product, marked profiles and realization](MochizukiABC/GaloisOrbitBound.lean)
 
-The residue-space action and the integral-span volume bound for the degree-14 local example are checked in Lean. Its absolute Galois automorphism comes from the Jannsen–Wingberg presentation and Hoshi–Nishio restriction theorem. [Formal implications](MochizukiABC/QuadraticShellAction.lean) · [Arithmetic construction](../LOCAL_GALOIS_EXAMPLE.md)
+For a marked family at 43, Lean checks inclusion of the Galois representatives in the underlying strip and capsule, a bound on the correlated tensor hull, and a global recovery certificate using two unmarked primes. The specific absolute Galois automorphism and its restriction use Jannsen–Wingberg and Hoshi–Nishio. [Marked family and global certificate](MochizukiABC/MarkedGaloisProcession.lean) [Formal implications](MochizukiABC/QuadraticShellAction.lean) · [Arithmetic construction](../LOCAL_GALOIS_EXAMPLE.md)
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$

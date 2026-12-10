@@ -675,3 +675,10 @@ import Check
 
 #audit_abc MochizukiABC.quadratic_trace_transvection, MochizukiABC.transported_span_contains_principal,
   MochizukiABC.shell_witness_haarRatio, MochizukiABC.transported_ball_span_volume
+
+#audit_abc MochizukiABC.exists_supported_strip_iso, MochizukiABC.galois_family_mem_full_capsule,
+  MochizukiABC.correlated_pureTensor_hull_subset, MochizukiABC.correlated_pureTensor_hull,
+  MochizukiABC.transportedOrderShell_add_int, MochizukiABC.markedCurve43_invariants,
+  MochizukiABC.markedCurve43_j, MochizukiABC.markedCurve43_core, MochizukiABC.markedCurve43_frobenius,
+  MochizukiABC.markedCurve43_tensor_orders, MochizukiABC.markedCurve43_packet_deficit,
+  MochizukiABC.markedCurve43_simple_factors, MochizukiABC.markedCurve43_global_recovery

@@ -246,6 +246,39 @@ private theorem finite_profile (i : Fin (nC D)) :
     exact hp (by exact_mod_cast hz)
   exact ⟨Finsupp.ofSupportFinite q hq,h⟩
 
+/-- Removing the archimedean term from the final designated procession
+average determines its rational coefficient at every finite prime. -/
+theorem processionDegree_primeCoefficient (p : Nat.Primes) :
+    ((primeLogCoefficients (D.rhsData.rhs - archimedeanShellVolume D.ℓ) p:ℚ):ℝ)*Real.log p =
+      (∑ i, designatedPacket D i (.finite p)) / (nC D:ℝ) := by
+  choose r hr using finite_profile D
+  let L := Finsupp.linearCombination ℚ (fun p : Nat.Primes => Real.log p)
+  let n := nC D
+  let a (i : Fin n) := ((i.val:ℝ)+2)*Real.log Real.pi + ((i.val:ℝ)+1)/2*Real.log 2
+  let z : Nat.Primes →₀ ℚ := (n:ℚ)⁻¹ • ∑ i, r i
+  have hi (i : Fin n) : designatedCapsuleDegree D i = a i + L (r i) := by
+    rw [designatedCapsuleDegree_eq]
+    apply congrArg (a i + ·)
+    simp_rw [hr]
+    rw [Finsupp.linearCombination_apply,Finsupp.sum]
+    simp only [Rat.smul_def]
+    apply finsum_eq_sum_of_support_subset
+    intro q hq
+    by_contra hn
+    exact hq (by simp [Finsupp.notMem_support_iff.mp hn])
+  have he : D.rhsData.rhs - archimedeanShellVolume D.ℓ = L z := by
+    change (∑ i, designatedCapsuleDegree D i)/(n:ℝ) - _ = _
+    simp_rw [hi]
+    rw [Finset.sum_add_distrib,add_div,show (∑ i, a i)/(n:ℝ) = archimedeanShellVolume D.ℓ from
+      average_arch_terms D,L.map_smul,map_sum]
+    simp only [Rat.smul_def,Rat.cast_inv,Rat.cast_natCast]
+    ring
+  have hz : primeLogCoefficients (L z) = z := Function.leftInverse_invFun Real.linearIndependent_log_primes z
+  rw [he,hz]
+  simp only [z,Finsupp.smul_apply,smul_eq_mul,Finsupp.finsetSum_apply,Rat.cast_mul,
+    Rat.cast_inv,Rat.cast_natCast,Rat.cast_sum,hr,← Finset.sum_mul]
+  ring
+
 /-- The single corrected difference of *global* degrees separates every
 finite prime. The coefficient at p is the normalized difference of the
 two designated hull packet volumes at p. -/

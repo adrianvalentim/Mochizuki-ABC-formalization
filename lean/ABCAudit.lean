@@ -748,3 +748,9 @@ import Check
   MochizukiABC.pilotFromCapsuleDegrees_eq, MochizukiABC.variant_iff_capsuleDegrees,
   MochizukiABC.capsuleDegrees_perFactor_translation, MochizukiABC.literalCapsuleDegree_of_rational_j,
   MochizukiABC.capsuleDegrees_selected
+
+#audit_abc MochizukiABC.average_arch_terms, MochizukiABC.processionDegree_primeCoefficient,
+  MochizukiABC.processionCoefficient_moderate, MochizukiABC.markedPrimeOrder_from_procession,
+  MochizukiABC.markedPrimeOrder_from_procession_large_prime, MochizukiABC.processionOrder_tripod_large_prime
+#audit_abc MochizukiABC.processionCoefficient_nonintegral_of_marked, MochizukiABC.markedSupport_from_procession,
+  MochizukiABC.pilot_eq_procession_add_small_excess, MochizukiABC.variant_of_procession_lower

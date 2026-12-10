@@ -170,7 +170,7 @@ theorem logVol_hull_eq_arch_add_primeShellMass :
   simp_rw [sum_hullPacket_places]
   rw [Finset.sum_add_distrib, add_div, average_capsule_card_mul, sum_primeShellMass]
 
-private theorem average_arch_terms (D : InitialThetaData.{0}) :
+theorem average_arch_terms (D : InitialThetaData.{0}) :
     (∑ i : Fin (nC D), (((i : ℝ) + 2) * Real.log Real.pi +
       ((i : ℝ) + 1) / 2 * Real.log 2)) / nC D =
         ((D.ℓ : ℝ) + 5) / 4 * Real.log Real.pi + ((D.ℓ : ℝ) + 1) / 8 * Real.log 2 := by

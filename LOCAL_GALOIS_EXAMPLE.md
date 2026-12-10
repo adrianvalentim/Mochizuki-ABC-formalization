@@ -69,4 +69,23 @@ $$
 $$
 The other finite places and the archimedean terms can only improve the inequality. This proves the global numerical comparison `SSIneq` here, hence simultaneous recovery of the mean in the unit-induced model and the designated numerical variant. The existence of an input reaching the mean and its identification with a specific output in the published proof are separate questions. [Exact global criterion](lean/MochizukiABC/StepXI.lean) · [Meaning of simultaneous recovery](lean/MochizukiABC/CanonicalFamily.lean)
 
+## The global threshold on the original family
+
+Keep $N=43^{6m}$, $m=7t+1$, and put $B=432N-1$. For every $p>43$, the ramification index in $K$ is $42/\gcd(42,v_p(B))$. Away from $B$ this follows from good reduction and prime-to-$p$ torsion. At primes dividing $B$, an unramified extension splits the multiplicative reduction, contains the required roots of unity and extracts the prime-to-$p$ roots of the unit part of the Tate period. Its remaining valuation is $v_p(B)$, giving the stated index in the compositum of the 6- and 7-torsion fields. Both additional quadratic fields are unramified at these primes. [Tate uniformization](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=456)
+
+Write $M_p$ for the finite shell mass at $p$ and define
+$$
+w_p=\left(1-\frac{\gcd(42,v_p(B))}{42}\right)\log p,\qquad
+W=\sum_{p\mid B}w_p,\qquad C=\sum_{p\le43}(M_p-w_p).
+$$
+Lean proves from the local indices that the finite shell mass is exactly $W+C$. The correction $C$ is uniformly bounded in $t$, since the degrees of the quadratic and fixed-level torsion fields are bounded. With the single marking at 43, $a=(3m/7)\log43$. The comparison before (Ind2) holds **if and only if**
+$$
+\frac{11m}{21}\log43\ \le\ W+C+\log\pi+\frac{\log2}{3}.
+$$
+For the designated comparison add $2\log43/9$ to the right. This is one third of the model's full-lattice (Ind2) gain, computed from the fractional orders $3/7,5/7,6/7$. [Exact thresholds, gain and bounded correction](lean/MochizukiABC/TorsionShellSum.lean)
+
+The required growth rate for $W$ is $(11/126)\log B$ up to a bounded additive term. Lean gives $W\ge\log\mathrm{rad}(B)-(\log B)/42$. Thus a lower limit of $\log\mathrm{rad}(B)/\log B$ strictly greater than $1/9$ would suffice for all sufficiently large members. There is an unconditional, weaker conclusion on paper: $W$ tends to infinity. Indeed, a bounded $W$ forces every prime with $42\nmid v_p(B)$ into a fixed finite set, since each contributes at least $(\log p)/2$. Then $B=d y^{42}$ for one of finitely many positive $d$. For each such $d$, putting $x=43^m$, $X=432d x^2$ and $Y=432d^2 y^{21}$ gives $X^3-Y^2=432^2d^3$. Each fixed nonsingular Mordell equation has finitely many integral points, and $X$ determines $m$. This proves divergence and leaves the required linear rate open. [Integral points on Mordell curves, introduction](https://personal.math.ubc.ca/~bennett/BeGh-LMSJCM-2015.pdf#page=1)
+
+The one-place marking specifically tests IUT III. IUT IV, Theorem 1.10 requires good reduction at every unmarked finite place away from $2\ell$, and prescribes the field obtained from the tripodal field by adjoining $i$ and the 15-torsion of its Legendre model. In particular, the primes 347 and 3181 used above have multiplicative reduction and would have to be marked for that application. Changing the marking changes the pilot cost. A separate denominator test gives global numerical recovery even with extra markings on an infinite *modified* family. [IUT IV, Theorem 1.10](https://www.kurims.kyoto-u.ac.jp/~motizuki/Inter-universal%20Teichmuller%20Theory%20IV.pdf#page=22) · [Modified family and uniform theorem](RATIONAL_POLE_TEST.md)
+
 **Verification scope.** Lean checks the curve invariants, universal core, finite-field tests, prime-strip and capsule constructions, hull comparison, exponent formulas, and the global implication from the three local indices and pilot bound. The identification of these explicit completions, the mod-seven image, and the specific absolute Galois automorphism use the mathematical arguments and sources above. An end-to-end Lean construction of this family as terms of type `InitialThetaData` remains open. The calculation settles recovery by these operations at the marked place. Step (xi) asks for a global comparison, to which other places and the prescribed return transport can contribute. [Global comparison and remaining directions](RESEARCH_DIRECTIONS.md)

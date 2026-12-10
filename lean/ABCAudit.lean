@@ -682,3 +682,12 @@ import Check
   MochizukiABC.markedCurve43_j, MochizukiABC.markedCurve43_core, MochizukiABC.markedCurve43_frobenius,
   MochizukiABC.markedCurve43_tensor_orders, MochizukiABC.markedCurve43_packet_deficit,
   MochizukiABC.markedCurve43_simple_factors, MochizukiABC.markedCurve43_global_recovery
+
+#audit_abc MochizukiABC.primeShellMass_eq_torsionShellTerm, MochizukiABC.shellMass_eq_torsionShellSum,
+  MochizukiABC.torsionShellSum_radical_bounds, MochizukiABC.torsionShellCorrection_bounded,
+  MochizukiABC.markedCurve43_gap, MochizukiABC.markedCurve43_shell_tests
+
+#audit_abc MochizukiABC.rationalPoleOrder_eq_den_factorization, MochizukiABC.recovery_of_odd_denominator_radical,
+  MochizukiABC.recovery_of_large_denominator_prime, MochizukiABC.exists_marked43_prime_factor,
+  MochizukiABC.recovery_of_marked43_prime_factor, MochizukiABC.initialThetaData_of_negative_rational_pole,
+  MochizukiABC.exists_marked43_global_recovery

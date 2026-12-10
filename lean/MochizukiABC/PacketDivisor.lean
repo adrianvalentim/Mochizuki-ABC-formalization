@@ -18,7 +18,7 @@ def rationalPlaceDivisor (K : Type*) [Field K] [NumberField K] : RationalPlace �
       (Finsupp.single w.1 ((ramIdx K w.1 : ℝ) / Real.log p), 0)
   | .infinite => (0, fun _ => 1)
 
-private theorem rationalPlaceDivisor_finite (K : Type*) [Field K] [NumberField K]
+theorem rationalPlaceDivisor_finite (K : Type*) [Field K] [NumberField K]
     (v : RationalPlace) (w : FinitePlace K) :
     (rationalPlaceDivisor K v).1 w =
       if v = .finite ⟨residueChar w, residueChar_prime w⟩ then
@@ -42,7 +42,7 @@ private theorem rationalPlaceDivisor_finite (K : Type*) [Field K] [NumberField K
       simp only [RationalPlace.finite.injEq, if_neg he]
       exact Finset.sum_eq_zero fun b _ => Finsupp.single_eq_of_ne (fun hh => h (hh ▸ b.2))
 
-private theorem rationalPlaceDivisor_infinite (K : Type*) [Field K] [NumberField K]
+theorem rationalPlaceDivisor_infinite (K : Type*) [Field K] [NumberField K]
     (v : RationalPlace) (w : InfinitePlace K) :
     (rationalPlaceDivisor K v).2 w = if v = .infinite then 1 else 0 := by
   cases v <;> simp [rationalPlaceDivisor, Prod.snd_sum]

@@ -47,6 +47,7 @@ import MochizukiABC.PrimeStripPacket
 import MochizukiABC.PacketDeterminant
 import MochizukiABC.BaseLabel
 import MochizukiABC.LocalPilotComparison
+import MochizukiABC.SectionHeight
 import MochizukiABC.WeightedPacketDeterminant
 import MochizukiABC.BasePlaceDivisor
 import MochizukiABC.CapsuleRecovery

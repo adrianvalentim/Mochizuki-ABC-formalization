@@ -202,25 +202,30 @@ theorem section_order_ge_packet_deficit
 open Tripod in
 /-- Arbitrarily high rational points have a prime at which *every* adelic
 region in the all-label hull loses local degree, at every selected auxiliary
-prime. The loss is bounded below on the height scale in IUT IV. An adelic
+prime. The witness prime exceeds both B and the selected prime. The loss is bounded below on the height scale in IUT IV. An adelic
 region in the same hull recovers the total log-volume. -/
-theorem unbounded_global_recovery_with_height_scale_local_deficit (H : ℝ) :
+theorem unbounded_global_recovery_with_moving_prime (B : ℕ) (H : ℝ) :
     ∃ (p : Nat.Primes) (x : Pt), x ∈ QuadraticLegendre.compact.set ∧ deg x.1 = 1 ∧
       H < tripodProviders.h x ∧
       (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
       ∀ (ℓ : ℕ) (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ),
         ∃ A : AdmissibleLegendrePrime x s.prime,
           let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
+          B < (p:ℕ) ∧ ℓ < (p:ℕ) ∧ Corollary312Variant (concreteVariantData D) ∧
           (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
             packetMean D U (.finite p) < packetMean D (qRegion D) (.finite p) -
               tripodProviders.h x * ((ℓ : ℝ) + 9) / 7560) ∧
           ∃ U : Region D, IsAdelic D U ∧ (∀ i, U i ≤ D.rhsDataLit.thetaHull i) ∧
             logVol D U = logVol D (qRegion D) := by
   obtain ⟨p,a,b,ha,hb,hprime,h11,hdiv,_,hcop,_,_,hsum,hx,hdeg,hH,_,hh,hsel,hall⟩ :=
-    unbounded_primePower_legendre_comparisons 552960 H
+    unbounded_primePower_legendre_comparisons (max 552960 B) H
   let x := triplePoint a b ha hb
   refine ⟨⟨p,hprime⟩,x,hx,hdeg,hH,hsel,fun ℓ s => ?_⟩
-  obtain ⟨hlarge,_,A,hcomp⟩ := hall ℓ s
+  obtain ⟨hpbound,hlp,A,hcomp⟩ := hall ℓ s
+  have hlarge : 552960*ℓ^4+2 ≤ p := (Nat.add_le_add_right (Nat.mul_le_mul_right _ (Nat.le_max_left _ _)) 2).trans hpbound
+  have hB : B < p := by
+    have h := (Nat.le_max_right 552960 B).trans (Nat.le_mul_of_pos_right _ (pow_pos s.prime.pos 4))
+    omega
   let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
   let q : Nat.Primes := ⟨p,hprime⟩
   have hm : p^8 ∣ a*b*(a+b) := dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hdiv b) (a+b)
@@ -241,7 +246,7 @@ theorem unbounded_global_recovery_with_height_scale_local_deficit (H : ℝ) :
       ∀ i t, (U i).region t ⊆ (D.rhsData.thetaHull i).region t
     simp only [he]
   obtain ⟨U,hU,hsub,_,_,hvol⟩ := (variant_iff_exactHullRecovery D labels).mp hcomp
-  refine ⟨A,fun V hV hinc => ?_, U,hU,(hle U).mpr hsub,hvol.trans (logVol_qRegion D).symm⟩
+  refine ⟨A,hB,hlp,hcomp,fun V hV hinc => ?_, U,hU,(hle U).mpr hsub,hvol.trans (logVol_qRegion D).symm⟩
   have hsize : a+b ≤ p^10 := hsum.trans (by
     rw [show 10 = 2+8 by decide, pow_add]
     exact Nat.mul_le_mul_right _ (by nlinarith : 20 ≤ p^2))
@@ -260,6 +265,28 @@ theorem unbounded_global_recovery_with_height_scale_local_deficit (H : ℝ) :
   exact ((packetMean_mono D hV (isAdmissible_hullOf D _ (thetaImage_isAdmissible D labels))
     (.finite q) (fun i => (hle V).mp hinc i (.finite q))).trans_lt
     (packetMean_theta_gap D q v hs ht hz A.seven labels)).trans_le (sub_le_sub_left hbudget _)
+
+open Tripod in
+/-- Arbitrarily high rational points have a prime at which *every* adelic
+region in the all-label hull loses local degree, at every selected auxiliary
+prime. The loss is bounded below on the height scale in IUT IV. An adelic
+region in the same hull recovers the total log-volume. -/
+theorem unbounded_global_recovery_with_height_scale_local_deficit (H : ℝ) :
+    ∃ (p : Nat.Primes) (x : Pt), x ∈ QuadraticLegendre.compact.set ∧ deg x.1 = 1 ∧
+      H < tripodProviders.h x ∧
+      (∃ ℓ, Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ) ∧
+      ∀ (ℓ : ℕ) (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound 1) ℓ),
+        ∃ A : AdmissibleLegendrePrime x s.prime,
+          let D := thetaDataOf tripodProviders x s.prime A.seven A.sl2 A.nondiv A.bad A.core
+          (∀ U : Region D, IsAdelic D U → (∀ i, U i ≤ D.rhsDataLit.thetaHull i) →
+            packetMean D U (.finite p) < packetMean D (qRegion D) (.finite p) -
+              tripodProviders.h x * ((ℓ : ℝ) + 9) / 7560) ∧
+          ∃ U : Region D, IsAdelic D U ∧ (∀ i, U i ≤ D.rhsDataLit.thetaHull i) ∧
+            logVol D U = logVol D (qRegion D) := by
+  obtain ⟨p,x,hx,hd,hh,hs,h⟩ := unbounded_global_recovery_with_moving_prime 0 H
+  refine ⟨p,x,hx,hd,hh,hs,fun ℓ sel => ?_⟩
+  obtain ⟨A,_,_,_,hlocal,hglobal⟩ := h ℓ sel
+  exact ⟨A,hlocal,hglobal⟩
 
 open Tripod in
 /-- Arbitrarily high rational points have a prime at which *every* adelic

@@ -456,6 +456,23 @@ import Check
   MochizukiABC.unbounded_global_recovery_with_height_scale_local_deficit,
   MochizukiABC.no_uniform_primewise_approximation
 
+#audit_abc MochizukiABC.rationalPlaceDivisor_finite,
+  MochizukiABC.rationalPlaceDivisor_infinite,
+  MochizukiABC.unbounded_global_recovery_with_moving_prime,
+  MochizukiABC.degree_principal_posPart,
+  MochizukiABC.section_height_lower,
+  MochizukiABC.eventually_section_height_upper,
+  MochizukiABC.section_height_eq_of_degree_zero,
+  MochizukiABC.section_height_after_principal_change,
+  MochizukiABC.pilotPlaceShortfall_apply,
+  MochizukiABC.degree_negPart_divisorOfPlaceReadings,
+  MochizukiABC.divisorOfPlaceReadings_over_finite,
+  MochizukiABC.pilotComparisonDivisor_eq_placeReadings,
+  MochizukiABC.degree_pilot_negPart_eq_positive_shortfalls,
+  MochizukiABC.section_bounds_of_placeReadings,
+  MochizukiABC.eventually_sections_of_placeReadings,
+  MochizukiABC.unbounded_pilot_section_height
+
 #audit_abc MochizukiABC.sum_baseMean,
   MochizukiABC.summandPower_pos,
   MochizukiABC.weightedPacketNorm_twist,

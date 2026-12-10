@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**787** declarations in
+Both default builds check the transitive axioms of their named results (**795** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -113,6 +113,8 @@ height estimate of Corollary 2.2 by $40\kappa$. The uniform estimates above rema
 [Lean reduction](MochizukiABC/TripodReduction.lean)
 
 ### Exact deficit formula, log-shells, and second indeterminacy
+
+The designated finite-place model uses independent full lattice automorphisms in its tensor factors. In a fixed logarithmic realization, the all-level group of IUT II, Example 1.8(iv), preserves every compact open additive subgroup of a factor. At a marked place the full group reaches values in a strictly larger set for every label. The calculation below uses the full group. [Group comparison](MochizukiABC/IsmNormLattice.lean) · [Lower bound for the designated gain](MochizukiABC/MarkedOrbitGain.lean)
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$

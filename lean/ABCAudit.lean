@@ -655,3 +655,8 @@ import Check
   MochizukiABC.ind2Term_eq_fract, MochizukiABC.marked_residue_le_placeOrbitGain,
   MochizukiABC.marked_placeOrbitGain_pos, MochizukiABC.marked_mean_le_gap,
   MochizukiABC.designated_ind2_gap_pos, MochizukiABC.weightedPowerDifference_pos
+
+#audit_abc MochizukiABC.exists_unit_norm_extension, MochizukiABC.ism_preserves_local_unit_subgroup,
+  MochizukiABC.ism_mem_after_finite_base_change, MochizukiABC.ism_preserves_open_subshell,
+  MochizukiABC.ism_preserves_open_lattice, MochizukiABC.ism_preserves_lattice_in_coordinates,
+  MochizukiABC.ism_preserves_scaled_logShell, MochizukiABC.marked_full_orbit_escapes_ism

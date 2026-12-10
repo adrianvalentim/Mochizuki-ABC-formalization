@@ -170,13 +170,14 @@ theorem rationalThetaData_archShell_le_rhs_of_sum_le_aux_cube {ℓ : ℕ} (hℓ 
   exact Or.inr ((Nat.mul_le_mul_left _ (prime_power_le_triple_sum ha hb hab
     (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1))).trans h)
 
-/-- A test for positivity of the signed hull. Replacing π by 3 makes the
-logarithmic comparison an integer prime-power certificate and gives a strict margin. -/
-theorem rationalThetaData_rhs_pos_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
-    (hsl hP2 hP5 hcore) (j : ℕ → ℕ)
+/-- A lower bound on the finite shell mass can be combined with the archimedean
+volume to prove strict positivity of the signed hull. -/
+theorem rationalThetaData_rhs_pos_of_shell_lower {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) {B : ℝ}
+    (hm : let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+      B ≤ ∑ p ∈ shellPrimes D, primeShellMass D p)
     (h : ((ℓ:ℝ)+1)*(∑ p ∈ triplePrimes a b ℓ, (padicValNat p (a*b*(a+b)):ℝ)*Real.log p) ≤
-      3*((ℓ:ℝ)+5)*(Real.log 3 + ∑ p ∈ triplePrimes a b ℓ,
-        (1+(j p:ℝ)-(p:ℝ)^(j p)/ℓ)*Real.log p) + 3*((ℓ:ℝ)+1)/2*Real.log 2) :
+      3*((ℓ:ℝ)+5)*(Real.log 3 + B) + 3*((ℓ:ℝ)+1)/2*Real.log 2) :
     0 < (thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore).rhsData.rhs := by
   let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
   obtain ⟨hq,_⟩ := rationalThetaData_triple_sums P ha hb hab hℓ h7 hsl hP2 hP5 hcore
@@ -185,13 +186,23 @@ theorem rationalThetaData_rhs_pos_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) 
   rw [← Finset.mul_sum] at hq
   change 0 < D.rhsData.rhs
   rw [rhs_eq_full_gaussian, hq, archimedeanShellVolume]
-  have hm := rationalThetaData_shellMass_ge_terms P ha hb hab hℓ h7 hsl hP2 hP5 hcore j
   change _ ≤ ∑ p ∈ shellPrimes D, primeShellMass D p at hm
   have hp := Real.log_lt_log (by norm_num : (0:ℝ) < 3) Real.pi_gt_three
   change 0 < (((ℓ:ℝ)+5)/4*Real.log Real.pi+((ℓ:ℝ)+1)/8*Real.log 2) +
     ((ℓ:ℝ)+5)/4*(∑ p ∈ shellPrimes D, primeShellMass D p) + _ - ((ℓ:ℝ)+1)*_/24
   linarith only [h, WallEquiv.gap_nonneg D, mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 3*((ℓ:ℝ)+5)),
     mul_lt_mul_of_pos_left hp (by positivity : 0 < 3*((ℓ:ℝ)+5))]
+
+/-- A test for positivity of the signed hull. Replacing π by 3 makes the
+logarithmic comparison an integer prime-power certificate and gives a strict margin. -/
+theorem rationalThetaData_rhs_pos_of_shell_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (j : ℕ → ℕ)
+    (h : ((ℓ:ℝ)+1)*(∑ p ∈ triplePrimes a b ℓ, (padicValNat p (a*b*(a+b)):ℝ)*Real.log p) ≤
+      3*((ℓ:ℝ)+5)*(Real.log 3 + ∑ p ∈ triplePrimes a b ℓ,
+        (1+(j p:ℝ)-(p:ℝ)^(j p)/ℓ)*Real.log p) + 3*((ℓ:ℝ)+1)/2*Real.log 2) :
+    0 < (thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore).rhsData.rhs := by
+  exact rationalThetaData_rhs_pos_of_shell_lower P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+    (rationalThetaData_shellMass_ge_terms P ha hb hab hℓ h7 hsl hP2 hP5 hcore j) h
 
 omit ha hb hab
 

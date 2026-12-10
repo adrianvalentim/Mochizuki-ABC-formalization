@@ -68,22 +68,31 @@ def product_at_most_one(powers):
         k *= 2
 
 
-def shell_terms_hold(factors, ell, *, positive_hull=False):
+def log_term_numerator(p, index):
+    """Return index times the largest term 1+j-p^j/index, using integers."""
+    j, prime_power = 0, 1
+    while (p - 1) * prime_power < index:
+        j += 1
+        prime_power *= p
+    return index * (1 + j) - prime_power
+
+
+def shell_terms_hold(factors, ell, *, positive_hull=False, square_roots=False):
     """Test the input comparison or strict hull positivity at the maximizing exponents."""
+    # All local denominators divide the chosen common denominator.
+    denominator = 2 * ell if square_roots else ell
+    coefficient = denominator * (ell + 1)
+    if not positive_hull:
+        coefficient -= 12 * (denominator // ell)
     powers = {}
-    coefficient = ell * (ell + 1) if positive_hull else ell * (ell + 1) - 12
     for p, exponent in factors.items():
-        # Consecutive terms 1+j-p^j/ell differ by 1-(p-1)p^j/ell.
-        j, prime_power = 0, 1
-        while (p - 1) * prime_power < ell:
-            j += 1
-            prime_power *= p
-        powers[p] = (coefficient * exponent
-                     - 3 * (ell + 5) * (ell * (1 + j) - prime_power))
+        index = 2 * ell if square_roots and exponent % 2 and p != 2 * ell + 1 else ell
+        numerator = log_term_numerator(p, index) * (denominator // index)
+        powers[p] = coefficient * exponent - 3 * (ell + 5) * numerator
     if positive_hull:
-        # rationalThetaData_rhs_pos_of_shell_terms uses π > 3 and the complex factor 2.
-        powers[3] = powers.get(3, 0) - 3 * ell * (ell + 5)
-        powers[2] = -3 * ell * (ell + 1) // 2
+        # The strict margin comes from π > 3 in the archimedean shell.
+        powers[3] = powers.get(3, 0) - 3 * denominator * (ell + 5)
+        powers[2] = -3 * denominator * (ell + 1) // 2
     return product_at_most_one(powers)
 
 
@@ -120,7 +129,8 @@ def screen(limit, *, positive_hull=False):
                 shell_tests += 1
                 if not positive_hull and shell_sum_holds(retained, ell):
                     continue
-                if not shell_terms_hold(retained, ell, positive_hull=positive_hull):
+                if not shell_terms_hold(retained, ell, positive_hull=positive_hull,
+                                        square_roots=positive_hull):
                     survivors.append((a, b, c, ell))
     return triples, shell_tests, survivors
 

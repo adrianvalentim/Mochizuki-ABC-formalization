@@ -18,6 +18,7 @@ import MochizukiABC.PilotFiniteSection
 import MochizukiABC.PrimeProductBound
 import MochizukiABC.PointwiseComparison
 import MochizukiABC.RationalShellComparison
+import MochizukiABC.SzpiroBenchmarks
 import MochizukiABC.SelectedPilotDensity
 import MochizukiABC.FlexibleComparison
 import MochizukiABC.SupportComparison

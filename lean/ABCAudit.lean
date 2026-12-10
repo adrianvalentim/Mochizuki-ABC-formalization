@@ -523,3 +523,13 @@ import Check
   MochizukiABC.rhs_eq_full_gaussian,
   MochizukiABC.rationalThetaData_archShell_le_rhs_of_hybrid,
   MochizukiABC.rationalThetaData_rhs_pos_of_shell_terms
+
+#audit_abc MochizukiABC.rationalThetaData_shellMass_ge_local,
+  MochizukiABC.rationalThetaData_rhs_pos_of_shell_lower,
+  MochizukiABC.two_dvd_ramIdx_of_rational_square,
+  MochizukiABC.rationalSquare_two_dvd_ramIdx,
+  MochizukiABC.rationalThetaData_shellMass_ge_square_terms,
+  MochizukiABC.rationalThetaData_rhs_pos_of_square_terms,
+  MochizukiABC.rationalThetaData_archShell_le_rhs_of_shell_floor,
+  MochizukiABC.rationalThetaData_aux_not_dvd_multiplicity,
+  MochizukiABC.szpiroRowFour_rhs_pos, MochizukiABC.szpiroRowNine_rhs_pos

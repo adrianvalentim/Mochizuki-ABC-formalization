@@ -75,7 +75,7 @@ python3 scripts/screen_rational_triples.py --positive-hull --max-sum 10000
 
 For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, the script tests the rational Legendre parameter $a/c$. The inequalities used are symmetric in $a,b$. An auxiliary prime $\ell\ge 7$ with $8c\le\ell^3$ already satisfies the cube bound. For the remaining primes, the script factors $abc$, omits $2$ and $\ell$, then applies the radical-cube and prime-power bounds. If both are inconclusive, it tests the two-term shell inequality. If that also fails, it tries the strongest single logarithm term $1+j-p^j/\ell$ at each retained prime. That inequality involves rational multiples of logarithms of primes. After clearing denominators, the script compares a product of prime powers with one. It bounds each base-two logarithm between dyadic rationals using integer powers and bit lengths, refining until the sign is determined. A surviving pair would still need an admissible datum and the sign of its actual pilot deficit. [Cube, prime-power and shell bounds](../lean/MochizukiABC/RationalShellComparison.lean) · [Radical-cube bound](../lean/MochizukiABC/RationalLegendre.lean) · [Equality of hulls for rational $j$](../lean/MochizukiABC/LabelVolume.lean)
 
-At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass in each run. The second run proves strict positivity of the signed designated hull on this range by testing the full Gaussian degree and including the archimedean contribution. It checks the individual logarithm terms directly for those 87 pairs. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
+At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass in each run. The second run proves strict positivity of the signed designated hull on this range by testing the full Gaussian degree and including the archimedean contribution. It checks the individual logarithm terms for those 87 pairs, allowing index $2\ell$ at primes of odd multiplicity where doubling avoids a break of the local logarithm. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
 
 For Nitaj’s second example in Table II at $\ell=47$, the original test fails and the individual logarithm terms suffice. The following reproduces the two comparisons from the repository root. Lean independently verifies the improved bound on the factored triple and derives the designated comparison for any admissible datum at that prime. [Table II](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Checked arithmetic and implication](../lean/MochizukiABC/RationalShellComparison.lean) · [Admissibility proof and remaining Lean witness](../RESEARCH_DIRECTIONS.md#4-exhibit-a-counterexample-to-a-stated-inequality)
 
@@ -101,3 +101,21 @@ for ell in primes:
     assert shell_terms_hold(retained, ell, positive_hull=True)
 assert max(p**v for p, v in factors.items() if p != 2 and v > 3) == 19**9
 ```
+
+### Screening all ten abc–Szpiro examples
+
+Run the following from the repository root.
+
+```sh
+python3 scripts/screen_nitaj_szpiro.py
+```
+
+The script checks the Table II factorizations, the sums and coprimality. At each prime $7\le\ell<101$, it first tests strict positivity with the index $\ell$. Seven further pairs pass with $2\ell$ at the eligible places. Row 4 at 13 is excluded by the order at 3. For $\ell\ge101$ it tests the inequality below, where $S$ denotes the retained prime factors and $v_p$ their multiplicities. It runs once for each prime factor at least 101 that could be omitted, and once with all odd factors retained.
+
+$$
+\sum_{p\in S} v_p \log p \;\le\; 3\sum_{p\in S}\left(1+j_p-\frac{p^{j_p}}{101}\right)\log p .
+$$
+
+Increasing the auxiliary prime improves the lower bound term by term for this choice of $j_p$. The successful comparisons give a positive signed hull for every admissible prime of the standard construction on every row. The full table computation uses Python integer arithmetic. Row 4 at 29 and row 9 at 37 also have self-contained Lean proofs. [Source table](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Local estimates and tail theorem](../lean/MochizukiABC/RationalSquareShell.lean) · [Individual Lean proofs](../lean/MochizukiABC/SzpiroBenchmarks.lean)
+
+The script separately checks the integer expression on all locally eligible primes, removing those whose multiplicity is divisible by $\ell$. Its interpretation for arbitrary markings requires the additional global comparison described in the research directions. [Marking question](../RESEARCH_DIRECTIONS.md#4-exhibit-a-counterexample-to-a-stated-inequality)

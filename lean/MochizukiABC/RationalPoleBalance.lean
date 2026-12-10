@@ -14,6 +14,36 @@ theorem ordp_ratCast (K : Type*) [Field K] [NumberField K] (w : FinitePlace K) (
   · simp [ordp]
   · exact ordp_ratCast_pos w h
 
+/-- If a rational number of odd local order is a square in a number field,
+every place over that prime has even absolute ramification index. -/
+theorem two_dvd_ramIdx_of_rational_square {K : Type*} [Field K] [NumberField K]
+    {q : ℚ} {z : K} (hz : z^2 = (q:K)) (w : FinitePlace K)
+    (ho : Odd (padicValRat (residueChar w) q)) : 2 ∣ ramIdx K w := by
+  have hq : q ≠ 0 := by
+    rintro rfl
+    rw [padicValRat.zero] at ho
+    exact (by decide : ¬ Odd (0:ℤ)) ho
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    rw [zero_pow (by decide : 2 ≠ 0)] at hz
+    exact hq (Rat.cast_eq_zero.mp hz.symm)
+  let y := FinitePlace.embedding w.maximalIdeal z
+  have hy : y ≠ 0 := (map_ne_zero _).mpr hz0
+  have hy2 : y^2 = (q : completionAt K w) := by rw [← map_pow,hz,map_ratCast]
+  haveI : Fact (residueChar w).Prime := ⟨residueChar_prime w⟩
+  obtain ⟨n,hn,_⟩ := LocalConstruct.exists_pow_eq_zpow_mul (w := w) (p := residueChar w)
+    rfl hy (dvd_refl _)
+  have hv := ordp_pow' w y 2
+  rw [hy2,ordp_ratCast] at hv
+  have heq : (ramIdx K w : ℤ) * padicValRat (residueChar w) q = 2*n := by
+    exact_mod_cast (show (ramIdx K w : ℝ) * (padicValRat (residueChar w) q : ℝ) = 2*(n:ℝ) by
+      rw [hn,hv]; ring)
+  have hd := (show Prime (2:ℤ) by norm_num).dvd_mul.mp (show (2:ℤ) ∣ _ from ⟨n,heq⟩)
+  rcases hd with h|h
+  · exact_mod_cast h
+  · obtain ⟨k,hk⟩ := ho
+    omega
+
 /-- A rational j-invariant identifies the integral local height, at good as well
 as multiplicative places, with the ordinary rational pole order times ramification. -/
 theorem localData_hv_of_rational_j (P : CurveProviders) (x : Pt) (j : ℚ)

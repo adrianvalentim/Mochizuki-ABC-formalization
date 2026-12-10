@@ -223,33 +223,9 @@ only when the absolute ramification index at the place over p is two. -/
 private theorem ramIdx_eq_two_of_rational_square {K : Type*} [Field K] [NumberField K]
     (hd : Module.finrank ℚ K = 2) {q : ℚ} {z : K} (hz : z^2 = (q:K))
     (w : FinitePlace K) (ho : Odd (padicValRat (residueChar w) q)) : ramIdx K w = 2 := by
-  by_contra hne
-  have he2 := ramIdx_le_finrank w
-  rw [hd] at he2
-  have he : ramIdx K w = 1 := by
-    have := ramIdx_pos' w
-    omega
-  have hq : q ≠ 0 := by
-    intro h
-    rw [h,padicValRat.zero] at ho
-    exact (by decide : ¬ Odd (0:ℤ)) ho
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by decide : 2 ≠ 0)] at hz
-    exact hq (Rat.cast_eq_zero.mp hz.symm)
-  let y := FinitePlace.embedding w.maximalIdeal z
-  have hy : y ≠ 0 := (map_ne_zero _).mpr hz0
-  have hy2 : y^2 = (q : completionAt K w) := by
-    rw [← map_pow,hz,map_ratCast]
-  haveI : Fact (residueChar w).Prime := ⟨residueChar_prime w⟩
-  obtain ⟨a, ha, _⟩ := LocalConstruct.exists_pow_eq_zpow_mul (w := w) (p := residueChar w)
-    rfl hy (dvd_refl _)
-  rw [he,Nat.cast_one,one_mul] at ha
-  have hv := ordp_pow' w y 2
-  rw [hy2,ordp_ratCast,← ha] at hv
-  have hev : padicValRat (residueChar w) q = 2*a := by exact_mod_cast hv
-  obtain ⟨b,hb⟩ := ho
-  omega
+  have htwo := two_dvd_ramIdx_of_rational_square hz w ho
+  have hle := (ramIdx_le_finrank w).trans hd.le
+  exact le_antisymm hle (Nat.le_of_dvd (ramIdx_pos' w) htwo)
 
 omit hn hj in
 /-- Every place of the actual tripodal field above a prime of odd valuation

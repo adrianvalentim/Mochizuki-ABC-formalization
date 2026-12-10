@@ -109,16 +109,18 @@ theorem rationalThetaData_shellMass_ge_prime_max {ℓ : ℕ} (hℓ : ℓ.Prime) 
   rw [heq,mul_assoc,mul_div_cancel₀ _ hlog.ne']
   exact badPrimeLogWeight_mul_max_le_shellMass D p
 
-/-- Retain a chosen term of the local logarithm at each bad rational prime.
-The choice of exponent can vary from prime to prime. -/
-theorem rationalThetaData_shellMass_ge_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
-    (hsl hP2 hP5 hcore) (j : ℕ → ℕ) :
+/-- Sum any uniform lower bound on each retained bad fiber, with its
+rational prime weight. -/
+theorem rationalThetaData_shellMass_ge_local {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (r : ℕ → ℝ)
+    (hlocal : let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+      ∀ p : Nat.Primes, (p : ℕ) ∈ triplePrimes a b ℓ → ∀ w : FinitePlace D.Kt,
+        residueChar w = p → IsBadK D w → r p ≤ LocalConstruct.logShellRadius w p) :
     let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
-    ∑ p ∈ triplePrimes a b ℓ, (1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ) * Real.log p ≤
+    ∑ p ∈ triplePrimes a b ℓ, r p * Real.log p ≤
       ∑ p ∈ shellPrimes D, primeShellMass D p := by
   let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
   let T := triplePrimes a b ℓ
-  let r (p : ℕ) := 1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ
   have hbad := rationalThetaData_badMod_iff P ha hb hab hℓ h7 hsl hP2 hP5 hcore
   have hpr (p) (hp : p ∈ T) := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
   change ∑ p ∈ T, r p * Real.log p ≤ _
@@ -139,10 +141,20 @@ theorem rationalThetaData_shellMass_ge_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 
   by_cases h : q ∈ D.VBad
   · rw [badLog, if_pos h, hq]
     have hp : (p : ℕ) ∈ T := hq ▸ (hbad q).mp h
-    have hd := ell_dvd_ramIdx_of_bad D (show IsBadK D w from ⟨q,h,D.V.sectFin_liesOver q⟩)
-    exact mul_le_mul_of_nonneg_right (logShellRadius_ge_prime_power_term w hw hℓ (by omega)
-      (Finset.mem_filter.mp hp).2.2 hd (j p)) hlog.le
+    exact mul_le_mul_of_nonneg_right (hlocal p hp w hw ⟨q,h,D.V.sectFin_liesOver q⟩) hlog.le
   · rw [badLog, if_neg h, mul_zero]
     exact mul_nonneg (logShellRadius_nonneg hw) hlog.le
+
+/-- Retain a chosen term of the local logarithm at each bad rational prime.
+The choice of exponent can vary from prime to prime. -/
+theorem rationalThetaData_shellMass_ge_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (hsl hP2 hP5 hcore) (j : ℕ → ℕ) :
+    let D := thetaDataOf P x hℓ h7 hsl hP2 hP5 hcore
+    ∑ p ∈ triplePrimes a b ℓ, (1 + (j p : ℝ) - (p : ℝ) ^ j p / ℓ) * Real.log p ≤
+      ∑ p ∈ shellPrimes D, primeShellMass D p := by
+  apply rationalThetaData_shellMass_ge_local P ha hb hab hℓ h7 hsl hP2 hP5 hcore
+  intro D p hp w hw hb
+  exact logShellRadius_ge_prime_power_term w hw hℓ (by omega)
+    (Finset.mem_filter.mp hp).2.2 (ell_dvd_ramIdx_of_bad _ hb) (j p)
 
 end MochizukiABC

@@ -1,5 +1,7 @@
 import Iut.Multiradial.PrimeStrip.FRlfBlack
-import Iut.Frobenioid.Thm64iv
+import Iut.Frobenioid.GlobalUnique
+import LocalClassFieldTheory.NumberField.KroneckerDensity.Bauer
+import MochizukiABC.ProductFormulaReading
 import MochizukiABC.BadShell
 import Iut.Arakelov.QPilot
 import Iut.Cor312.ThetaData.TateStructureUnique
@@ -362,5 +364,89 @@ theorem stripPilotLine_degreeNorm_lt_input (P : FRlfBlackStrip D) :
   apply (stripPilotLine_degreeNorm_le P).trans_lt
   have hℓ : (1 : ℝ) < D.ℓ := by exact_mod_cast D.prime.ℓ_prime.one_lt
   exact neg_lt_neg (lt_mul_left (Wall.absLogQ_pos D) hℓ)
+
+/-! ### Can the local weights be read from the global Picard class alone? -/
+
+open NumberField
+
+variable (D)
+
+/-- At a completely split rational prime every choice of a section has relative degree one. -/
+theorem stripPilot_exists_localDeg_one :
+    ∃ v : Vnon D, GlobalRealified.localDeg
+      (Sum.inl (D.V.sectFin v) : GlobalRealified.Place D.Kt)
+      (Sum.inl v : GlobalRealified.Place D.Fmod) = 1 := by
+  obtain ⟨p, hp, hs⟩ := (NumberField.infinite_setOf_splitsCompletely D.Kt).nonempty
+  let P : Nat.Primes := ⟨p, hp⟩
+  obtain ⟨u, _⟩ := Finset.nonempty_of_sum_ne_zero
+    (f := LocalTheory.weight D.Fmod (.finite P))
+    (by rw [LocalTheory.weight_sum_one]; exact one_ne_zero)
+  let v := LocalTheory.fiberPlace D.Fmod u
+  let w := D.V.sectFin v
+  have hwp : residueChar w = p := (residueChar_eq_of_liesOver (D.V.sectFin_liesOver v)).trans
+    (LocalTheory.residueChar_fiberPlace D.Fmod u)
+  have hm : w.maximalIdeal.asIdeal ∈ (Ideal.span {(p : ℤ)}).primesOver (𝓞 D.Kt) :=
+    ⟨w.maximalIdeal.isPrime, ⟨by rw [under_int_eq, hwp]⟩⟩
+  obtain ⟨he, hf⟩ := hs.2 _ hm
+  have hd : Iut.localDeg D.Kt w = 1 := by
+    change w.maximalIdeal.asIdeal.ramificationIdx ℤ * w.maximalIdeal.asIdeal.inertiaDeg ℤ = 1
+    rw [he, hf, one_mul]
+  rw [localDeg_eq_mul (D.V.sectFin_liesOver v)] at hd
+  refine ⟨v, ?_⟩
+  change ((relRamIdx w v * relInertDeg w v : ℕ) : ℝ) = 1
+  exact_mod_cast Nat.eq_one_of_mul_eq_one_left hd
+
+/-- Two effective divisors of ordinary degree one represent one realified Picard
+class. Dividing their ordinary degrees by their relative local degrees gives
+different values on every genuine datum. -/
+theorem stripPilot_no_picard_reading (read : (ArithDiv D.Fmod ⧸ ratFun D.Fmod) → ℝ) :
+    ¬ ∀ v : Vnon D, read (Submodule.Quotient.mk (single (Sum.inl v)
+      (1 / Real.log (Arakelov.primeNorm v)))) = 1 / GlobalRealified.localDeg
+        (Sum.inl (D.V.sectFin v) : GlobalRealified.Place D.Kt)
+        (Sum.inl v : GlobalRealified.Place D.Fmod) := by
+  obtain ⟨v, hv⟩ := D.global.bad_nonempty
+  obtain ⟨w, hw⟩ := stripPilot_exists_localDeg_one D
+  intro h
+  have heq : (Submodule.Quotient.mk (single (Sum.inl v) (1 / Real.log (Arakelov.primeNorm v))) :
+      ArithDiv D.Fmod ⧸ ratFun D.Fmod) =
+      Submodule.Quotient.mk (single (Sum.inl w) (1 / Real.log (Arakelov.primeNorm w))) := by
+    apply (Submodule.Quotient.eq _).mpr
+    apply ker_degArith_le
+    rw [LinearMap.mem_ker, map_sub, degArith_single_inl_div, degArith_single_inl_div, sub_self]
+  have hvw := congrArg read heq
+  rw [h v, h w, hw, div_one] at hvw
+  have hd := stripPilot_localDeg_ge_ell (D := D) v hv
+  have hℓ : (1 : ℝ) < D.ℓ := by exact_mod_cast D.prime.ℓ_prime.one_lt
+  rw [div_eq_iff ((localDeg_pos D v).ne'), one_mul] at hvw
+  linarith
+
+/-- Even agreement just on the primitive generator at each finite place precludes a
+monotone additive reading of global divisors that annihilates ordinary principal divisors. -/
+theorem stripPilot_no_additive_reading (P : FRlfBlackStrip D) (read : ArithDiv D.Fmod →+ ℝ)
+    (hm : Monotone read) (hp : ∀ a, read (classicalPrincipal D.Fmod a) = 0) :
+    ¬ ∀ v : Vnon D, read (stripPilotAt P.X v).1 =
+      degArith _ (stripPilotAt P.X v).1 / GlobalRealified.localDeg
+        (Sum.inl (D.V.sectFin v) : GlobalRealified.Place D.Kt)
+        (Sum.inl v : GlobalRealified.Place D.Fmod) := by
+  intro h
+  apply stripPilot_no_picard_reading D
+    (fun x => (read (rationalPlaceDivisor D.Fmod .infinite) / Module.finrank ℚ D.Fmod) *
+      picDeg D.Fmod x)
+  intro v
+  rw [picDeg_mk, degArith_single_inl_div, mul_one]
+  let X := (stripPilotAt P.X v).1
+  have hpos : 0 < degArith D.Fmod X := by
+    dsimp only [X]
+    rw [eq_single_of_mem_phiAt (stripPilotAt P.X v).2, degArith_single_inl]
+    change 0 < (phiAtEquiv _ (stripPilotAt P.X v) : ℝ) * _
+    rw [stripPilotAt_coordinate]
+    exact mul_pos (mul_pos (mul_pos (coord_logMod_pos D v) (localDeg_pos D v)) (ordTau_pos D v))
+      (Real.log_pos (Arakelov.one_lt_primeNorm v))
+  have he := (additive_reading_eq_degree read hm hp X).symm.trans (h v)
+  apply mul_right_cancel₀ hpos.ne'
+  calc
+    _ = read (rationalPlaceDivisor D.Fmod .infinite) *
+        (degArith D.Fmod X / Module.finrank ℚ D.Fmod) := by ring
+    _ = _ := he.trans (by ring)
 
 end MochizukiABC

@@ -423,3 +423,14 @@ import Check
   MochizukiABC.stripPilot_localDeg_ge_ell,
   MochizukiABC.stripPilotLine_degreeNorm_le,
   MochizukiABC.stripPilotLine_degreeNorm_lt_input
+
+#audit_abc MochizukiABC.stripPilot_exists_localDeg_one,
+  MochizukiABC.stripPilot_no_picard_reading,
+  MochizukiABC.stripPilot_no_additive_reading
+
+#audit_abc MochizukiABC.calibratedStripDivisor_finite,
+  MochizukiABC.calibratedStripDivisor_pullback,
+  MochizukiABC.qDeg_constant_of_packetDivisor,
+  MochizukiABC.qRegion_divisor_of_constant_qDeg,
+  MochizukiABC.exists_exact_packetDivisor_iff,
+  MochizukiABC.no_exact_packetDivisor_of_mixed_fiber

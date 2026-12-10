@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**722** declarations in
+Both default builds check the transitive axioms of their named results (**730** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -241,6 +241,8 @@ pointwise threshold $\log\ell \ge 1 + \deg(x)h/6$ already forces this quantity a
 For a primitive rational triple, one can choose an integer $j_p\ge 0$ independently at each retained bad prime and use the shell contribution $(1+j_p-p^{j_p}/\ell)\log p$. Its maximum occurs at the first $j_p$ with $(p-1)p^{j_p}\ge\ell$. Lean verifies the resulting comparison on Nitaj’s second abc–Szpiro triple at $\ell=47$ whenever its data are admissible. The two-term shell test alone is inconclusive on the same pair. [Finite test and checked example](MochizukiABC/RationalShellComparison.lean) · [Nitaj’s Table II](https://nitaj.users.lmno.cnrs.fr/abc.html)
 
 For arbitrary initial data, the field-of-moduli orders of $j$ and $j-1728$ give a sufficient global test before (Ind2). The six-torsion and auxiliary-prime torsion force ramification at every odd pole. A good model forces further ramification at integral places. A worked example with $j=7^{-26}$ and $\ell=5$ needs the integral prime 71 to pass this test. For the ten rational Legendre invariants in Nitaj’s Table II, the pole contribution already pays the full comparison for every admissible prime and field. The full table uses exact Python integer arithmetic. [General theorem](MochizukiABC/IntegralModuliShell.lean) · [Rational example](MochizukiABC/RationalThreePoint.lean) · [Legendre bounds](MochizukiABC/RationalTorsionShell.lean) · [Table computation](../scripts/README.md#screening-all-ten-abc-szpiro-examples)
+
+At residue characteristic at least five, the two elliptic-point orders characterize existence of a curve with that invariant and good reduction at one place. A single extension of degree at most six supplies one curve good at every integral place of residue characteristic at least five. The bound is sharp at $j=7/19$. When the field of moduli contains a Legendre parameter, the three-point estimate contributes zero at every prime where the invariant is integral throughout the fiber. [Good-reduction criteria and sharp degree](MochizukiABC/IntegralModuliReduction.lean)
 
 For a primitive rational triple write $N = ab(a + b)$ and $v_p = v_p(N)$. The linear window
 contains a prime giving the exact comparison whenever $8 p^{v_p} \le (th/10)^3$ for every odd

@@ -576,6 +576,15 @@ import Check
   MochizukiABC.primeShellMass_ge_threePoint,
   MochizukiABC.recovery_of_threePoint_bounds
 
+#audit_abc MochizukiABC.exists_goodReduction_with_j_iff,
+  MochizukiABC.exists_goodReduction_over_iff,
+  MochizukiABC.exists_good_model_extension_le_six,
+  MochizukiABC.rational_goodReduction_degree_factors,
+  MochizukiABC.goodReduction_seven_nineteenths_degree,
+  MochizukiABC.legendreJ_sub_1728_square,
+  MochizukiABC.ellipticPointRadius_zero_of_legendre,
+  MochizukiABC.threePointShellBound_zero_of_legendre_integral
+
 #audit_abc MochizukiABC.rationalLegendre_torsionPoleIndex_dvd,
   MochizukiABC.rationalLegendre_shell_of_torsion,
   MochizukiABC.rationalLegendre_positive_of_torsion,

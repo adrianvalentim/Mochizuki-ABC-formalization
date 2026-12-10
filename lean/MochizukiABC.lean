@@ -20,6 +20,7 @@ import MochizukiABC.PointwiseComparison
 import MochizukiABC.RationalShellComparison
 import MochizukiABC.SzpiroBenchmarks
 import MochizukiABC.RationalThreePoint
+import MochizukiABC.IntegralModuliReduction
 import MochizukiABC.SelectedPilotDensity
 import MochizukiABC.FlexibleComparison
 import MochizukiABC.SupportComparison

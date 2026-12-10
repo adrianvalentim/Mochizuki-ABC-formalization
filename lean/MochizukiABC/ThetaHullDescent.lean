@@ -38,14 +38,12 @@ private lemma tateParameter_image {K L : Type*} [NormedField K] [NormedField L]
 
 variable (D : InitialThetaData.{0}) {v : FinitePlace D.Kt} {p : Nat.Primes}
 
-/-- When the invariant is in the rational p-adic subfield, the correction
-from the analytic Tate root to a root of the global inverse invariant may
-be chosen in the units of the base ring of the tensor log-shell. -/
-theorem marked_root_base_unit (hv : IsBadK D v) (hw : residueChar v = p)
+/-- The Tate parameter itself descends to the rational p-adic field
+whenever its modular invariant belongs to that subfield. -/
+theorem padic_tate_parameter_of_local_invariant (hv : IsBadK D v) (hw : residueChar v = p)
     (J : ℚ_[p]) (hJ : (D.tate.S v hv).t.tateJ = padicEmb hw J) :
-    ∃ u : ℤ_[p]ˣ, ‖(u : ℤ_[p]) - 1‖ < 1 ∧
-      (D.qroot v * padicEmb hw ((u : ℤ_[p]) : ℚ_[p])) ^ (2*D.ℓ) =
-        emb D.prime.torsionField v (algebraMap D.F D.Kt D.E.j⁻¹) := by
+    ∃ s : TateParameter ℚ_[p], s.tateJ = J ∧
+      D.qroot v ^ (2*D.ℓ) = padicEmb hw (s.q : ℚ_[p]) := by
   let t := (D.tate.S v hv).t
   have hbig : 1 < ‖J‖ := by
     by_contra! h
@@ -56,10 +54,21 @@ theorem marked_root_base_unit (hv : IsBadK D v) (hw : residueChar v = p)
   have hs : s.tateJ = J := ofJ_tateJ h12 hbig
   obtain ⟨t',hq',hj'⟩ := tateParameter_image (padicEmb hw) (continuous_padicEmb hw) s
   have ht : t' = t := tateJ_injective t' t (twelve_ne_zero v) (hj'.trans (hs ▸ hJ.symm))
-  have hq : D.qroot v ^ (2*D.ℓ) = padicEmb hw (s.q : ℚ_[p]) := by
-    rw [qrootOf_spec D hv]
-    change (t.q : completionAt D.Kt v) = _
-    rwa [← ht]
+  refine ⟨s,hs,?_⟩
+  rw [qrootOf_spec D hv]
+  change (t.q : completionAt D.Kt v) = _
+  rwa [← ht]
+
+/-- When the invariant is in the rational p-adic subfield, the correction
+from the analytic Tate root to a root of the global inverse invariant may
+be chosen in the units of the base ring of the tensor log-shell. -/
+theorem marked_root_base_unit (hv : IsBadK D v) (hw : residueChar v = p)
+    (J : ℚ_[p]) (hJ : (D.tate.S v hv).t.tateJ = padicEmb hw J) :
+    ∃ u : ℤ_[p]ˣ, ‖(u : ℤ_[p]) - 1‖ < 1 ∧
+      (D.qroot v * padicEmb hw ((u : ℤ_[p]) : ℚ_[p])) ^ (2*D.ℓ) =
+        emb D.prime.torsionField v (algebraMap D.F D.Kt D.E.j⁻¹) := by
+  obtain ⟨s,hs,hq⟩ := padic_tate_parameter_of_local_invariant D hv hw J hJ
+  have h12 : (12 : ℚ_[p]) ≠ 0 := by norm_num
   let b := J⁻¹ / (s.q : ℚ_[p])
   have hn : ‖b‖ = 1 := by
     dsimp only [b]
@@ -160,12 +169,24 @@ private lemma base_unit_smul_shell {K : Type} [Field K] [NumberField K] {ι : Ty
     refine ⟨(↑u⁻¹ : ℤ_[p]) • x, L.smul_mem _ hx,?_⟩
     exact (act u _).trans (smul_inv_smul u x)
 
-private lemma incl_base_unit {K : Type} [Field K] [NumberField K] {ι : Type} [Fintype ι]
+/-- In a tensor factor over p, inclusion of a rational p-adic scalar is scalar multiplication. -/
+lemma incl_padic_scalar {K : Type} [Field K] [NumberField K] {ι : Type} [Fintype ι]
     (p : Nat.Primes) (C : ι → Place K) (hc : ∀ j, IsOver K p (C j)) (l : ι)
     (w : FinitePlace K) (h : C l = Place.finite w) (hw : residueChar w = p) (x : ℚ_[p]) :
     incl p C l w h (padicEmb hw x) = algebraMap ℚ_[p] _ x := by
   obtain rfl : w = finPart K (C l) := eq_finPart h
   exact incl_padicEmb hc l x
+
+/-- Multiplying a local scalar by a base-ring unit leaves its scaled
+tensor log-shell unchanged, at every power. -/
+theorem incl_scaled_shell_of_base_unit {K : Type} [Field K] [NumberField K] {ι : Type}
+    [Fintype ι] (p : Nat.Primes) (C : ι → Place K) (hc : ∀ j, IsOver K p (C j))
+    (l : ι) (w : FinitePlace K) (h : C l = Place.finite w) (hw : residueChar w = p)
+    {a b : completionAt K w} (u : ℤ_[p]ˣ) (hab : a = b * padicEmb hw ((u : ℤ_[p]) : ℚ_[p]))
+    (m : ℕ) :
+    incl p C l w h (a^m) • tensorLogShell p C = incl p C l w h (b^m) • tensorLogShell p C := by
+  rw [hab,mul_pow,map_mul,←map_pow,mul_smul,incl_padic_scalar p C hc l w h hw]
+  exact congrArg (incl p C l w h (b^m) • ·) (base_unit_smul_shell p C (u^m))
 
 variable {D} (A : FiniteThetaRepresentative D)
 
@@ -213,17 +234,10 @@ theorem representative_scaled_shell (n : ℕ) (i : Fin n) (p : Nat.Primes)
   dsimp only
   let C := LocalTheory.tuple D.placeSect _ c
   let w := LocalTheory.sectPlace D.placeSect (c l)
-  let f := LocalTheory.incl D.Kt p C l w (LocalTheory.tuple_finite D.placeSect c l)
-  let m := (i.val+1)^2
   have hw := LocalTheory.residueChar_sectPlace D.placeSect (c l)
   obtain ⟨u,_,hu⟩ := A.base_unit w hw
-  change f (A.value w ^ m) • LocalTheory.shell D.Kt p C =
-    f (D.qroot w ^ m) • LocalTheory.shell D.Kt p C
-  rw [hu, mul_pow, map_mul, ← map_pow, mul_smul]
-  have hi := incl_base_unit p C (LocalTheory.tuple_isOver D.placeSect p c) l w
-    (LocalTheory.tuple_finite D.placeSect c l) hw (((u : ℤ_[p]) : ℚ_[p]) ^ m)
-  rw [show f _ = _ from hi]
-  exact congrArg (f (D.qroot w ^ m) • ·) (base_unit_smul_shell p C (u^m))
+  exact incl_scaled_shell_of_base_unit p C (LocalTheory.tuple_isOver D.placeSect p c) l w
+    (LocalTheory.tuple_finite D.placeSect c l) hw u hu _
 
 /-- Equality of the actual finite theta-pilot regions for all admissible
 positions, simultaneously for the same family of representatives. Taking

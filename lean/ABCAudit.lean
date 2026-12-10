@@ -492,6 +492,17 @@ import Check
   MochizukiABC.representative_scaled_shell,
   MochizukiABC.representative_thetaFiniteOn
 
+#audit_abc MochizukiABC.padic_tate_parameter_of_local_invariant,
+  MochizukiABC.incl_scaled_shell_of_base_unit,
+  MochizukiABC.rational_powered_pilot_scalar,
+  MochizukiABC.rational_powered_theta_units,
+  MochizukiABC.rational_powered_theta_shells,
+  MochizukiABC.rational_powered_theta_orbit,
+  MochizukiABC.powered_scalar_arch_mean,
+  MochizukiABC.aux_dvd_power_mul_ramification,
+  MochizukiABC.aux_le_degree_of_matching_pilot_order,
+  MochizukiABC.aux_dvd_of_rational_powered_pilot_norm
+
 #audit_abc MochizukiABC.sum_baseMean,
   MochizukiABC.summandPower_pos,
   MochizukiABC.weightedPacketNorm_twist,

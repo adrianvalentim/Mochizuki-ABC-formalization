@@ -104,7 +104,7 @@ def orbitRadius (p : Nat.Primes) (v : Place K) (s : completionAt K (finPart K v)
   sSup ((fun y => -ordp K (finPart K v) y) ''
     {y | y ∈ factorOrbit p v s ∧ y ≠ 0})
 
-private theorem orbitRadius_eq {v : Place K} {s y : completionAt K (finPart K v)}
+theorem orbitRadius_eq {v : Place K} {s y : completionAt K (finPart K v)}
     (hy : y ∈ factorOrbit p v s) (hy0 : y ≠ 0) (hmax : ∀ z ∈ factorOrbit p v s, ‖z‖ ≤ ‖y‖) :
     orbitRadius p v s = -ordp K (finPart K v) y := by
   refine IsGreatest.csSup_eq ⟨⟨y, ⟨hy, hy0⟩, rfl⟩, ?_⟩
@@ -114,17 +114,19 @@ private theorem orbitRadius_eq {v : Place K} {s y : completionAt K (finPart K v)
   exact div_le_div_of_nonneg_right (neg_le_neg (Real.log_le_log (norm_pos_iff.mpr hz0) (hmax z hz)))
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (by exact_mod_cast (residueChar_prime _).one_le)))
 
+theorem factorOrbit_one_eq_logShell {v : Place K} (hv : IsOver K p v) :
+    factorOrbit p v 1 = Iut.logShell (completionAt K (finPart K v)) p := by
+  ext z
+  constructor
+  · rintro ⟨g, hg, a, ha, hz⟩
+    rw [one_mul] at hz
+    obtain ⟨b, hb, h⟩ := hg.le ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+    exact factorMk_injective p v hv (h.trans hz) ▸ hb
+  · exact fun hz => ⟨LinearEquiv.refl ℚ_[p] _, Set.image_id _, z, hz, by simp⟩
+
 theorem orbitRadius_one {v : Place K} (hv : IsOver K p v) :
     orbitRadius p v 1 = logShellRadius (finPart K v) p := by
-  have horb : factorOrbit p v 1 = Iut.logShell (completionAt K (finPart K v)) p := by
-    ext z
-    constructor
-    · rintro ⟨g, hg, a, ha, hz⟩
-      rw [one_mul] at hz
-      obtain ⟨b, hb, h⟩ := hg.le ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-      exact factorMk_injective p v hv (h.trans hz) ▸ hb
-    · exact fun hz => ⟨LinearEquiv.refl ℚ_[p] _, Set.image_id _, z, hz, by simp⟩
-  simp only [orbitRadius, logShellRadius, horb]
+  simp only [orbitRadius, logShellRadius, factorOrbit_one_eq_logShell hv]
 
 variable {ι : Type} [Fintype ι] (C : ι → Place K)
 local notation "T" => Tensor K (RationalPlace.finite p) C

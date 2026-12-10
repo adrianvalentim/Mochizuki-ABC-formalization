@@ -649,3 +649,9 @@ import Check
   MochizukiABC.threePoint_example_residue_checks
 
 #audit_abc MochizukiABC.szpiroRowFour13_all_fields
+
+#audit_abc MochizukiABC.exists_logShell_basis, MochizukiABC.factorOrbit_eq_primePower_shell,
+  MochizukiABC.placeOrbitGain_eq_order_sub_int, MochizukiABC.fract_le_placeOrbitGain,
+  MochizukiABC.ind2Term_eq_fract, MochizukiABC.marked_residue_le_placeOrbitGain,
+  MochizukiABC.marked_placeOrbitGain_pos, MochizukiABC.marked_mean_le_gap,
+  MochizukiABC.designated_ind2_gap_pos, MochizukiABC.weightedPowerDifference_pos

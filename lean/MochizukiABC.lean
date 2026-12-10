@@ -67,3 +67,4 @@ import MochizukiABC.SeventhPowerComparison
 import MochizukiABC.ThetaRadius
 import MochizukiABC.ThetaHistogram
 import MochizukiABC.ThetaOrbitSpan
+import MochizukiABC.CapsuleDegreeReading

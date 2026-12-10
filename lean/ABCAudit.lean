@@ -741,3 +741,10 @@ import Check
   MochizukiABC.literalTheta_rehull_union,
   MochizukiABC.thetaBeforeInd2_subset, MochizukiABC.thetaBeforeInd2_test,
   MochizukiABC.thetaBeforeInd2_threshold, MochizukiABC.transportedTheta_threshold
+
+#audit_abc MochizukiABC.capsule_hull_thetaImage_rat, MochizukiABC.designatedPacket_eq_meanLoss,
+  MochizukiABC.markedPrimeOrder_weight, MochizukiABC.logQAt_eq_markedPrimeOrder,
+  MochizukiABC.markedPrimeOrder_from_capsules, MochizukiABC.capsuleDegree_primeCoefficient,
+  MochizukiABC.pilotFromCapsuleDegrees_eq, MochizukiABC.variant_iff_capsuleDegrees,
+  MochizukiABC.capsuleDegrees_perFactor_translation, MochizukiABC.literalCapsuleDegree_of_rational_j,
+  MochizukiABC.capsuleDegrees_selected

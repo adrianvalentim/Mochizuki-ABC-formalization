@@ -72,6 +72,19 @@ theorem thetaComponent_hull_rat (i : Fin (nC D)) (p : Nat.Primes)
   refine ⟨-(∑ j, r j), hvol.trans ?_⟩
   simp only [hr, Rat.cast_neg, Rat.cast_sum]
 
+/-- The weighted finite packet in each designated capsule has rational
+coefficient on log p. -/
+theorem capsule_hull_thetaImage_rat (i : Fin (nC D)) (p : Nat.Primes) :
+    ∃ q : ℚ, capsulePacketVolumes D (hullOf D (thetaImage D l)) i (.finite p) =
+      (q : ℝ) * Real.log p := by
+  choose r hr using thetaComponent_hull_rat D l i p
+  choose b hb using fun c : InitialThetaData.Lab (nC D) i → LocalTheory.Fiber D.Fmod (.finite p) =>
+    tupleWeight_rat p c
+  refine ⟨∑ c, b c * r c, ?_⟩
+  rw [capsulePacketVolumes_apply, LocalTheory.packetVol_eq, Rat.cast_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [hb c, Rat.cast_mul, mul_assoc, ← hr c]
+
 /-- The genuine finite packet mean is a rational multiple of log p. The
 denominators come from the ramification indices, the tuple weights and the
 procession average. -/
@@ -79,19 +92,10 @@ theorem packetMean_hull_thetaImage_rat (p : Nat.Primes) :
     ∃ r : ℚ, packetMean D (hullOf D (thetaImage D l)) (.finite p) = (r : ℝ) * Real.log p := by
   classical
   let U := hullOf D (thetaImage D l)
-  have hpacket (i : Fin (nC D)) : ∃ q : ℚ, capsulePacketVolumes D U i (.finite p) =
-      (q : ℝ) * Real.log p := by
-    choose r hr using thetaComponent_hull_rat D l i p
-    choose b hb using fun c : InitialThetaData.Lab (nC D) i → LocalTheory.Fiber D.Fmod (.finite p) =>
-      tupleWeight_rat p c
-    refine ⟨∑ c, b c * r c, ?_⟩
-    rw [capsulePacketVolumes_apply, LocalTheory.packetVol_eq, Rat.cast_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [hb c, Rat.cast_mul, mul_assoc, ← hr c]
-  choose b hb using hpacket
+  choose b hb using fun i => capsule_hull_thetaImage_rat D l i p
   refine ⟨(∑ i, b i) / nC D, ?_⟩
   change (∑ i, capsulePacketVolumes D U i (.finite p)) / _ = _
-  simp only [hb, ← Finset.sum_mul, Rat.cast_div, Rat.cast_sum, Rat.cast_natCast]
+  simp only [U, hb, ← Finset.sum_mul, Rat.cast_div, Rat.cast_sum, Rat.cast_natCast]
   ring
 
 /-- All finite coefficients of the pulled-back hull divisor are rational. -/

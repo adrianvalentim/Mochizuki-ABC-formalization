@@ -46,3 +46,6 @@ import MochizukiABC.BaseLabel
 import MochizukiABC.LocalPilotComparison
 import MochizukiABC.WeightedPacketDeterminant
 import MochizukiABC.BasePlaceDivisor
+import MochizukiABC.CapsuleRecovery
+import MochizukiABC.SeventhPowerFamily
+import MochizukiABC.CapsuleFamily

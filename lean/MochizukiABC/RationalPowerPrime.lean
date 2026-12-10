@@ -77,7 +77,7 @@ theorem exists_rational_power_prime (K : CompactlyBounded) {α t : ℝ}
 
 /-- For a positive rational tripod the different vanishes and its conductor
 is bounded by the natural radical of the triple. -/
-private theorem triplePoint_different_conductor_le {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
+theorem triplePoint_different_conductor_le {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     let x := triplePoint a b ha hb
     logDiff x + logCond x ≤ Real.log (radical (a*b*(a+b)) : ℕ) := by
   letI := legendre_isElliptic_triple a b ha hb

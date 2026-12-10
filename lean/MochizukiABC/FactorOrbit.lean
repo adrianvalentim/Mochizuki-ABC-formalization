@@ -320,12 +320,12 @@ def processionOrbitGain (D : InitialThetaData.{0}) : ℝ :=
     ∑ v : Fiber D.Fmod (.finite p), weight D.Fmod (.finite p) v *
       placeOrbitGain p (sectPlace D.placeSect v) (D.qroot (sectPlace D.placeSect v) ^ (i.val + 1) ^ 2)) / nC D
 
-theorem gap_eq_processionOrbitGain (D : InitialThetaData.{0}) : gap D = processionOrbitGain D := by
+/-- Exact (Ind2) gain of a single capsule before averaging across the procession. -/
+theorem capsuleOrbitGain_eq_places (D : InitialThetaData.{0}) (i : Fin (nC D)) :
+    ∑ᶠ t, gapHullAt D i t = ∑ p ∈ D.badChars.subtype Nat.Prime,
+      ∑ v : Fiber D.Fmod (.finite p), weight D.Fmod (.finite p) v *
+        placeOrbitGain p (sectPlace D.placeSect v) (D.qroot (sectPlace D.placeSect v) ^ (i.val + 1) ^ 2) := by
   classical
-  rw [gap_eq]
-  apply congrArg (· / (nC D : ℝ))
-  apply Finset.sum_congr rfl
-  intro i _
   let e : Nat.Primes ↪ RationalPlace := ⟨.finite, fun _ _ h => RationalPlace.finite.inj h⟩
   let primes := D.badChars.subtype Nat.Prime
   have hsupp : Function.support (gapHullAt D i) ⊆ ↑(primes.map e) := by
@@ -336,6 +336,10 @@ theorem gap_eq_processionOrbitGain (D : InitialThetaData.{0}) : gap D = processi
     · exact (hp rfl).elim
   rw [finsum_eq_sum_of_support_subset _ hsupp, Finset.sum_map]
   exact Finset.sum_congr rfl fun p _ => gapHullAt_eq_placeSum D i p
+
+theorem gap_eq_processionOrbitGain (D : InitialThetaData.{0}) : gap D = processionOrbitGain D := by
+  rw [gap_eq, processionOrbitGain]
+  simp_rw [capsuleOrbitGain_eq_places]
 
 end
 

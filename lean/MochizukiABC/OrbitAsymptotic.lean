@@ -31,9 +31,9 @@ theorem sum_badChars_log_le (D : InitialThetaData.{0}) :
 
 /-- A degree-uniform estimate for the gain from independent integral changes of
 basis. The dependence on the auxiliary prime is logarithmic. -/
-theorem processionOrbitGain_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
+theorem orbitGainBound_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
     (hN : Module.finrank ℚ D.F ≤ N) :
-    processionOrbitGain D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) := by
+    orbitGainBound D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) := by
   have hNpos : 0 < N := Module.finrank_pos.trans_le hN
   have hLpos := D.ℓ_pos
   have hNr : (0 : ℝ) < N := by exact_mod_cast hNpos
@@ -60,7 +60,6 @@ theorem processionOrbitGain_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
     dsimp [C]
     linarith only [hh, he, logLatticeA_add_B_le p.2.two_le (ramIdx_pos' w)]
   calc
-    _ ≤ orbitGainBound D := processionOrbitGain_le D
     _ ≤ ∑ p ∈ D.badChars.subtype Nat.Prime, Real.log p * C := by
       refine Finset.sum_le_sum fun p _ => ?_
       calc _ ≤ ∑ v : Fiber D.Fmod (.finite p), weight D.Fmod _ v * (Real.log p * C) := by
@@ -76,6 +75,11 @@ theorem processionOrbitGain_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
         exact Finset.sum_nonneg fun w _ => mul_nonneg (mul_nonneg (D.qPilot.weight_pos _ w.2).le
           (Nat.cast_nonneg _)) (Real.log_natCast_nonneg _)
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by exact_mod_cast hN) hQ) hC
+
+theorem processionOrbitGain_le_logarithmic (D : InitialThetaData.{0}) {N : ℕ}
+    (hN : Module.finrank ℚ D.F ≤ N) :
+    processionOrbitGain D ≤ (N : ℝ) * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log D.ℓ) :=
+  (processionOrbitGain_le D).trans (orbitGainBound_le_logarithmic D hN)
 
 private theorem logarithmic_factor_eventually {N : ℕ} (hN : 0 < N) {t : ℝ} (ht : 0 < t) :
     ∃ L : ℝ, ∀ l : ℝ, L ≤ l →
@@ -99,11 +103,11 @@ private theorem logarithmic_factor_eventually {N : ℕ} (hN : 0 < N) {t : ℝ} (
 /-- Uniformly in bounded-degree points and in every auxiliary prime selected by
 IV, Corollary 2.2, the gain from independently varying the labels is o((ℓ+9)h).
 Only the lower endpoint √h of the prime window enters the estimate. -/
-theorem processionOrbitGain_sublinear_selected (d : ℕ) {t : ℝ} (ht : 0 < t) :
+theorem orbitGainBound_sublinear_selected (d : ℕ) {t : ℝ} (ht : 0 < t) :
     ∃ H : ℝ, ∀ x ∈ ptLE d, H < tripodProviders.h x → ∀ (ℓ : ℕ)
       (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound d) ℓ)
       (h7 : 7 ≤ ℓ) (hsl hP2 hP5 hcore),
-      processionOrbitGain (thetaDataOf tripodProviders x s.prime h7 hsl hP2 hP5 hcore) ≤
+      orbitGainBound (thetaDataOf tripodProviders x s.prime h7 hsl hP2 hP5 hcore) ≤
         t * tripodProviders.h x * ((ℓ : ℝ) + 9) := by
   let N := max 1 (552960*d)
   obtain ⟨L, hL⟩ := logarithmic_factor_eventually (N := N)
@@ -122,10 +126,20 @@ theorem processionOrbitGain_sublinear_selected (d : ℕ) {t : ℝ} (ht : 0 < t) 
     positivity [Real.log_natCast_nonneg]
   calc
     _ ≤ N * D.qPilot.logQ * (7 + 2 * Real.log N + 8 * Real.log ℓ) :=
-        processionOrbitGain_le_logarithmic D hdeg
+        orbitGainBound_le_logarithmic D hdeg
     _ ≤ N * P.h x * (7 + 2 * Real.log N + 8 * Real.log ℓ) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hQ (Nat.cast_nonneg _)) hcoefnn
     _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_right hcoeff hh]
+
+theorem processionOrbitGain_sublinear_selected (d : ℕ) {t : ℝ} (ht : 0 < t) :
+    ∃ H : ℝ, ∀ x ∈ ptLE d, H < tripodProviders.h x → ∀ (ℓ : ℕ)
+      (s : Corollary22Inputs.PrimeSelection (tripodProviders.localData x) (deltaBound d) ℓ)
+      (h7 : 7 ≤ ℓ) (hsl hP2 hP5 hcore),
+      processionOrbitGain (thetaDataOf tripodProviders x s.prime h7 hsl hP2 hP5 hcore) ≤
+        t * tripodProviders.h x * ((ℓ : ℝ) + 9) := by
+  obtain ⟨H, hH⟩ := orbitGainBound_sublinear_selected d ht
+  exact ⟨H, fun x hx hh ℓ s h7 hsl hP2 hP5 hcore =>
+    (processionOrbitGain_le _).trans (hH x hx hh ℓ s h7 hsl hP2 hP5 hcore)⟩
 
 open Iut.Wall Iut.WallEquiv
 

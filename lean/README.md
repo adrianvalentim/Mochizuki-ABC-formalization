@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**628** declarations in
+Both default builds check the transitive axioms of their named results (**644** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -468,3 +468,5 @@ On an unbounded rational Legendre family, every adelic region in the all-label h
 A common positive tensor power works at every finite place for the relative determinants in a datum. The local output takes a base scalar to that power and gives the fixed-place weighted mean after normalization. Averaging over the base place restores the full designated packet reading. On the unbounded rational family the primewise shortfall exceeds $h(x)(\ell+9)/7560$ throughout the selection window. [Weighted determinant](MochizukiABC/WeightedPacketDeterminant.lean) · [Failure of uniform primewise approximation](MochizukiABC/LocalPilotComparison.lean)
 
 Holding the base place fixed gives a divisor on the field of moduli. With matching carrier and base labels it recovers the marked input at every place. A positive power of the designated hull divisor has integral finite coefficients. A scalar from the field of moduli can cancel every finite coefficient of the comparison on a power. The archimedean cost per power tends to the signed surplus. [Place-by-place comparison](MochizukiABC/BasePlaceDivisor.lean)
+
+For a fixed full Kummer transport, one (Ind3) input realizes prescribed global capsule readings exactly when each reading is below or equal to its capsule's explicit upper endpoint. On a seventh-power family of arbitrarily high rational points, the last capsule falls short of the input by more than $h(x)(\ell+9)/2000$ even in the full all-label hull. Any region recovering the mean there must have a positive reading greater than $h(x)/8000$ in another capsule. [Capsule range](MochizukiABC/CapsuleRecovery.lean) · [Family and compensation](MochizukiABC/CapsuleFamily.lean)

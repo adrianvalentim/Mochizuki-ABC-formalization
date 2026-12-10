@@ -15,12 +15,11 @@ noncomputable def orbitGainBound (D : InitialThetaData.{0}) : ℝ :=
       ((1 + (logLatticeA p (ramIdx D.Kt (sectPlace D.placeSect v)) +
         logLatticeB p (ramIdx D.Kt (sectPlace D.placeSect v)))) * Real.log p)
 
-/-- The Tate order cancels in the upper estimate because rounding a real
-exponent down loses less than one power of p. -/
-theorem processionOrbitGain_le (D : InitialThetaData.{0}) :
-    processionOrbitGain D ≤ orbitGainBound D := by
+/-- The same bound applies to each individual capsule, including the last one. -/
+theorem capsuleOrbitGain_le (D : InitialThetaData.{0}) (i : Fin (nC D)) :
+    ∑ᶠ t, gapHullAt D i t ≤ orbitGainBound D := by
   classical
-  have hlocal (i : Fin (nC D)) (p : Nat.Primes) (v : Fiber D.Fmod (.finite p)) :
+  have hlocal (p : Nat.Primes) (v : Fiber D.Fmod (.finite p)) :
       let w := sectPlace D.placeSect v
       placeOrbitGain p w (D.qroot w ^ (i.val + 1) ^ 2) ≤
         (1 + (logLatticeA p (ramIdx D.Kt w) + logLatticeB p (ramIdx D.Kt w))) * Real.log p := by
@@ -34,12 +33,18 @@ theorem processionOrbitGain_le (D : InitialThetaData.{0}) :
     let a := logLatticeA p (ramIdx D.Kt w) + logLatticeB p (ramIdx D.Kt w)
     change x - ⌊x - a⌋ ≤ 1 + a
     linarith only [Int.sub_one_lt_floor (x - a)]
-  unfold processionOrbitGain
+  rw [capsuleOrbitGain_eq_places]
+  exact Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun v _ =>
+    mul_le_mul_of_nonneg_left (hlocal p v) (weight_pos D.Fmod _ v).le
+
+/-- The Tate order cancels in the upper estimate because rounding a real
+exponent down loses less than one power of p. -/
+theorem processionOrbitGain_le (D : InitialThetaData.{0}) :
+    processionOrbitGain D ≤ orbitGainBound D := by
+  rw [← gap_eq_processionOrbitGain, gap_eq]
   apply (div_le_iff₀ (show (0 : ℝ) < nC D by exact_mod_cast nC_pos D)).mpr
-  calc _ ≤ ∑ _i : Fin (nC D), orbitGainBound D := by
-          refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun v _ => ?_
-          exact mul_le_mul_of_nonneg_left (hlocal i p v) (weight_pos D.Fmod _ v).le
-    _ = orbitGainBound D * nC D := by simp [mul_comm]
+  calc _ ≤ ∑ _i : Fin (nC D), orbitGainBound D := Finset.sum_le_sum fun i _ => capsuleOrbitGain_le D i
+       _ = orbitGainBound D * nC D := by simp [mul_comm]
 
 /-- The q-pilot deficit on the designated-label reading, expressed in single-place
 terms. The two prime sums are finite. -/

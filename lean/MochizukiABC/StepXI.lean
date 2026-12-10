@@ -151,6 +151,15 @@ private theorem sum_hullPacket_places (i : Fin (nC D)) :
   exact congrArg (hullPacket D i .infinite + ·)
     (finsum_congr (hullPacket_eq_card_mul_primeShellMass D i))
 
+/-- The global shell hull at a single capsule, before the procession average. -/
+theorem capsuleShellVolume_eq (D : InitialThetaData.{0}) (i : Fin (nC D)) :
+    (LocalTheory.vol D.placeSect (nC D)).globalVol (hullOf D (vcI D) i) =
+      ((i:ℝ)+2) * (Real.log Real.pi + ∑ p ∈ shellPrimes D, primeShellMass D p) +
+        ((i:ℝ)+1)/2 * Real.log 2 := by
+  unfold LogVolumeData.globalVol
+  simp_rw [packetVol_hull_vcI, sum_hullPacket_places, sum_primeShellMass, archHullPacket_complex_eq]
+  ring
+
 /-- The exact container log-volume in the identified-copies formulation of Step (xi).
 Only the archimedean term retains an average over capsules. -/
 theorem logVol_hull_eq_arch_add_primeShellMass :

@@ -37,3 +37,4 @@ import MochizukiABC.ProductFormulaReading
 import MochizukiABC.OuterLogVolume
 import MochizukiABC.PrimeImageCertificate
 import MochizukiABC.NitajAdmissibility
+import MochizukiABC.LabelPoleOrders

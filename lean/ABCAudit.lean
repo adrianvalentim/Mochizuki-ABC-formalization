@@ -386,3 +386,16 @@ import Check
   MochizukiABC.nitaj47_frobenius_powers,
   MochizukiABC.nitaj47_admissible_of_square_scalar,
   MochizukiABC.nitaj47_recovery_of_square_scalar
+
+#audit_abc MochizukiABC.labelTupleExcess_pole_bounds,
+  MochizukiABC.tuplePoleExcess_mean_min_bounds,
+  MochizukiABC.processionLabelExcess_pole_bounds,
+  MochizukiABC.fiberPoleSpread_eq_logQAt_sub_min,
+  MochizukiABC.totalPoleSpread_eq_logQ_of_good_places,
+  MochizukiABC.processionPoleExcess_spread_bounds,
+  MochizukiABC.literalComparison_of_mixed_fiber_sum,
+  MochizukiABC.literalComparison_of_mixed_fibers,
+  MochizukiABC.literalComparison_of_quadratic_mixed_fibers,
+  MochizukiABC.labelPole_error_sublinear_selected,
+  MochizukiABC.abc_of_literal_of_sublinear_pole_excess,
+  MochizukiABC.abc_of_literal_of_sublinear_qDegree_spread

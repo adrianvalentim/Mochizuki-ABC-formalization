@@ -660,3 +660,10 @@ import Check
   MochizukiABC.ism_mem_after_finite_base_change, MochizukiABC.ism_preserves_open_subshell,
   MochizukiABC.ism_preserves_open_lattice, MochizukiABC.ism_preserves_lattice_in_coordinates,
   MochizukiABC.ism_preserves_scaled_logShell, MochizukiABC.marked_full_orbit_escapes_ism
+
+#audit_abc MochizukiABC.localGalLogMap_shell, MochizukiABC.localMultiplier_haarChar,
+  MochizukiABC.galMultiplier_haarChar, MochizukiABC.galMultiplier_union_integralSpan,
+  MochizukiABC.localGalLogMap_measure_mul,
+  MochizukiABC.localGalLogMap_shell_logRatio, MochizukiABC.ism_after_localGalLogMap_mul,
+  MochizukiABC.localGalLogMap_union_gain_iff, MochizukiABC.markedProfile_transport_logRatio,
+  MochizukiABC.markedProfile_transport_mean

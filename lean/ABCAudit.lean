@@ -731,3 +731,11 @@ import Check
   MochizukiABC.finiteThetaTotals_from_literalThetaTail
 #audit_abc MochizukiABC.localShellWidth_mul_log_le, MochizukiABC.logarithmic_factor_eventually,
   MochizukiABC.lastHistogram_selected
+
+#audit_abc MochizukiABC.thetaFiniteOn_singleton_eq_orbitPacket,
+  MochizukiABC.localGalLogLinear, MochizukiABC.localGalLogLinear_shell,
+  MochizukiABC.span_orbitPacket_primePower, MochizukiABC.factorComparison_of_completion,
+  MochizukiABC.congr_image_tensorLogShell, MochizukiABC.leastHull_integralSpan
+#audit_abc MochizukiABC.singletonTheta_span_scale, MochizukiABC.literalTheta_span_scale,
+  MochizukiABC.literalTheta_target_span, MochizukiABC.literalTheta_rehull,
+  MochizukiABC.literalTheta_rehull_union

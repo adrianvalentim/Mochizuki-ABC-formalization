@@ -88,6 +88,18 @@ private theorem input_component :
   exact LocalTheory.proj_productRegion D.placeSect _ _
     (fun c => ⟨1, LocalTheory.one_mem_integral D.Kt _ _⟩) c
 
+/-- The designated finite theta region itself, before the holomorphic hull. -/
+theorem thetaFiniteOn_singleton_eq_orbitPacket (labels : ∀ j, InitialThetaData.Lab (nC D) j) :
+    D.thetaFiniteOn _ i {labels i} p c =
+      orbitPacket (p := p) C (inputFactors D i p c (labels i) ((i.val+1)^2)) := by
+  unfold InitialThetaData.thetaFiniteOn
+  simp only [Set.mem_singleton_iff, Set.iUnion_iUnion_eq_left]
+  let e (j : Fin (nC D)) := (j.val+1)^2
+  have hp := powElt_eq_prod D i p c e labels
+  change D.scaleEltAt (nC D) i p c (labels i) = _ at hp
+  rw [hp, prod_incl_eq_tprod hc]
+  rfl
+
 theorem theta_component (labels : ∀ j, InitialThetaData.Lab (nC D) j) :
     LocalTheory.proj D.placeSect (.finite p) c ((hullOf D (thetaImage D labels) i).region (.finite p)) =
       LocalTheory.leastHull (.finite p) C
@@ -96,13 +108,7 @@ theorem theta_component (labels : ∀ j, InitialThetaData.Lab (nC D) j) :
     LocalTheory.leastHull _ C (D.thetaFiniteOn _ i {labels i} p c) from
     LocalTheory.proj_hull_productRegion D.placeSect _ i (.finite p) _
       (fun c => D.thetaComponentOn_admissible _ i {labels i} (Set.singleton_nonempty _) (.finite p) c) c]
-  unfold InitialThetaData.thetaFiniteOn
-  simp only [Set.mem_singleton_iff, Set.iUnion_iUnion_eq_left]
-  let e (j : Fin (nC D)) := (j.val+1)^2
-  have hp := powElt_eq_prod D i p c e labels
-  change D.scaleEltAt (nC D) i p c (labels i) = _ at hp
-  rw [hp, prod_incl_eq_tprod hc]
-  rfl
+  rw [thetaFiniteOn_singleton_eq_orbitPacket]
 
 /-- For the canonical q-region, inclusion in a genuine finite theta component
 is equivalent to a comparison of local determinant degrees for every choice of

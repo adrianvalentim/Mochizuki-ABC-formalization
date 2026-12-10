@@ -106,6 +106,26 @@ def localGalLogHomeo (φ : (Ω ≃ₐ[K] Ω) ≃ₜ* (Ω' ≃ₐ[L] Ω')) : K �
     rw [← localGalLogMap_shell (p := p) φ]
     exact (localGalLogMap (p := p) φ).toEquiv.symm_image_image _)
 
+/-- With the continuous scalar actions of the local fields, the additive
+map reconstructed from the local Galois groups is p-adic linear. -/
+def localGalLogLinear [ContinuousSMul ℚ_[p] K] [ContinuousSMul ℚ_[p] L] : K ≃ₗ[ℚ_[p]] L where
+  __ := localGalLogMap (p := p) φ
+  map_smul' r x := by
+    change localGalLogMap (p := p) φ (r • x) = r • localGalLogMap (p := p) φ x
+    induction r using isClosed_property (Padic.denseRange_ratCast p)
+    · exact isClosed_eq ((localGalLogHomeo (p := p) φ).continuous.comp (continuous_id.smul continuous_const))
+        (continuous_id.smul continuous_const)
+    · rename_i q
+      have hK : (algebraMap ℚ K) q = (q : K) := by
+        simpa only [Rat.cast_id] using map_ratCast (algebraMap ℚ K) q
+      have hL : (algebraMap ℚ L) q = (q : L) := by
+        simpa only [Rat.cast_id] using map_ratCast (algebraMap ℚ L) q
+      simpa only [Algebra.smul_def, map_ratCast, Rat.smul_def, hK, hL] using
+        map_rat_smul (localGalLogMap (p := p) φ) q x
+
+theorem localGalLogLinear_shell [ContinuousSMul ℚ_[p] K] [ContinuousSMul ℚ_[p] L] :
+    localGalLogLinear (p := p) φ '' logShell K p = logShell L p := localGalLogMap_shell φ
+
 variable [ProperSpace K] [ProperSpace L]
 
 omit [CompleteSpace K] [CharZero K] in

@@ -134,6 +134,23 @@ theorem primeToResidue_root_of_principal_unit {F : Type*} [Field F] [NumberField
     (Anabelian.AdicCompletion.isUnit_of_eq_one w.maximalIdeal hh))
 
 include hv in
+/-- The exponent of the Tate root is invertible at every marked place. -/
+theorem marked_residue_not_dvd_two_aux : ¬residueChar v ∣ (2*D.ℓ) := by
+  obtain ⟨w,hw,hover⟩ := hv
+  rw [residueChar_eq_of_liesOver hover]
+  have hp := residueChar_prime w
+  have hodd := D.global.bad_odd w hw
+  have haux := D.prime.residueChar_coprime w hw
+  intro hd
+  rcases hp.dvd_mul.mp hd with h|h
+  · have := (Nat.dvd_prime Nat.prime_two).mp h
+    rcases this with h|h
+    · exact hp.ne_one h
+    · rw [h] at hodd
+      exact (by decide : ¬Odd 2) hodd
+  · exact (hp.coprime_iff_not_dvd.mp haux.symm) h
+
+include hv in
 /-- In the marked completion there is an algebraic root of the global
 inverse invariant with the same prime-to-p power classes as the chosen
 Tate root, at every level simultaneously. The algebraic root is chosen
@@ -150,20 +167,7 @@ theorem algebraic_root_matches_tame_classes :
   have hu : ‖t.tateJ⁻¹ / q - 1‖ < 1 := by
     rw [div_sub_one hq, norm_div, div_lt_one t.norm_q_pos]
     exact (norm_inv_tateJ_sub_q_le t (twelve_ne_zero v)).trans_lt t.norm_q_sq_lt
-  have hcop : ¬residueChar v ∣ (2*D.ℓ) := by
-    obtain ⟨w,hw,hover⟩ := hv
-    rw [residueChar_eq_of_liesOver hover]
-    have hp := residueChar_prime w
-    have hodd := D.global.bad_odd w hw
-    have haux := D.prime.residueChar_coprime w hw
-    intro hd
-    rcases hp.dvd_mul.mp hd with h|h
-    · have := (Nat.dvd_prime Nat.prime_two).mp h
-      rcases this with h|h
-      · exact hp.ne_one h
-      · rw [h] at hodd
-        exact (by decide : ¬Odd 2) hodd
-    · exact (hp.coprime_iff_not_dvd.mp haux.symm) h
+  have hcop := marked_residue_not_dvd_two_aux D hv
   obtain ⟨z,hz,hnear⟩ := primeToResidue_root_of_principal_unit v hcop hu
   let a := D.qroot v * z
   have ha : a ^ (2*D.ℓ) = t.tateJ⁻¹ := by

@@ -485,6 +485,13 @@ import Check
   MochizukiABC.marked_theta_orbit_power_classes,
   MochizukiABC.algebraic_theta_lift_detected_at_residue_power
 
+#audit_abc MochizukiABC.marked_root_base_unit,
+  MochizukiABC.finiteThetaRepresentative_of_local_invariants,
+  MochizukiABC.rational_finiteThetaRepresentative,
+  MochizukiABC.representative_power_tests,
+  MochizukiABC.representative_scaled_shell,
+  MochizukiABC.representative_thetaFiniteOn
+
 #audit_abc MochizukiABC.sum_baseMean,
   MochizukiABC.summandPower_pos,
   MochizukiABC.weightedPacketNorm_twist,

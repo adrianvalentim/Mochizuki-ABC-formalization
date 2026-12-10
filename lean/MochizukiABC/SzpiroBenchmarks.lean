@@ -1,9 +1,9 @@
-import MochizukiABC.RationalSquareShell
+import MochizukiABC.MarkedLegendre
 
 /-! # Signed-hull certificates for two examples from Nitaj’s abc–Szpiro table -/
 namespace MochizukiABC
 
-open Iut Iut.Tripod
+open Iut Iut.Tripod Iut.OrbicurveDataSection NumberField
 
 private theorem exactValuation {N p : ℕ} (hN : N ≠ 0) (hp : p ≠ 1) (n : ℕ)
     (hd : p^n ∣ N) (hn : ¬ p^(n+1) ∣ N) : padicValNat p N = n := by
@@ -17,14 +17,42 @@ private abbrev bFour : ℕ := 2^15 * 5^23 * 101
 private abbrev NFour := aFour*bFour*(aFour+bFour)
 
 set_option maxRecDepth 8192 in
-private theorem primesFour : triplePrimes aFour bFour 29 = {3,5,13,19,37,43,101,149,911} := by
+private theorem factorsFour : NFour.primeFactors = {2,3,5,13,19,29,37,43,101,149,911} := by
   have hN : NFour = 2^15 * 3^13 * 5^23 * 13 * 19^8 * 29^2 * 37^6 * 43^4 * 101 * 149^2 * 911 := by decide
-  unfold triplePrimes
-  rw [show aFour*bFour*(aFour+bFour) = _ from hN]
+  rw [hN]
   simp (disch := first | positivity | decide) only [Nat.primeFactors_mul, Nat.primeFactors_prime_pow,
     (by norm_num1 : Nat.Prime 13).primeFactors,
     (by norm_num1 : Nat.Prime 101).primeFactors,
     (by norm_num1 : Nat.Prime 911).primeFactors]
+  decide
+
+private theorem primesFour : triplePrimes aFour bFour 29 = {3,5,13,19,37,43,101,149,911} := by
+  unfold triplePrimes
+  rw [show (aFour*bFour*(aFour+bFour)).primeFactors = _ from factorsFour]
+  decide
+
+private theorem valuationsFour (p n : ℕ) (hp : p ≠ 1) (hd : p^n ∣ NFour)
+    (hn : ¬ p^(n+1) ∣ NFour) : padicValNat p NFour = n :=
+  exactValuation (by decide : NFour ≠ 0) hp n hd hn
+
+private theorem eligibleFour13 : eligibleTriplePrimes aFour bFour 13 = {5,19,29,37,43,101,149,911} := by
+  have raw : triplePrimes aFour bFour 13 = {3,5,19,29,37,43,101,149,911} := by
+    unfold triplePrimes
+    rw [show (aFour*bFour*(aFour+bFour)).primeFactors = _ from factorsFour]
+    decide
+  unfold eligibleTriplePrimes
+  rw [raw]
+  change Finset.filter (fun p => ¬13 ∣ padicValNat p NFour) _ = _
+  simp only [Finset.filter_insert, Finset.filter_singleton,
+    valuationsFour 3 13 (by decide) (by decide) (by decide),
+    valuationsFour 5 23 (by decide) (by decide) (by decide),
+    valuationsFour 19 8 (by decide) (by decide) (by decide),
+    valuationsFour 29 2 (by decide) (by decide) (by decide),
+    valuationsFour 37 6 (by decide) (by decide) (by decide),
+    valuationsFour 43 4 (by decide) (by decide) (by decide),
+    valuationsFour 101 1 (by decide) (by decide) (by decide),
+    valuationsFour 149 2 (by decide) (by decide) (by decide),
+    valuationsFour 911 1 (by decide) (by decide) (by decide)]
   decide
 
 set_option maxRecDepth 8192 in
@@ -39,8 +67,6 @@ theorem szpiroRowFour_rhs_pos
   let j (p : ℕ) := if p = 3 then 4 else if p = 5 then 2 else if p = 13 ∨ p = 19 then 1 else 0
   apply rationalThetaData_rhs_pos_of_square_terms tripodProviders (a := aFour) (b := bFour)
     (by decide) (by decide) (by decide) (by decide) A.seven A.sl2 A.nondiv A.bad A.core j
-  have val (p n : ℕ) (hp : p ≠ 1) (hd : p^n ∣ NFour) (hn : ¬ p^(n+1) ∣ NFour) :=
-    exactValuation (by decide : NFour ≠ 0) hp n hd hn
   have cert : (5:ℝ)^4137 * 19^994 * 37^788 * 43^208 ≤
       2^435 * 3^769 * 13^1461 * 101^679 * 149^372 * 911^679 := by
     exact_mod_cast (by decide : (5:ℕ)^4137 * 19^994 * 37^788 * 43^208 ≤
@@ -51,17 +77,117 @@ theorem szpiroRowFour_rhs_pos
   change _ * (∑ p ∈ ({3,5,13,19,37,43,101,149,911} : Finset ℕ),
     (padicValNat p NFour : ℝ)*Real.log p) ≤ _
   simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton,
-    val 3 13 (by decide) (by decide) (by decide),
-    val 5 23 (by decide) (by decide) (by decide),
-    val 13 1 (by decide) (by decide) (by decide),
-    val 19 8 (by decide) (by decide) (by decide),
-    val 37 6 (by decide) (by decide) (by decide),
-    val 43 4 (by decide) (by decide) (by decide),
-    val 101 1 (by decide) (by decide) (by decide),
-    val 149 2 (by decide) (by decide) (by decide),
-    val 911 1 (by decide) (by decide) (by decide)]
+    valuationsFour 3 13 (by decide) (by decide) (by decide),
+    valuationsFour 5 23 (by decide) (by decide) (by decide),
+    valuationsFour 13 1 (by decide) (by decide) (by decide),
+    valuationsFour 19 8 (by decide) (by decide) (by decide),
+    valuationsFour 37 6 (by decide) (by decide) (by decide),
+    valuationsFour 43 4 (by decide) (by decide) (by decide),
+    valuationsFour 101 1 (by decide) (by decide) (by decide),
+    valuationsFour 149 2 (by decide) (by decide) (by decide),
+    valuationsFour 911 1 (by decide) (by decide) (by decide)]
   norm_num [j, squareShellIndex] at logs ⊢
   linarith only [logs]
+
+private noncomputable abbrev curveFour := tripodProviders.curve (triplePoint aFour bFour (by decide) (by decide))
+
+set_option maxRecDepth 8192 in
+set_option exponentiation.threshold 8192 in
+/-- Row 4 at 13, allowing every marking from Definition 3.1. The strict margin
+already occurs before (Ind2), so a modeled input recovers the marked mean. -/
+theorem szpiroRowFour13_recovery {M : Set (FinitePlace (fieldOfModuli curveFour.F curveFour.E))}
+    (G : IsInitialThetaGlobalData curveFour.F curveFour.E curveFour.Fbar M)
+    (A : AdmissiblePrimeData curveFour.F curveFour.E curveFour.Fbar M)
+    (O : OrbicurveData curveFour.F curveFour.E curveFour.Fbar M A)
+    (L : LocalThetaData curveFour.F curveFour.E curveFour.Fbar M A O) (hℓ : A.ℓ = 13) :
+    let D := thetaWithMarking curveFour G A O L
+    0 < D.rhsData.rhs - WallEquiv.gap D ∧ SimultaneousInputVolume D := by
+  let j (p : ℕ) := if p = 5 then 2 else 0
+  suffices h : 0 < (thetaWithMarking curveFour G A O L).rhsData.rhs -
+      WallEquiv.gap (thetaWithMarking curveFour G A O L) from
+    ⟨h,(recovery_of_positive_before_gap _ h).2⟩
+  apply markedLegendre_positive_before_gap tripodProviders (a := aFour) (b := bFour)
+    (by decide) (by decide) (by decide) G A O L (by omega) j
+  dsimp only
+  rw [hℓ,eligibleFour13]
+  have cert : (5:ℝ)^2755 * 19^808 * 37^444 * 43^80 ≤
+      2^273 * 3^702 * 29^284 * 101^493 * 149^284 * 911^493 := by
+    exact_mod_cast (by decide : (5:ℕ)^2755 * 19^808 * 37^444 * 43^80 ≤
+      2^273 * 3^702 * 29^284 * 101^493 * 149^284 * 911^493)
+  have logs := Real.log_le_log (by positivity) cert
+  simp (disch := positivity) only [Real.log_mul,Real.log_pow] at logs
+  change _ * (∑ p ∈ ({5,19,29,37,43,101,149,911} : Finset ℕ), (padicValNat p NFour:ℝ)*Real.log p) ≤ _
+  simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton,
+    valuationsFour 5 23 (by decide) (by decide) (by decide),
+    valuationsFour 19 8 (by decide) (by decide) (by decide),
+    valuationsFour 29 2 (by decide) (by decide) (by decide),
+    valuationsFour 37 6 (by decide) (by decide) (by decide),
+    valuationsFour 43 4 (by decide) (by decide) (by decide),
+    valuationsFour 101 1 (by decide) (by decide) (by decide),
+    valuationsFour 149 2 (by decide) (by decide) (by decide),
+    valuationsFour 911 1 (by decide) (by decide) (by decide)]
+  norm_num [j,squareShellIndex] at logs ⊢
+  linarith only [logs]
+
+/-- An actual datum marked just above 19 exists on this curve as soon as its
+mod-13 representation over the stabilizing field contains one root-free element. -/
+theorem szpiroRowFour13_exists_of_rootFree
+    (hg : ∃ g, ∀ c : ZMod 13, ¬ (((tripodProviders.modRep
+      (triplePoint aFour bFour (by decide) (by decide)) 13 (by decide)).rep g :
+      Matrix (Fin 2) (Fin 2) (ZMod 13)).charpoly.IsRoot c)) :
+    ∃ D : InitialThetaData.{0}, D.ℓ = 13 ∧ (∀ v, v ∈ D.VBad ↔ residueChar v = 19) ∧
+      0 < D.rhsData.rhs - WallEquiv.gap D ∧ SimultaneousInputVolume D := by
+  let M : Set (FinitePlace (fieldOfModuli curveFour.F curveFour.E)) := {v | residueChar v = 19}
+  have hp : 19 ∈ eligibleTriplePrimes aFour bFour 13 := by rw [eligibleFour13]; decide
+  obtain ⟨v,hv⟩ := exists_finitePlace_over (fieldOfModuli curveFour.F curveFour.E) (by decide : Nat.Prime 19)
+  obtain ⟨G,A,O,L,hℓ⟩ := exists_thetaWithMarking tripodProviders (a := aFour) (b := bFour)
+    (by decide) (by decide) (by decide) (by decide : Nat.Prime 13) (by decide) M ⟨v,hv⟩
+    (fun _ hv => (show _ = 19 from hv) ▸ hp)
+    (eligible_prime_sl2_of_rootFree tripodProviders (by decide) (by decide) (by decide)
+      (by decide) (by decide) hp _ hg)
+    (triplePoint_hasCore_of_nonexceptional tripodProviders (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide))
+  exact ⟨thetaWithMarking curveFour G A O L,hℓ,fun _ => Iff.rfl,szpiroRowFour13_recovery G A O L hℓ⟩
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 1000000 in
+/-- The finite data for the Frobenius test at 53. -/
+theorem szpiroRowFour13_frobenius_numbers :
+    ((aFour+bFour : ℕ) : ZMod 53) ≠ 0 ∧ (aFour : ZMod 53) = 12 * ((aFour+bFour : ℕ) : ZMod 53) ∧
+    1 + ((Finset.univ : Finset (ZMod 53 × ZMod 53)).filter
+      (fun z => z.2^2 = z.1*(z.1-1)*(z.1-12))).card = 48 ∧
+    ∀ c : ZMod 13, c^2 - 6*c + 53 ≠ 0 := by decide
+
+/-- Fourth powers of Frobenius at 53 on the three torsion modules.
+Modulo 13 the coefficient of the original matrix stays nonzero. -/
+theorem szpiroRowFour13_frobenius_powers :
+    (∀ M : Matrix (Fin 2) (Fin 2) (ZMod 3),
+      M.charpoly = Polynomial.X^2-6*Polynomial.X+53 → M^4 = 1) ∧
+    (∀ M : Matrix (Fin 2) (Fin 2) (ZMod 5),
+      M.charpoly = Polynomial.X^2-6*Polynomial.X+53 → M^4 = 1) ∧
+    (∀ M : Matrix (Fin 2) (Fin 2) (ZMod 13),
+      M.charpoly = Polynomial.X^2-6*Polynomial.X+53 → M^4 = 4 + 9*M) := by
+  have power {p : ℕ} (M : Matrix (Fin 2) (Fin 2) (ZMod p))
+      (h : M.charpoly = Polynomial.X^2-6*Polynomial.X+53) : M^4 = 901 - 420*M := by
+    have hc := Matrix.aeval_self_charpoly M
+    rw [h] at hc
+    simp only [map_add,map_sub,map_mul,map_ofNat,Polynomial.aeval_X_pow,Polynomial.aeval_X] at hc
+    have h2 : M^2 = 6*M-53 := by linear_combination (norm := noncomm_ring) hc
+    have h3 : M^3 = -17*M-318 := by
+      calc M^3 = (6*M-53)*M := by rw [pow_succ,h2]
+           _ = 6*M^2-53*M := by noncomm_ring
+           _ = _ := by rw [h2]; noncomm_ring; norm_num [zsmul_eq_mul,nsmul_eq_mul]
+    calc M^4 = (-17*M-318)*M := by rw [pow_succ,h3]
+         _ = -17*M^2-318*M := by noncomm_ring
+         _ = _ := by rw [h2]; noncomm_ring; norm_num [zsmul_eq_mul,nsmul_eq_mul]
+  refine ⟨?_,?_,?_⟩
+  all_goals intro M h; rw [power M h]
+  · rw [show (901 : Matrix (Fin 2) (Fin 2) (ZMod 3)) = 1 by decide,
+      show (420 : Matrix (Fin 2) (Fin 2) (ZMod 3)) = 0 by decide,zero_mul,sub_zero]
+  · rw [show (901 : Matrix (Fin 2) (Fin 2) (ZMod 5)) = 1 by decide,
+      show (420 : Matrix (Fin 2) (Fin 2) (ZMod 5)) = 0 by decide,zero_mul,sub_zero]
+  · rw [show (901 : Matrix (Fin 2) (Fin 2) (ZMod 13)) = 4 by decide,
+      show (420 : Matrix (Fin 2) (Fin 2) (ZMod 13)) = -9 by decide,neg_mul,sub_neg_eq_add]
 
 end RowFour
 

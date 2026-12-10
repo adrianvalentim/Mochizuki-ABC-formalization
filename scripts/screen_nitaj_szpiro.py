@@ -35,9 +35,8 @@ def screen_table():
         improved, inadmissible = [], []
         for ell in small_primes:
             retained = {p: v for p, v in factors.items() if p not in (2, ell)}
-            # Definition 3.1(b) can omit a place even when the curve has bad
-            # reduction there. Record the arithmetic needed for a separate
-            # comparison with all locally eligible places, independent of marking.
+            # MarkedLegendre bounds the Tate degree on this entire eligible
+            # set and keeps its shell contributions for every permitted marking.
             eligible = {p: v for p, v in retained.items() if v % ell}
             if not shell_terms_hold(eligible, ell, positive_hull=True, square_roots=True):
                 raise ValueError(f"Unresolved eligible-set arithmetic at row {number}, ell={ell}")
@@ -59,7 +58,8 @@ def screen_table():
             if not product_at_most_one(powers):
                 raise ValueError(f"Unresolved tail at row {number}, omitted prime {excluded}")
         print(f"Row {number}: doubled-index successes {improved}, "
-              f"inadmissible (ell, witness prime) {inadmissible}; tail covered")
+              f"remaining pairs excluded by standard marking (ell, witness prime) {inadmissible}; "
+              "all permitted markings covered through the tail")
 
 
 if __name__ == "__main__":

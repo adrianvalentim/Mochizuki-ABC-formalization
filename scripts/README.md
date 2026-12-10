@@ -110,7 +110,7 @@ Run the following from the repository root.
 python3 scripts/screen_nitaj_szpiro.py
 ```
 
-The script checks the Table II factorizations, the sums and coprimality. At each prime $7\le\ell<101$, it first tests strict positivity with the index $\ell$. Seven further pairs pass with $2\ell$ at the eligible places. Row 4 at 13 is excluded by the order at 3. For $\ell\ge101$ it tests the inequality below, where $S$ denotes the retained prime factors and $v_p$ their multiplicities. It runs once for each prime factor at least 101 that could be omitted, and once with all odd factors retained.
+The script checks the Table II factorizations, the sums and coprimality. At each prime $7\le\ell<101$, it first tests strict positivity with the index $\ell$. Seven further pairs pass with $2\ell$ at the eligible places. At row 4 and 13 the order at 3 excludes the standard marking. For $\ell\ge101$ it tests the inequality below, where $S$ denotes the retained prime factors and $v_p$ their multiplicities. It runs once for each prime factor at least 101 that could be omitted, and once with all odd factors retained.
 
 $$
 \sum_{p\in S} v_p \log p \;\le\; 3\sum_{p\in S}\left(1+j_p-\frac{p^{j_p}}{101}\right)\log p .
@@ -118,4 +118,4 @@ $$
 
 Increasing the auxiliary prime improves the lower bound term by term for this choice of $j_p$. The successful comparisons give a positive signed hull for every admissible prime of the standard construction on every row. The full table computation uses Python integer arithmetic. Row 4 at 29 and row 9 at 37 also have self-contained Lean proofs. [Source table](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Local estimates and tail theorem](../lean/MochizukiABC/RationalSquareShell.lean) · [Individual Lean proofs](../lean/MochizukiABC/SzpiroBenchmarks.lean)
 
-The script separately checks the integer expression on all locally eligible primes, removing those whose multiplicity is divisible by $\ell$. Its interpretation for arbitrary markings requires the additional global comparison described in the research directions. [Marking question](../RESEARCH_DIRECTIONS.md#4-exhibit-a-counterexample-to-a-stated-inequality)
+For arbitrary markings the script evaluates the expression on $T$, the odd prime factors away from $\ell$ whose multiplicity is prime to $\ell$. Some primes of $T$ can be unmarked. Lean bounds the marked Tate cost by the sum on $T$ and proves that every prime in $T$ still contributes to the global shell. Every exponent in Table II is below 101, so $T=S$ for the tail check. The successful tests give strict positivity before (Ind2) and recovery of the marked mean for every permitted marking on the fixed stabilizing curve and field. Row 4 at 13 has a separate Lean proof using $T=\{5,19,29,37,43,101,149,911\}$. [Comparison and tail theorem](../lean/MochizukiABC/MarkedLegendre.lean) · [Row 4 proof](../lean/MochizukiABC/SzpiroBenchmarks.lean)

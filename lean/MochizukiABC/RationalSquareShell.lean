@@ -52,6 +52,31 @@ divisor would be a logarithmic break at p = 2ℓ+1, where we keep ℓ. -/
 def squareShellIndex (ℓ p v : ℕ) : ℕ :=
   if v % 2 = 1 ∧ p ≠ 2*ℓ+1 then 2*ℓ else ℓ
 
+omit ha hb hab in
+/-- A local logarithm term at index ℓ or 2ℓ, using only divisibility of
+the absolute ramification index. It applies at unmarked places too. -/
+theorem squareShellIndex_term_le {K : Type*} [Field K] [NumberField K] {p : Nat.Primes}
+    (w : FinitePlace K) (hw : residueChar w = p) {ℓ v : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
+    (h2 : (p:ℕ) ≠ 2) (hne : (p:ℕ) ≠ ℓ) (hd : ℓ ∣ ramIdx K w)
+    (htwo : v % 2 = 1 → 2 ∣ ramIdx K w) (j : ℕ) :
+    1+(j:ℝ)-(p:ℝ)^j/squareShellIndex ℓ p v ≤ LocalConstruct.logShellRadius w p := by
+  unfold squareShellIndex
+  split_ifs with h
+  · have hco : Nat.Coprime 2 ℓ := (Nat.coprime_primes Nat.prime_two hℓ).mpr (by omega)
+    have hno (k : ℕ) : (p:ℕ)^k*((p:ℕ)-1) ≠ 2*ℓ := by
+      cases k with
+      | zero => simp only [pow_zero,one_mul]; have := h.2; omega
+      | succ k =>
+        intro heq
+        have hdiv : (p:ℕ) ∣ 2*ℓ := heq ▸ dvd_mul_of_dvd_left (dvd_pow_self _ (Nat.succ_ne_zero k)) _
+        rcases p.2.dvd_mul.mp hdiv with hdiv|hdiv
+        · exact h2 ((Nat.prime_dvd_prime_iff_eq p.2 Nat.prime_two).mp hdiv)
+        · exact hne ((Nat.prime_dvd_prime_iff_eq p.2 hℓ).mp hdiv)
+    have hterm := logShellRadius_ge_of_subindex w hw (Nat.mul_pos (by decide) hℓ.pos)
+      (hco.mul_dvd_of_dvd_of_dvd (htwo h.1) hd) hno j
+    simpa only [if_neg h2,add_zero] using hterm
+  · exact logShellRadius_ge_prime_power_term w hw hℓ (by omega) hne hd j
+
 /-- Summed shell estimate using the extra ramification of the stabilizing field
 where the multiplicity is odd and doubling avoids the logarithmic break. -/
 theorem rationalThetaData_shellMass_ge_square_terms {ℓ : ℕ} (hℓ : ℓ.Prime) (h7 : 7 ≤ ℓ)
@@ -65,30 +90,15 @@ theorem rationalThetaData_shellMass_ge_square_terms {ℓ : ℕ} (hℓ : ℓ.Prim
   have h2 := (Finset.mem_filter.mp hp).2.1
   have hne := (Finset.mem_filter.mp hp).2.2
   have hd := ell_dvd_ramIdx_of_bad D hbad
-  unfold squareShellIndex
-  split_ifs with h
-  · let u := placeUnder (k := D.F) w
-    have hwu : FinitePlace.LiesOver w u := liesOver_placeUnder w
-    have hu : residueChar u = p := (residueChar_eq_of_liesOver hwu).symm.trans hw
-    have ho : Odd (padicValNat (residueChar u) (a*b*(a+b))) := by
-      rw [hu,Nat.odd_iff]; exact h.1
-    have htwo : 2 ∣ ramIdx D.Kt w := by
-      rw [ramIdx_eq_mul hwu]
-      exact dvd_mul_of_dvd_left (rationalSquare_two_dvd_ramIdx P ha hb hab u ho) _
-    have hco : Nat.Coprime 2 ℓ := (Nat.coprime_primes Nat.prime_two hℓ).mpr (by omega)
-    have hno (k : ℕ) : (p:ℕ)^k*((p:ℕ)-1) ≠ 2*ℓ := by
-      cases k with
-      | zero => simp only [pow_zero,one_mul]; have := h.2; omega
-      | succ k =>
-        intro heq
-        have hdiv : (p:ℕ) ∣ 2*ℓ := heq ▸ dvd_mul_of_dvd_left (dvd_pow_self _ (Nat.succ_ne_zero k)) _
-        rcases p.2.dvd_mul.mp hdiv with hdiv|hdiv
-        · exact h2 ((Nat.prime_dvd_prime_iff_eq p.2 Nat.prime_two).mp hdiv)
-        · exact hne ((Nat.prime_dvd_prime_iff_eq p.2 hℓ).mp hdiv)
-    have hterm := logShellRadius_ge_of_subindex w hw (Nat.mul_pos (by decide) hℓ.pos)
-      (hco.mul_dvd_of_dvd_of_dvd htwo hd) hno (j p)
-    simpa only [if_neg h2,add_zero] using hterm
-  · exact logShellRadius_ge_prime_power_term w hw hℓ (by omega) hne hd (j p)
+  apply squareShellIndex_term_le w hw hℓ h7 h2 hne hd _ (j p)
+  intro hv
+  let u := placeUnder (k := D.F) w
+  have hwu : FinitePlace.LiesOver w u := liesOver_placeUnder w
+  have hu : residueChar u = p := (residueChar_eq_of_liesOver hwu).symm.trans hw
+  have ho : Odd (padicValNat (residueChar u) (a*b*(a+b))) := by
+    rw [hu,Nat.odd_iff]; exact hv
+  rw [ramIdx_eq_mul hwu]
+  exact dvd_mul_of_dvd_left (rationalSquare_two_dvd_ramIdx P ha hb hab u ho) _
 
 /-- Strict signed-hull positivity on a rational triple from the strengthened
 prime-by-prime logarithm terms and the archimedean contribution. -/

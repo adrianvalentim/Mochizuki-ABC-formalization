@@ -533,3 +533,13 @@ import Check
   MochizukiABC.rationalThetaData_archShell_le_rhs_of_shell_floor,
   MochizukiABC.rationalThetaData_aux_not_dvd_multiplicity,
   MochizukiABC.szpiroRowFour_rhs_pos, MochizukiABC.szpiroRowNine_rhs_pos
+
+#audit_abc MochizukiABC.squareShellIndex_term_le,
+  MochizukiABC.logQ_le_eligible_triple, MochizukiABC.shellMass_ge_unmarked_fibers,
+  MochizukiABC.recovery_of_positive_before_gap,
+  MochizukiABC.eligible_prime_tate_order, MochizukiABC.eligible_prime_dvd_ramIdx,
+  MochizukiABC.eligible_prime_sl2_of_rootFree, MochizukiABC.exists_thetaWithMarking,
+  MochizukiABC.markedLegendre_cost_and_shell, MochizukiABC.markedLegendre_positive_before_gap,
+  MochizukiABC.markedLegendre_positive_of_shell_floor,
+  MochizukiABC.szpiroRowFour13_recovery, MochizukiABC.szpiroRowFour13_exists_of_rootFree,
+  MochizukiABC.szpiroRowFour13_frobenius_numbers, MochizukiABC.szpiroRowFour13_frobenius_powers

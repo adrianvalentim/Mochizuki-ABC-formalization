@@ -35,3 +35,5 @@ import MochizukiABC.FullPilotRecovery
 import MochizukiABC.StepXIAudit
 import MochizukiABC.ProductFormulaReading
 import MochizukiABC.OuterLogVolume
+import MochizukiABC.PrimeImageCertificate
+import MochizukiABC.NitajAdmissibility

@@ -374,3 +374,15 @@ import Check
   MochizukiABC.variant_of_approximate_outer_outputs,
   MochizukiABC.archOrigin_covers_all_logVolumes,
   MochizukiABC.outerLogVolume_archOrigin
+
+#audit_abc MochizukiABC.sl2Image_of_rootFree_order,
+  MochizukiABC.sl2Image_restrict_primeToIndex,
+  MochizukiABC.sl2Image_over_normal_field
+
+#audit_abc MochizukiABC.triplePoint_ramIdx_dvd,
+  MochizukiABC.nitaj47_admissible_iff_image,
+  MochizukiABC.nitaj47_admissible_of_rootFree,
+  MochizukiABC.nitaj47_frobenius_numbers,
+  MochizukiABC.nitaj47_frobenius_powers,
+  MochizukiABC.nitaj47_admissible_of_square_scalar,
+  MochizukiABC.nitaj47_recovery_of_square_scalar

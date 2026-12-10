@@ -76,7 +76,7 @@ For each coprime positive pair $a \le b$ with $c=a+b$ up to the chosen bound, th
 
 At $c\le 10{,}000$, the search visits 15,198,743 triples. Eighty-seven triple/prime pairs reach the full shell test and all pass. This is a finite computation using Lean-proved sufficient conditions. Each conclusion about theta data is conditional on the auxiliary prime being admissible for that triple.
 
-For Nitaj’s second example in Table II at $\ell=47$, the original test fails and the individual logarithm terms suffice. The following reproduces the two comparisons from the repository root. Lean independently verifies the improved bound on the factored triple and derives the designated comparison for any admissible datum at that prime. [Table II](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Checked arithmetic and implication](../lean/MochizukiABC/RationalShellComparison.lean)
+For Nitaj’s second example in Table II at $\ell=47$, the original test fails and the individual logarithm terms suffice. The following reproduces the two comparisons from the repository root. Lean independently verifies the improved bound on the factored triple and derives the designated comparison for any admissible datum at that prime. [Table II](https://nitaj.users.lmno.cnrs.fr/abc.html) · [Checked arithmetic and implication](../lean/MochizukiABC/RationalShellComparison.lean) · [Admissibility proof and remaining Lean witness](../RESEARCH_DIRECTIONS.md#4-exhibit-a-counterexample-to-a-stated-inequality)
 
 ```python
 from scripts.screen_rational_triples import shell_sum_holds, shell_terms_hold

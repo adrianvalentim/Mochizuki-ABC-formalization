@@ -144,6 +144,31 @@ theorem rational_powered_theta_shells (J : ℚ) (hJ : D.E.j = (J : D.F)) :
   simp only [InitialThetaData.scaleEltAt,←map_pow,←pow_mul,mul_comm (2*D.ℓ)]
   rfl
 
+/-- The powered multiplier acts on the unscaled shell as a rational
+p-adic scalar, independently of the position of the label. -/
+theorem rational_powered_base_shells (J : ℚ) (hJ : D.E.j = (J : D.F)) :
+    ∃ b : ℚˣ, Real.log ‖(b : ℚ)‖ = (2*D.ℓ : ℕ) * D.qPilot.absLogQ ∧
+      ∀ (n : ℕ) (i : Fin n) (p : Nat.Primes)
+        (c : InitialThetaData.Lab n i → LocalTheory.Fiber D.Fmod (.finite p))
+        (l : InitialThetaData.Lab n i),
+        let C := LocalTheory.tuple D.placeSect _ c
+        (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • LocalTheory.shell D.Kt p C =
+          (((b : ℚ) : ℚ_[p]) ^ (i.val+1)^2) • LocalTheory.shell D.Kt p C := by
+  obtain ⟨b,harch,hb⟩ := rational_powered_theta_shells D J hJ
+  refine ⟨b,harch,fun n i p c l => ?_⟩
+  let C := LocalTheory.tuple D.placeSect _ c
+  let B := ((b : ℚ) : ℚ_[p]) ^ (i.val+1)^2
+  let X := tensorLogShell p C
+  change (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X = B • X
+  rw [← show _ = (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X from hb n i p c l]
+  let w := LocalTheory.sectPlace D.placeSect (c l)
+  have hw := LocalTheory.residueChar_sectPlace D.placeSect (c l)
+  have hlocal : ((b : ℚ) : completionAt D.Kt w) ^ (i.val+1)^2 = padicEmb hw B := by
+    simp [B]
+  rw [hlocal,incl_padic_scalar p C (LocalTheory.tuple_isOver D.placeSect p c) l w
+    (LocalTheory.tuple_finite D.placeSect c l) hw]
+  exact Set.image_congr fun y _ => (Algebra.smul_def B y).symm
+
 /-- After powering the multipliers, all allowed label positions and
 (Ind2) images give the same rationally scaled shell. The global prime
 product sits in the base field of every tensor packet. -/
@@ -155,20 +180,13 @@ theorem rational_powered_theta_orbit (J : ℚ) (hJ : D.E.j = (J : D.F)) :
         (⋃ φ ∈ LocalTheory.indAut D.Kt (.finite p) C, φ '' (⋃ l ∈ S,
           (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • LocalTheory.shell D.Kt p C)) =
           (((b : ℚ) : ℚ_[p]) ^ (i.val+1)^2) • LocalTheory.shell D.Kt p C := by
-  obtain ⟨b,harch,hb⟩ := rational_powered_theta_shells D J hJ
+  obtain ⟨b,harch,hb⟩ := rational_powered_base_shells D J hJ
   refine ⟨b,harch,fun n i S hS p c => ?_⟩
   let C := LocalTheory.tuple D.placeSect _ c
   let B := ((b : ℚ) : ℚ_[p]) ^ (i.val+1)^2
   let X := tensorLogShell p C
-  have he (l : InitialThetaData.Lab n i) : (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X = B • X := by
-    rw [← show _ = (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X from hb n i p c l]
-    let w := LocalTheory.sectPlace D.placeSect (c l)
-    have hw := LocalTheory.residueChar_sectPlace D.placeSect (c l)
-    have hlocal : ((b : ℚ) : completionAt D.Kt w) ^ (i.val+1)^2 = padicEmb hw B := by
-      simp [B]
-    rw [hlocal,incl_padic_scalar p C (LocalTheory.tuple_isOver D.placeSect p c) l w
-      (LocalTheory.tuple_finite D.placeSect c l) hw]
-    exact Set.image_congr fun y _ => (Algebra.smul_def B y).symm
+  have he (l : InitialThetaData.Lab n i) : (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X = B • X :=
+    hb n i p c l
   change (⋃ φ ∈ indAut (.finite p) C, φ '' (⋃ l ∈ S, (D.scaleEltAt n i p c l) ^ (2*D.ℓ) • X)) = B • X
   simp_rw [he]
   rw [Set.biUnion_const hS]
@@ -190,6 +208,104 @@ theorem powered_scalar_arch_mean {b : ℚˣ}
   push_cast
   rw [← Finset.sum_mul,Iut.Wall.sFactor]
   field_simp [D.ℓ_pos.ne',Nat.ne_of_gt (Iut.Wall.nC_pos D)]
+
+/-- Log-volume relative to the unscaled shell hull on a powered
+designated orbit. The input to the hull uses the powered multiplier. -/
+noncomputable def poweredOrbitShift (i : Fin (Wall.nC D)) (p : Nat.Primes)
+    (c : InitialThetaData.Lab (Wall.nC D) i → LocalTheory.Fiber D.Fmod (.finite p))
+    (t : ℕ) : ℝ :=
+  let C := LocalTheory.tuple D.placeSect _ c
+  let S := LocalTheory.shell D.Kt p C
+  let V := fun X => LocalConstruct.componentVol (.finite p) C (LocalTheory.leastHull (.finite p) C X)
+  V (⋃ φ ∈ LocalTheory.indAut D.Kt (.finite p) C, φ '' (D.scaleElt (Wall.nC D) i p c ^ t • S)) - V S
+
+private lemma vol_pow_scale {K : Type} [Field K] [NumberField K] {ι : Type} [Fintype ι]
+    {p : Nat.Primes} {C : ι → Place K} {a : Tensor K (.finite p) C} (ha : IsUnit a)
+    (t : ℕ) (S : Set (Tensor K (.finite p) C)) (hs : S ∈ LocalTheory.admissible K (.finite p) C) :
+    componentVol (.finite p) C (a^t • S) - componentVol (.finite p) C S =
+      t * (componentVol (.finite p) C (a • S) - componentVol (.finite p) C S) := by
+  obtain ⟨u,rfl⟩ := ha
+  rw [componentVol_units_smul ((u.isUnit).pow t) (admissible_haar_pos hs) (admissible_haar_lt_top hs),
+    componentVol_units_smul u.isUnit (admissible_haar_pos hs) (admissible_haar_lt_top hs),
+    add_sub_cancel_right,add_sub_cancel_right]
+  change componentVol (.finite p) C ((↑(u^t) : Tensor K (.finite p) C) • integral p C) =
+    _ * componentVol (.finite p) C ((u : Tensor K (.finite p) C) • integral p C)
+  rw [componentVol_units_smul_integral,componentVol_units_smul_integral,
+    ← zpow_natCast u t,log_unitModulus_zpow,Int.cast_natCast,mul_div_assoc]
+
+/-- Powering before the orbit omits exactly the original (Ind2) gain,
+after normalizing relative to the same unscaled shell hull. -/
+theorem poweredOrbitShift_comparison (J : ℚ) (hJ : D.E.j = (J : D.F))
+    (i : Fin (Wall.nC D)) (p : Nat.Primes)
+    (c : InitialThetaData.Lab (Wall.nC D) i → LocalTheory.Fiber D.Fmod (.finite p)) :
+    poweredOrbitShift D i p c 1 - poweredOrbitShift D i p c (2*D.ℓ) / (2*D.ℓ) =
+      WallEquiv.ind2Term D i p c := by
+  let C := LocalTheory.tuple D.placeSect _ c
+  let S := LocalTheory.shell D.Kt p C
+  let H := LocalTheory.leastHull (.finite p) C S
+  let a := D.scaleElt (Wall.nC D) i p c
+  let N := 2*D.ℓ
+  let V := LocalConstruct.componentVol (.finite p) C
+  have ha : IsUnit a := D.isUnit_scaleElt _ i p c
+  have hS := LocalTheory.shell_admissible (K := D.Kt) p C
+  obtain ⟨b,_,hb⟩ := rational_powered_base_shells D J hJ
+  let B := ((b : ℚ) : ℚ_[p]) ^ (i.val+1)^2
+  have he : a^N • S = B • S := hb _ i p c (InitialThetaData.distinguished _ i)
+  have horbit : (⋃ φ ∈ indAut (.finite p) C, φ '' (a^N • S)) = a^N • S := by
+    rw [he]
+    apply Set.Subset.antisymm
+    · apply Set.iUnion₂_subset
+      exact fun φ hφ => (image_smul_tensorLogShell (tensorAut_subset_latticeAut p C hφ) B).le
+    · exact fun x hx => Set.mem_iUnion₂.mpr ⟨id,id_mem_indAut (.finite p) C,Set.mem_image_of_mem id hx⟩
+  have hp : poweredOrbitShift D i p c N = (N:ℝ) * (V (a • H) - V H) := by
+    change V (LocalTheory.leastHull (.finite p) C (⋃ φ ∈ indAut (.finite p) C, φ '' (a^N • S))) - V H = _
+    rw [horbit,LocalTheory.leastHull_units_smul (ha.pow N) hS]
+    exact vol_pow_scale ha N H (LocalTheory.leastHull_admissible hS)
+  have h1 : poweredOrbitShift D i p c 1 = V (LocalTheory.leastHull (.finite p) C
+      (D.thetaFinite (Wall.nC D) i p c)) - V H := by
+    unfold poweredOrbitShift
+    rw [pow_one,D.thetaFinite_eq]
+  change poweredOrbitShift D i p c 1 - poweredOrbitShift D i p c N / (2*D.ℓ) =
+    V (LocalTheory.leastHull (.finite p) C (D.thetaFinite (Wall.nC D) i p c)) - V (a • H)
+  rw [hp,h1]
+  have hn : (N:ℝ) = 2*D.ℓ := by simp [N]
+  rw [hn,mul_div_cancel_left₀ _ (mul_pos (by norm_num) D.ℓ_pos).ne']
+  ring
+
+/-- Weighted difference between the original relative shifts and the
+normalized pre-hull powered shifts. Both readings keep the designated
+archimedean shell and the unscaled hull at each packet as reference. -/
+noncomputable def weightedPowerDifference : ℝ :=
+  let atPlace (i : Fin (Wall.nC D)) : RationalPlace → ℝ
+    | .infinite => 0
+    | .finite p =>
+      ∑ c : InitialThetaData.Lab (Wall.nC D) i → LocalTheory.Fiber D.Fmod (.finite p),
+        LocalTheory.tupleWeight (.finite p) c * (poweredOrbitShift D i p c 1 -
+          poweredOrbitShift D i p c (2*D.ℓ) / (2*D.ℓ))
+  (∑ i : Fin (Wall.nC D), ∑ᶠ v, atPlace i v) / Wall.nC D
+
+/-- With the original place and capsule weights the whole difference
+is exactly the designated (Ind2) gap. -/
+theorem weightedPowerDifference_eq_gap (J : ℚ) (hJ : D.E.j = (J : D.F)) :
+    weightedPowerDifference D = WallEquiv.gap D := by
+  rw [weightedPowerDifference,WallEquiv.gap_eq]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  congr 1
+  funext v
+  cases v with
+  | infinite => rfl
+  | finite p =>
+    exact Finset.sum_congr rfl fun c _ =>
+      congrArg (LocalTheory.tupleWeight (.finite p) c * ·) (poweredOrbitShift_comparison D J hJ i p c)
+
+/-- Recovering the signed input after replacing the original shifts by
+the normalized powered shifts asks exactly for the stronger SS inequality. -/
+theorem powered_endpoint_iff_ss (J : ℚ) (hJ : D.E.j = (J : D.F)) :
+    -D.qPilot.absLogQ ≤ (concreteVariantData D).rhsData.rhs - weightedPowerDifference D ↔
+      Wall.SSIneq D := by
+  rw [weightedPowerDifference_eq_gap D J hJ]
+  exact (WallEquiv.ss_iff_le_rhs_sub_gap D).symm
 
 private theorem aux_dvd_of_integral_pilot_order {v : FinitePlace D.Fmod} (hv : v ∈ D.VBad)
     (t e : ℕ) (a : ℤ) (h : (a : ℝ) = (t*e : ℕ) * ordp D.Kt (D.V.sectFin v)

@@ -497,8 +497,12 @@ import Check
   MochizukiABC.rational_powered_pilot_scalar,
   MochizukiABC.rational_powered_theta_units,
   MochizukiABC.rational_powered_theta_shells,
+  MochizukiABC.rational_powered_base_shells,
   MochizukiABC.rational_powered_theta_orbit,
   MochizukiABC.powered_scalar_arch_mean,
+  MochizukiABC.poweredOrbitShift_comparison,
+  MochizukiABC.weightedPowerDifference_eq_gap,
+  MochizukiABC.powered_endpoint_iff_ss,
   MochizukiABC.aux_dvd_power_mul_ramification,
   MochizukiABC.aux_le_degree_of_matching_pilot_order,
   MochizukiABC.aux_dvd_of_rational_powered_pilot_norm

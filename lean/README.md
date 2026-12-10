@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**843** declarations in
+Both default builds check the transitive axioms of their named results (**852** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -122,7 +122,7 @@ At a place with ramification index at most $p-2$, pool every representative of a
 
 For rational $j$, the odd denominator and its radical give a sufficient test for positive signed hull across all admissible fields, markings and auxiliary primes. A separate exact sum recovers the global finite shell mass from torsion ramification indices outside a finite set and its correction there. [Denominator and realization theorems](MochizukiABC/RationalPoleRadical.lean) · [Finite shell sum](MochizukiABC/TorsionShellSum.lean) · [Arithmetic applications](../RATIONAL_POLE_TEST.md)
 
-For a marked family at 43, Lean checks inclusion of the Galois representatives in the underlying strip and capsule, a bound on the correlated tensor hull, and a global recovery certificate using two unmarked primes. The specific absolute Galois automorphism and its restriction use Jannsen–Wingberg and Hoshi–Nishio. [Marked family and global certificate](MochizukiABC/MarkedGaloisProcession.lean) [Formal implications](MochizukiABC/QuadraticShellAction.lean) · [Arithmetic construction](../LOCAL_GALOIS_EXAMPLE.md)
+For a marked family at 43, Lean checks inclusion of the Galois representatives in the underlying strip and capsule, a bound on the correlated tensor hull, and a global recovery certificate using two unmarked primes. A second construction uses IUT IV’s prescribed field and marks every bad place. Lean checks the rational descent identity, finite-field tests, global sign and growth of the local shortfall. The identification of the completions and the absolute Galois action uses the cited arithmetic arguments. [Full marking](../FULL_MARKING_EXAMPLE.md) · [Lean certificates](MochizukiABC/MarkedLegendre43.lean) · [Marked family and global certificate](MochizukiABC/MarkedGaloisProcession.lean) [Formal implications](MochizukiABC/QuadraticShellAction.lean) · [Arithmetic construction](../LOCAL_GALOIS_EXAMPLE.md)
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$

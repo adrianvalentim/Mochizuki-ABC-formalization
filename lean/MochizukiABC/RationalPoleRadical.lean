@@ -122,17 +122,22 @@ theorem recovery_of_odd_denominator_radical (D : InitialThetaData.{0}) {q : ℚ}
       linarith only [mul_nonneg (show 0 ≤ 3*(l+5) by positivity) h3,
         mul_nonneg (show 0 ≤ 3*(l+1)/2 by positivity) h2]
 
-/-- One odd prime at least as large as the sixth root of the denominator
-already certifies the comparison, even when that prime is unmarked. -/
-theorem recovery_of_large_denominator_prime (D : InitialThetaData.{0}) {q : ℚ}
+/-- A squarefree odd divisor m of the denominator pays the global cost
+once the whole denominator is at most m⁶. -/
+theorem recovery_of_squarefree_denominator_divisor (D : InitialThetaData.{0}) {q : ℚ}
     (hj : D.E.j = algebraMap ℚ D.F q) (hq : q ≠ 0) (hq' : q-1728 ≠ 0)
-    {P : ℕ} (hp : P.Prime) (ho : P ≠ 2) (hd : P ∣ q.den) (hb : q.den ≤ P^6) :
+    {m : ℕ} (hsq : Squarefree m) (ho : ¬ 2 ∣ m) (hd : m ∣ q.den) (hb : q.den ≤ m^6) :
     0 < D.rhsData.rhs - gap D ∧ SimultaneousInputVolume D := by
   apply recovery_of_odd_denominator_radical D hj hq hq'
   let U := q.den.primeFactors.erase 2
-  have hP : P ∈ U := Finset.mem_erase.mpr ⟨ho,Nat.mem_primeFactors.mpr ⟨hp,hd,q.den_ne_zero⟩⟩
-  have hs : P ≤ ∏ p ∈ U, p := Finset.single_le_prod' (f := id)
-    (fun p h => (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp h).2).one_le) hP
+  have hsub : m.primeFactors ⊆ U := by
+    intro p hp
+    apply Finset.mem_erase.mpr
+    exact ⟨fun he => ho (he ▸ Nat.dvd_of_mem_primeFactors hp), Nat.primeFactors_mono hd q.den_ne_zero hp⟩
+  have hs : m ≤ ∏ p ∈ U, p := by
+    rw [← Nat.prod_primeFactors_of_squarefree hsq]
+    exact Finset.prod_le_prod_of_subset_of_one_le hsub (fun p _ => Nat.zero_le p) (fun p hp _ =>
+      (Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2).one_le)
   have hden := Nat.prod_primeFactors_pow_factorization q.den_ne_zero
   calc
     _ ≤ ∏ p ∈ q.den.primeFactors, p^(q.den.factorization p) :=
@@ -140,6 +145,15 @@ theorem recovery_of_large_denominator_prime (D : InitialThetaData.{0}) {q : ℚ}
         (fun p h _ => Nat.one_le_pow _ _ (Nat.prime_of_mem_primeFactors h).pos)
     _ = q.den := hden.symm
     _ ≤ _ := hb.trans (Nat.pow_le_pow_left hs 6)
+
+/-- One odd prime at least as large as the sixth root of the denominator
+already certifies the comparison, even when that prime is unmarked. -/
+theorem recovery_of_large_denominator_prime (D : InitialThetaData.{0}) {q : ℚ}
+    (hj : D.E.j = algebraMap ℚ D.F q) (hq : q ≠ 0) (hq' : q-1728 ≠ 0)
+    {P : ℕ} (hp : P.Prime) (ho : P ≠ 2) (hd : P ∣ q.den) (hb : q.den ≤ P^6) :
+    0 < D.rhsData.rhs - gap D ∧ SimultaneousInputVolume D := by
+  exact recovery_of_squarefree_denominator_divisor D hj hq hq' hp.squarefree
+    (fun h => ho ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm) hd hb
 
 /-- Keeping any prescribed 43-adic depth, one can choose arbitrarily
 large prime discriminant factors. The second factor of N is 1 modulo
@@ -192,9 +206,9 @@ private theorem exists_legendre_parameter (q : ℚ) : ∃ x : Pt, legendreJ x.1 
   linear_combination h
 
 open Iut.Tripod in
-/-- Every negative rational j with an odd denominator prime is realized
-by initial data for all sufficiently large auxiliary primes. -/
-theorem initialThetaData_of_negative_rational_pole {q : ℚ} (hq : q < 0) (p : Nat.Primes)
+/-- Outside the four exceptional core values, an odd denominator prime
+suffices to realize a rational j at all sufficiently large primes. -/
+theorem initialThetaData_of_rational_pole {q : ℚ} (hq : q ∉ AffOrbicurve.excJ) (p : Nat.Primes)
     (ho : (p:ℕ) ≠ 2) (hd : (p:ℕ) ∣ q.den) :
     ∃ L : ℕ, ∀ ℓ ≥ L, ℓ.Prime →
       ∃ D : InitialThetaData.{0}, D.ℓ = ℓ ∧ D.E.j = algebraMap ℚ D.F q := by
@@ -210,9 +224,7 @@ theorem initialThetaData_of_negative_rational_pole {q : ℚ} (hq : q < 0) (p : N
     intro c hc he
     rw [hj] at he
     have hqc : q = c := (algebraMap ℚ (P.curve x).F).injective he
-    rw [hqc] at hq
-    simp only [AffOrbicurve.excJ,Finset.mem_insert,Finset.mem_singleton] at hc
-    rcases hc with rfl|rfl|rfl|rfl <;> norm_num at hq
+    exact hq (hqc ▸ hc)
   obtain ⟨w,hw⟩ := exists_finitePlace_over (P.curve x).F p.2
   have hm : (p:ℕ) ∈ q.den.primeFactors := Nat.mem_primeFactors.mpr ⟨p.2,hd,q.den_ne_zero⟩
   have hvpos : 0 < rationalPoleOrder q p := by
@@ -230,6 +242,16 @@ theorem initialThetaData_of_negative_rational_pole {q : ℚ} (hq : q < 0) (p : N
   refine ⟨L,fun ℓ hℓ hp => ?_⟩
   let A := (hL ℓ hℓ hp).1
   exact ⟨thetaDataOf P x hp A.seven A.sl2 A.nondiv A.bad A.core,rfl,hj⟩
+
+/-- Negative rational invariants automatically avoid the exceptional core values. -/
+theorem initialThetaData_of_negative_rational_pole {q : ℚ} (hq : q < 0) (p : Nat.Primes)
+    (ho : (p:ℕ) ≠ 2) (hd : (p:ℕ) ∣ q.den) :
+    ∃ L : ℕ, ∀ ℓ ≥ L, ℓ.Prime →
+      ∃ D : InitialThetaData.{0}, D.ℓ = ℓ ∧ D.E.j = algebraMap ℚ D.F q := by
+  apply initialThetaData_of_rational_pole _ p ho hd
+  intro hc
+  simp only [AffOrbicurve.excJ,Finset.mem_insert,Finset.mem_singleton] at hc
+  rcases hc with rfl|rfl|rfl|rfl <;> norm_num at hq
 
 /-- The prime progression yields actual initial data with positive signed
 hull at all sufficiently large auxiliary primes for each chosen curve. -/

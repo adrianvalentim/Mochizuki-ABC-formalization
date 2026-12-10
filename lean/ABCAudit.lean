@@ -691,3 +691,9 @@ import Check
   MochizukiABC.recovery_of_large_denominator_prime, MochizukiABC.exists_marked43_prime_factor,
   MochizukiABC.recovery_of_marked43_prime_factor, MochizukiABC.initialThetaData_of_negative_rational_pole,
   MochizukiABC.exists_marked43_global_recovery
+
+#audit_abc MochizukiABC.recovery_of_squarefree_denominator_divisor, MochizukiABC.initialThetaData_of_rational_pole,
+  MochizukiABC.MarkedLegendre43.legendreJ_of_pole_parameter,
+  MochizukiABC.MarkedLegendre43.rational_legendre_scaling, MochizukiABC.MarkedLegendre43.poleDen_factorization,
+  MochizukiABC.MarkedLegendre43.global_recovery, MochizukiABC.MarkedLegendre43.exists_recovery_eventually,
+  MochizukiABC.MarkedLegendre43.frobenius_test, MochizukiABC.MarkedLegendre43.local_packet_test

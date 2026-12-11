@@ -107,33 +107,39 @@ theorem zeroLabel_pooled_eq_iff (U : Set E) (h1 : 1 ∈ U) :
       exact ⟨1,h1,Set.mem_iUnion₂.mpr ⟨id,id_mem_indAut (.finite p) C,
         Set.mem_image_of_mem id (by simpa only [map_one,one_smul] using hy)⟩⟩
 
-/-- A common outer shell for the full unpowered unit orbit, independent
-of the number of representatives or their orders. -/
-theorem zeroLabel_pooled_subset (hc : ∀ j, IsOver K p (C j)) (U : Set E)
+/-- Apply all allowed finite packet automorphisms after twisting a single
+nonzero-label multiplier by representatives from the specified set. -/
+def unitOrbitPacket (x : E) (U : Set E) : Set T :=
+  ⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw (ζ*x) • W)
+
+/-- All twists of the same order share one outer shell, even for an
+infinite family of units. -/
+theorem unitOrbitPacket_subset (hc : ∀ j, IsOver K p (C j)) {x : E} (hx : x ≠ 0) (U : Set E)
     (hu : ∀ ζ ∈ U, ‖ζ‖ = 1) :
-    (⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw ζ • W)) ⊆
-      (((p:ℕ):ℚ_[p]) ^ ⌊-(logLatticeA p (ramIdx K w) + logLatticeB p (ramIdx K w))⌋) • W := by
+    unitOrbitPacket hw x U ⊆
+      (((p:ℕ):ℚ_[p]) ^ ⌊ordp K w x - (logLatticeA p (ramIdx K w) + logLatticeB p (ramIdx K w))⌋) • W := by
   obtain rfl : w = finPart K (C l) := eq_finPart hw
   apply Set.iUnion₂_subset
   intro ζ hζ
-  have hz := hu ζ hζ
-  have h0 : ordp K _ ζ = 0 := by simp [ordp,hz]
-  have hs := incl_smul_tensorLogShell_subset hc l ζ (norm_ne_zero_iff.mp (hz.trans_ne one_ne_zero))
-  rw [shellExp,h0,zero_sub,hres hc l] at hs
+  have hn := hu ζ hζ
+  have hz := norm_ne_zero_iff.mp (hn.trans_ne one_ne_zero)
+  have h0 : ordp K _ ζ = 0 := by simp [ordp,hn]
+  have hs := incl_smul_tensorLogShell_subset hc l (ζ*x) (mul_ne_zero hz hx)
+  rw [shellExp,LocalConstruct.ordp_mul _ _ _ hz hx,h0,zero_add,hres hc l] at hs
   exact Set.iUnion₂_subset fun φ hφ => (Set.image_mono hs).trans_eq
     (image_smul_tensorLogShell (tensorAut_subset_latticeAut p C hφ) _)
 
-/-- A nonempty union of norm-one branches in one completion remains
-an admissible packet, including when no bound on torsion orders is given. -/
-theorem zeroLabel_pooled_admissible (hc : ∀ j, IsOver K p (C j)) (U : Set E)
-    (hne : U.Nonempty) (hu : ∀ ζ ∈ U, ‖ζ‖ = 1) :
-    (⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw ζ • W)) ∈ admissible (.finite p) C := by
-  let S := ⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw ζ • W)
+/-- A nonempty family of twists of a nonzero multiplier gives a bounded
+open packet of positive measure, before taking its hull. -/
+theorem unitOrbitPacket_admissible (hc : ∀ j, IsOver K p (C j)) {x : E} (hx : x ≠ 0)
+    (U : Set E) (hne : U.Nonempty) (hu : ∀ ζ ∈ U, ‖ζ‖ = 1) :
+    unitOrbitPacket hw x U ∈ admissible (.finite p) C := by
+  let S := unitOrbitPacket (p := p) hw x U
   have branch (ζ : E) (hζ : ζ ∈ U) :=
-    smul_tensorLogShell_bounded_open_pos p C (ιw ζ)
-      (((isUnit_iff_ne_zero.mpr (norm_ne_zero_iff.mp ((hu ζ hζ).trans_ne one_ne_zero)))).map ιw)
+    smul_tensorLogShell_bounded_open_pos p C (ιw (ζ*x))
+      ((isUnit_iff_ne_zero.mpr (mul_ne_zero (norm_ne_zero_iff.mp ((hu ζ hζ).trans_ne one_ne_zero)) hx)).map ιw)
   have hb : Bornology.IsBounded S :=
-    ((isBounded_tensorLogShell p C).smul₀ _).subset (zeroLabel_pooled_subset hw hc U hu)
+    ((isBounded_tensorLogShell p C).smul₀ _).subset (unitOrbitPacket_subset hw hc hx U hu)
   have ho : IsOpen S := by
     apply isOpen_biUnion
     intro ζ hζ
@@ -142,10 +148,24 @@ theorem zeroLabel_pooled_admissible (hc : ∀ j, IsOver K p (C j)) (U : Set E)
     obtain ⟨e,rfl,_⟩ := tensorAut_subset_latticeAut p C hφ
     exact e.toContinuousLinearEquiv.toHomeomorph.isOpenMap _ (branch ζ hζ).2.1
   obtain ⟨ζ,hζ⟩ := hne
-  have hsub : ιw ζ • W ⊆ S := fun x hx =>
-    Set.mem_iUnion₂.mpr ⟨ζ,hζ,Set.mem_iUnion₂.mpr ⟨id,id_mem_tensorAut p C,Set.mem_image_of_mem id hx⟩⟩
+  have hsub : ιw (ζ*x) • W ⊆ S := fun y hy =>
+    Set.mem_iUnion₂.mpr ⟨ζ,hζ,Set.mem_iUnion₂.mpr ⟨id,id_mem_tensorAut p C,Set.mem_image_of_mem id hy⟩⟩
   have hp := (branch ζ hζ).2.2.trans_le (MeasureTheory.measure_mono hsub)
   exact ⟨MeasureTheory.nonempty_of_measure_ne_zero hp.ne',hb.isCompact_closure,ho.measurableSet,hp,hb.measure_lt_top⟩
+
+/-- Common outer shell for unpowered zero-label representatives. -/
+theorem zeroLabel_pooled_subset (hc : ∀ j, IsOver K p (C j)) (U : Set E)
+    (hu : ∀ ζ ∈ U, ‖ζ‖ = 1) :
+    (⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw ζ • W)) ⊆
+      (((p:ℕ):ℚ_[p]) ^ ⌊-(logLatticeA p (ramIdx K w) + logLatticeB p (ramIdx K w))⌋) • W := by
+  simpa only [unitOrbitPacket,mul_one,ordp, norm_one,Real.log_one,neg_zero,zero_div,zero_sub] using
+    unitOrbitPacket_subset hw hc (x := 1) one_ne_zero U hu
+
+/-- The nonempty union of zero-label branches remains admissible. -/
+theorem zeroLabel_pooled_admissible (hc : ∀ j, IsOver K p (C j)) (U : Set E)
+    (hne : U.Nonempty) (hu : ∀ ζ ∈ U, ‖ζ‖ = 1) :
+    (⋃ ζ ∈ U, ⋃ φ ∈ tensorAut p C, φ '' (ιw ζ • W)) ∈ admissible (.finite p) C := by
+  simpa only [unitOrbitPacket,mul_one] using unitOrbitPacket_admissible hw hc (x := 1) one_ne_zero U hne hu
 
 /-- With absolute ramification at most p−2, pooling the unit choices
 and all (Ind2) images still gives the exact raw zero-label shell. -/

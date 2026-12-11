@@ -769,3 +769,10 @@ import Check
   MochizukiABC.movingUnit_packet_volume, MochizukiABC.movingUnit_pooled_volume,
   MochizukiABC.markedThree_curve_comparison,
   MochizukiABC.markedThree_frobenius_seven
+
+#audit_abc MochizukiABC.unitOrbitPacket_subset, MochizukiABC.unitOrbitPacket_admissible,
+  MochizukiABC.unitOrbitPacket_moderate, MochizukiABC.unitPacketExtra_nonneg,
+  MochizukiABC.unitPacketExtra_unmarked, MochizukiABC.unitPacketExtra_moderate,
+  MochizukiABC.unitPacketExtra_add_ind2Term_le, MochizukiABC.thetaUnitExtra_nonneg,
+  MochizukiABC.thetaUnitExtra_add_gain_le, MochizukiABC.all_unitComparisons_fail_of_shortfall,
+  MochizukiABC.sublinearUnitPilotDeficit_iff_statementII, MochizukiABC.abc_of_torsionUnitComparison

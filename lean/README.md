@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**950** declarations in
+Both default builds check the transitive axioms of their named results (**962** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -158,6 +158,8 @@ $G_2 = o(h(\ell + 9))$ uniformly on all selected primes. Consequently the select
 estimate is equivalent for the model that identifies the copies and the model that varies them
 over the allowed automorphisms. The term $Q$ counts the Tate orders with their multiplicities.
 [Uniform gain estimate](MochizukiABC/OrbitAsymptotic.lean)
+
+Allow each marked multiplier $\underline q_w^{j^2}$ to be multiplied independently by $\mu_{2\ell}$ before (Ind2), then take the hull of the joint union. For $e\le p-2$ even the raw orbit is unchanged. At every other place, write $v$ for the multiplier order and $A+B$ for the log-lattice width. The combined old and new gains are at most $(v-\lfloor v-A-B\rfloor)\log p$. The weighted global sum is still bounded by `orbitGainBound`. Hence the sublinear signed deficit estimate for these enlarged hulls is equivalent to bounded-degree Statement II. The theorem allows any set of local norm-one units containing the identity and compares finite packets with the original archimedean normalization. [Unit orbits and the signed deficit](MochizukiABC/ThetaUnitDeficit.lean)
 
 The theorem `pilotDeficit_eq` identifies this expression with the difference of the actual pilot
 log-volumes. The open hypothesis of `abc_of_eventual_pilotDeficit` requires a bound by

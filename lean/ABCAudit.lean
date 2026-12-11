@@ -793,3 +793,7 @@ import Check
   MochizukiABC.marked43_hull_of_relative_descent, MochizukiABC.marked43_descent_family_exponents,
   MochizukiABC.TameDescent43.pole_factors, MochizukiABC.TameDescent43.frobenius_test,
   MochizukiABC.TameDescent43.global_recovery
+
+#audit_abc MochizukiABC.tail_shear_relations, MochizukiABC.tail_exchange_relation,
+  MochizukiABC.tail_stable_subspace_eq_top, MochizukiABC.tail_action_crosses_flag,
+  MochizukiABC.all_order_hulls_of_boundary_integer, MochizukiABC.exists_comparison_maximizing_order_hulls

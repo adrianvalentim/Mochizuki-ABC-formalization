@@ -146,6 +146,41 @@ private theorem compare_scale [CharZero L] (F : L ≃+ L) (n : ℤ) (x : L) :
     F ((p:L)^n*x) = (p:L)^n*F x := by
   simpa only [Rat.smul_def,Rat.cast_zpow,Rat.cast_natCast] using map_rat_smul F ((p:ℚ)^n) x
 
+/-- When one comparison sends an integer to the outermost shell layer,
+its target integral span is maximal on every multiplied shell. The same
+comparison and the same integer work at every multiplier order. -/
+theorem all_order_hulls_of_boundary_integer [CharZero L] (F : L ≃+ L)
+    {e : ℤ} (he : v p (p:L) = e) (hepos : 0 < e)
+    (hW : ∀ x ∈ orderBall p L (1-e), F x ∈ orderBall p L (1-e))
+    {z : L} (hz : z ∈ orderBall p L 0) (hout : F z ∉ orderBall p L (2-e)) (h : ℤ) :
+    Submodule.span (𝒪 p L) (F '' (orderBall p L (1-e+h) : Set L)) =
+      orderBall p L (1-e+h/e*e) := by
+  let n := h/e
+  let r := h%e
+  have hr : 0 ≤ r := Int.emod_nonneg _ (by omega)
+  have hr' : r < e := Int.emod_lt_of_pos _ hepos
+  have hnr : r+n*e = h := Int.emod_add_ediv_mul h e
+  have hsrc := primeScale_image (p := p) (L := L) (1-e+r) n
+  have htgt := primeScale_image (p := p) (L := L) (1-e) n
+  rw [he, show 1-e+r+n*e = 1-e+h by omega] at hsrc
+  rw [he] at htgt
+  have hbase : Submodule.span (𝒪 p L) (F '' (orderBall p L (1-e+r) : Set L)) =
+      orderBall p L (1-e) := by
+    have h0 : F z ≠ 0 := fun h0 => hout (h0 ▸ Submodule.zero_mem _)
+    have hw := hW z (orderBall_antitone (by omega : 1-e ≤ 0) hz)
+    have hu := (mem_orderBall h0).mp hw
+    have hl : ¬ 2-e ≤ v p (F z) := fun hv => hout ((mem_orderBall h0).mpr hv)
+    exact span_eq_orderBall_of_attained
+      (fun _ ⟨x,hx,hfx⟩ => hfx ▸ hW x (orderBall_antitone (by omega) hx))
+      ⟨z,orderBall_antitone (by omega) hz,rfl⟩ h0 (by omega)
+  let f := LinearMap.mulLeft (𝒪 p L) ((p:L)^n)
+  have scale : F '' (orderBall p L (1-e+h) : Set L) =
+      f '' (F '' (orderBall p L (1-e+r) : Set L)) := by
+    rw [← hsrc, Set.image_image, Set.image_image]
+    exact Set.image_congr fun x _ => compare_scale F n x
+  rw [scale, ← Submodule.map_span, hbase]
+  exact SetLike.coe_injective htgt
+
 /-- For relative tame descent, the fixed cosets of the residue field lie
 above a base-field order. This also controls all translates of the integer
 lattice. The boundary witness supplies equality for the chosen family. -/

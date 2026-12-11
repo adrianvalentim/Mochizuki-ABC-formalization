@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**962** declarations in
+Both default builds check the transitive axioms of their named results (**971** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -131,6 +131,8 @@ Two exact global designated capsule degrees suffice to recover the marked magnit
 On the prescribed IUT IV tripod data with rational $j$, a single exact procession average identifies all marked primes at every admissible $\ell\ge7$. For $\ell\ge31$ it recovers their multiplicities at $p\ge30\ell\,\deg(x)+2$. The code gives a sufficient test for the signed inequality and identifies the unresolved small-prime contribution as the logarithm of an integer divided by $2\ell$. [Single-average theorems](MochizukiABC/ProcessionDegreeReading.lean) · [Derivation and limitations](../THETA_OUTPUT_RECOVERY.md#what-the-final-procession-average-determines)
 
 When the unscaled shell average is available in the same normalization, its difference from the designated average recovers every marked contribution at high bounded-degree admissible selections, including for nonrational $j$. Taking separate hulls of the unpowered zero-label branches and intersecting them also recovers the shell hull. Pooling the branches first can enlarge the hull on a marked arithmetic example. [Local obstruction and global comparison](MochizukiABC/ZeroLabelHull.lean) · [Reconstruction and zero-label packet](MochizukiABC/CapsuleDegreeReading.lean) · [Application to Step (xi)](../THETA_OUTPUT_RECOVERY.md#calibrating-the-procession-average-at-the-zero-label)
+
+For the actual all-level groups acting in fixed local logarithmic realizations, the unpowered pooled neutral and nonzero-label hulls give $V$ and $R_0=V-sa$ on every initial datum. Thus $a=(V-R_0)/s$ even at low height. The exact signed comparison in those coordinates is `SSIneq D`. [Fixed local groups through the global average](MochizukiABC/FixedIsmPacket.lean) · [Source comparison](../THETA_OUTPUT_RECOVERY.md#the-all-level-group-in-a-fixed-logarithmic-realization)
 
 The deficit has an exact formula within the designated-label model. Write $Q$ for the unscaled Tate
 log-degree, $M$ for the sum of weighted single-place log-shell radii (including the $\log p$

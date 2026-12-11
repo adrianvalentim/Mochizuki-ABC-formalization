@@ -776,3 +776,8 @@ import Check
   MochizukiABC.unitPacketExtra_add_ind2Term_le, MochizukiABC.thetaUnitExtra_nonneg,
   MochizukiABC.thetaUnitExtra_add_gain_le, MochizukiABC.all_unitComparisons_fail_of_shortfall,
   MochizukiABC.sublinearUnitPilotDeficit_iff_statementII, MochizukiABC.abc_of_torsionUnitComparison
+
+#audit_abc MochizukiABC.fixedIsmFactor_eq, MochizukiABC.fixedIsmPacket_eq,
+  MochizukiABC.fixedIsmPacket_single, MochizukiABC.fixedIsmPacket_unitHull, MochizukiABC.fixedIsmReference_eq,
+  MochizukiABC.fixedIsmReading_eq, MochizukiABC.fixedIsmReading_recovers_input,
+  MochizukiABC.fixedIsmReading_comparison_iff, MochizukiABC.fixedIsmReading_lt_designated

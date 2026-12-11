@@ -71,3 +71,4 @@ import MochizukiABC.CapsuleDegreeReading
 import MochizukiABC.ProcessionDegreeReading
 import MochizukiABC.ZeroLabelHull
 import MochizukiABC.ThetaUnitDeficit
+import MochizukiABC.FixedIsmPacket

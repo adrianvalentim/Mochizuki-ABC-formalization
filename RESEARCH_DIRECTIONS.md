@@ -162,6 +162,14 @@ A classical construction supplies a realization. Put $k=1/(1-1728\cdot7^{26})$, 
 
 **Where to start.** At sufficiently high points, exact comparison already holds if the excess of canonical height over log-different plus log-conductor is at most $h(x)/(6\ell)$ at one selected prime. The remaining points exceed that threshold at every selected prime. Try a bound for a specified family of these points, and say which terms in the deficit it controls. A degree-two family already defeats the proposed conductor-only Tate-degree bound. To refute the *uniform estimate*, fix $K$, $d$ and $t>0$, then find points of degree at most $d$ in $K$ at arbitrarily large heights for which every selected prime fails the displayed bound. [Remaining range](lean/MochizukiABC/ExactHeightRange.lean#L150) · [Degree-two obstruction](lean/MochizukiABC/TateConductorObstruction.lean#L51) · [Uniform comparison across primes](lean/MochizukiABC/HeightShortfall.lean#L127)
 
+**Which unit inputs are multiplied in Step (v)?** At $p=7$, $\ell=121060843$, one
+log-link on principal units supplies a lattice $P$. Writing $r$ for the actual theta
+scalar at $j=1$, one has $7^8rP\not\subset P$ and $7^9rP\subset P$. The exponent of
+the proposed two-factor intermediate lattice is $-3$. If the possible images include
+the transports of $P\otimes rP$ under the underlying local group automorphisms,
+even the first numerical component estimate fails. The later small-prime relaxation
+is much larger. [Fixed-label calculation and scope](FIXED_LABEL_STEP_V.md)
+
 **Does Step (v) bound the union in a single packet?** At $p=7840081$, $\ell=7$, the
 two-place fiber of a Gaussian Legendre curve has one pole of order 24. A hull containing
 the native samples and their label transports has local mean at least $-(3/4)\log p$.

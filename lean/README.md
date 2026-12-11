@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**1,060** declarations in
+Both default builds check the transitive axioms of their named results (**1,075** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -68,6 +68,11 @@ tuple and its label transports suffice to exceed both Step (v) averages under ex
 mixed-fiber hypotheses. At the four-label capsule the designated and all-label hulls
 lie on opposite sides of the local certificate. [MixedLegendre7.lean](MochizukiABC/MixedLegendre7.lean)
 checks the finite calculations for the [arithmetic example](../MIXED_PRIME_STEP_V.md).
+
+[LargeTameLog.lean](MochizukiABC/LargeTameLog.lean) computes the order of a p-adic
+logarithm at every positive input depth in the [fixed-label test](../FIXED_LABEL_STEP_V.md).
+It verifies the failure of a factor inclusion and a conditional obstruction to the
+first component bound, before the small-prime relaxation.
 
 ### Deciding a single certified comparison
 

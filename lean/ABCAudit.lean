@@ -837,3 +837,12 @@ import Check
 #audit_abc MochizukiABC.MixedLegendre7.split_prime, MochizukiABC.MixedLegendre7.parameter,
   MochizukiABC.MixedLegendre7.norm_factorization, MochizukiABC.MixedLegendre7.factors_prime,
   MochizukiABC.MixedLegendre7.frobenius_test, MochizukiABC.MixedLegendre7.ramification
+
+#audit_abc MochizukiABC.LargeTame.arithmetic, MochizukiABC.LargeTame.peak,
+  MochizukiABC.LargeTame.no_scaled_log_order, MochizukiABC.LargeTame.log_order,
+  MochizukiABC.LargeTame.log_order_one, MochizukiABC.LargeTame.missing_order,
+  MochizukiABC.LargeTame.multiplied_log_outside, MochizukiABC.LargeTame.multiplied_log_inside,
+  MochizukiABC.LargeTame.multiplied_log_primitive, MochizukiABC.LargeTame.printed_bound_lt,
+  MochizukiABC.LargeTame.sample_exceeds_bound, MochizukiABC.LargeTame.comparison_exceeds_bound,
+  MochizukiABC.LargeTame.step_v_floor, MochizukiABC.LargeTame.logs_nat_mul,
+  MochizukiABC.LargeTame.fixed_factor_noncontainment

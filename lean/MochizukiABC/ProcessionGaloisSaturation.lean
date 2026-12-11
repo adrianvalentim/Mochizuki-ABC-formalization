@@ -1,4 +1,5 @@
 import MochizukiABC.TameDescentHull
+import Iut.Reconstruction.Local.Cor110H1Natural
 import Mathlib.Algebra.Group.Commutator
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -125,5 +126,121 @@ theorem exists_comparison_maximizing_order_hulls [FiniteDimensional k V]
     (fun h => hout (hj x hx ▸ htgt _ h))⟩
 
 end Residue
+
+section Transvection
+variable {k H V : Type*} [Field k] [AddCommGroup H] [Module k H] [AddCommGroup V] [Module k V]
+
+/-- Exact flag test for transvections in a space of allowed directions.
+For a fixed admissible source vector, the two forbidden subspaces of
+directions cannot cover the whole space unless one of them already does. -/
+theorem transvection_crosses_flag_iff (t : H →ₗ[k] V) (test : V →ₗ[k] H →ₗ[k] k)
+    (A B : Submodule k V) (hAB : A ≤ B) :
+    (∃ w : H, ∃ x ∈ A, x + test x w • t w ∉ B) ↔
+      (¬ LinearMap.range t ≤ B) ∧ (¬ A ≤ LinearMap.ker test) := by
+  classical
+  have cross (x : V) (hx : x ∈ A) (w : H) :
+      x + test x w • t w ∉ B ↔ test x w ≠ 0 ∧ t w ∉ B := by
+    rw [B.add_mem_iff_right (hAB hx)]
+    by_cases h : test x w = 0 <;> simp [h, B.smul_mem_iff]
+  constructor
+  · rintro ⟨w,x,hx,h⟩
+    obtain ⟨hc,ht⟩ := (cross x hx w).mp h
+    exact ⟨fun hle => ht (hle ⟨w,rfl⟩), fun hle => hc (DFunLike.congr_fun (hle hx : test x = 0) w)⟩
+  · rintro ⟨ht,hc⟩
+    obtain ⟨a,ha⟩ : ∃ a, t a ∉ B := by
+      by_contra! h
+      exact ht (fun _ ⟨w,hw⟩ => hw ▸ h w)
+    obtain ⟨x,hx,hn⟩ : ∃ x ∈ A, test x ≠ 0 := by
+      by_contra! h
+      exact hc h
+    obtain ⟨b,hb⟩ : ∃ b, test x b ≠ 0 := by
+      by_contra! h
+      exact hn (LinearMap.ext h)
+    by_cases h₁ : test x a = 0
+    · by_cases h₂ : t b ∈ B
+      · exact ⟨a+b,x,hx,(cross x hx _).mpr ⟨by simpa [h₁], by simpa [B.add_mem_iff_left h₂]⟩⟩
+      · exact ⟨b,x,hx,(cross x hx _).mpr ⟨hb,h₂⟩⟩
+    · exact ⟨a,x,hx,(cross x hx _).mpr ⟨h₁,ha⟩⟩
+
+/-- For a perfect pairing on the moving coordinates, each independent
+fixed vector can remove one direction. These two strict dimension tests
+suffice for a transvection to cross the flag. -/
+theorem transvection_crosses_flag_of_dimensions [FiniteDimensional k H] [FiniteDimensional k V]
+    (t : H →ₗ[k] V) (ht : Function.Injective t) (test : V →ₗ[k] Module.Dual k H)
+    (hs : Function.Surjective test) (A B : Submodule k V) (hAB : A ≤ B)
+    (hA : Module.finrank k V < Module.finrank k A + Module.finrank k H)
+    (hB : Module.finrank k B < Module.finrank k H) :
+    ∃ w : H, ∃ x ∈ A, x + test x w • t w ∉ B := by
+  apply (transvection_crosses_flag_iff t test A B hAB).mpr
+  constructor
+  · intro h
+    have hm := Submodule.finrank_mono h
+    rw [LinearMap.finrank_range_of_inj ht] at hm
+    omega
+  · intro h
+    have hm := Submodule.finrank_mono h
+    have hr := test.finrank_range_add_finrank_ker
+    rw [LinearMap.range_eq_top.mpr hs,finrank_top,Subspace.dual_finrank_eq] at hr
+    omega
+
+/-- A residue direction orthogonal to a primitive integral constraint
+has a lift orthogonal to that constraint exactly. -/
+theorem lift_direction_in_kernel {R S P Q : Type*} [CommRing R] [CommRing S]
+    [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module S Q]
+    {f : R →+* S} (red : P →ₛₗ[f] Q) (form : P →ₗ[R] R) (x b : P)
+    (hb : form b = 1) (hx : f (form x) = 0) :
+    ∃ w, form w = 0 ∧ red w = red x := by
+  refine ⟨x - form x • b, ?_, ?_⟩
+  · simp [hb]
+  · simp [hx]
+
+open PadicField in
+/-- If each residue transvection lifts to a comparison fixing the chosen
+multiplicative pilot, one such lift fixes the pilot and attains every shell
+bound at once. The hypothesis applies only to the allowed directions H. -/
+theorem exists_pilot_fixed_maximizing_comparison [FiniteDimensional k H] [FiniteDimensional k V]
+    {p : ℕ} [Fact p.Prime] {L : Type*} [Field L] [CharZero L]
+    [Algebra ℚ_[p] L] [FiniteDimensional ℚ_[p] L] {e : ℤ}
+    (he : v p (p:L) = e) (hepos : 0 < e)
+    {J : Type*} (F : J → L ≃+ L) (M : J → Lˣ ≃* Lˣ) (r : Lˣ) (red : L → V)
+    (t : H →ₗ[k] V) (ht : Function.Injective t) (test : V →ₗ[k] Module.Dual k H)
+    (hs : Function.Surjective test) (A B : Submodule k V) (hAB : A ≤ B)
+    (hA : Module.finrank k V < Module.finrank k A + Module.finrank k H)
+    (hB : Module.finrank k B < Module.finrank k H)
+    (hsrc : (A : Set V) ⊆ red '' (orderBall p L 0 : Set L))
+    (htgt : ∀ x ∈ orderBall p L (2-e), red x ∈ B)
+    (hlift : ∀ w : H, ∃ j, M j r = r ∧ ∀ x ∈ orderBall p L 0,
+      red (F j x) = red x + test (red x) w • t w)
+    (hW : ∀ j x, x ∈ orderBall p L (1-e) → F j x ∈ orderBall p L (1-e)) :
+    ∃ j, M j r = r ∧ ∀ h : ℤ, Submodule.span (𝒪 p L) (F j '' (orderBall p L (1-e+h) : Set L)) =
+      orderBall p L (1-e+h/e*e) := by
+  obtain ⟨w,u,hu,hout⟩ := transvection_crosses_flag_of_dimensions t ht test hs A B hAB hA hB
+  obtain ⟨j,hfix,hj⟩ := hlift w
+  obtain ⟨x,hx,rfl⟩ := hsrc hu
+  exact ⟨j, hfix, all_order_hulls_of_boundary_integer (F j) he hepos (hW j) hx
+    (fun h => hout (hj x hx ▸ htgt _ h))⟩
+
+end Transvection
+
+open Iut.Reconstruction in
+/-- Agreement of the actual all-level Kummer classes under group transport
+is equivalent to agreement under the multiplicative reciprocity map. -/
+theorem pilot_kummer_transport_iff {p p' : ℕ} [Fact p.Prime] [Fact p'.Prime]
+    {L L' Ω Ω' : Type u} [Field L] [Field L'] [Field Ω] [Field Ω']
+    [Algebra ℚ_[p] L] [FiniteDimensional ℚ_[p] L] [Algebra ℚ_[p'] L'] [FiniteDimensional ℚ_[p'] L']
+    [Algebra L Ω] [Algebra ℚ_[p] Ω] [IsScalarTower ℚ_[p] L Ω]
+    [Algebra L' Ω'] [Algebra ℚ_[p'] Ω'] [IsScalarTower ℚ_[p'] L' Ω']
+    [IsGalois L Ω] [IsGalois L' Ω'] [IsAlgClosed Ω] [IsAlgClosed Ω']
+    [Algebra.IsAlgebraic ℚ_[p] Ω] [Algebra.IsAlgebraic ℚ_[p'] Ω']
+    (g : (Ω ≃ₐ[L] Ω) ≃ₜ* (Ω' ≃ₐ[L'] Ω')) (r : Lˣ) (s : L'ˣ) :
+    H1ZHatGEquivOf g (kummerZHatG p L Ω r) = kummerZHatG p' L' Ω' s ↔
+      galEquiv_multEquiv p p' g r = s := by
+  have h : H1ZHatGEquivOf g (kummerZHatG p L Ω r) =
+      kummerZHatG p' L' Ω' (galEquiv_multEquiv p p' g r) := by
+    apply (h1ZHatGAbEquiv p' L' Ω').injective
+    rw [h1ZHatGAbEquiv_H1ZHatGEquivOf (p := p) (p' := p'),h1ZHatGAbEquiv_kummerZHatG,
+      h1ZHatGAbEquiv_kummerZHatG,multAbEquiv_galEquiv_multEquiv]
+  rw [h, (kummerZHatG_injective (p := p') (k := L') (Ω := Ω')).eq_iff]
+
 end
 end MochizukiABC

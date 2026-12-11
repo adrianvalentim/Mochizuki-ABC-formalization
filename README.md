@@ -7,7 +7,7 @@ them with our own formalization work attacking the remaining gap, and keeps loca
 Mochizuki's four papers right next to the code for reference.
 
 **Current status.** The repository contains about 270,000 lines of Lean source. Its two builds
-audit **998 declarations** and verify that each uses only a subset of Lean's standard classical
+audit **1,003 declarations** and verify that each uses only a subset of Lean's standard classical
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Lean verifies the conditional reduction
 to classical *abc*. In a fixed arithmetic realization, the marked prime-strip and the
 input packet give the same divisor at every place when the input line occupies the chosen base slot.
@@ -57,7 +57,7 @@ Corollary 3.12, remains open. [Input calculation and output question](RESEARCH_D
   Gaussian normalizations, and *Explicit Estimates* §5 conclusions agree.
 
 * **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 148 files /
-  ~31.3k lines):
+  ~31.4k lines):
   * **Exact deficit formula & tripod-height equivalence**
     ([`PilotDeficit.lean`](lean/MochizukiABC/PilotDeficit.lean),
     [`HeightComparison.lean`](lean/MochizukiABC/HeightComparison.lean),
@@ -75,7 +75,7 @@ Corollary 3.12, remains open. [Input calculation and output question](RESEARCH_D
     [Hull comparison](lean/MochizukiABC/LabelVolume.lean) · [Single-place sum](lean/MochizukiABC/LabelFiberSum.lean)
   * **A denominator test for rational $j$.** If the odd part of its reduced denominator is at most the sixth power of its radical, the signed hull is positive before the (Ind2) gain for every admissible datum with that invariant. The test gives infinite families with prescribed depth at 43. [Criterion, proof and examples](RATIONAL_POLE_TEST.md)
   * **What the theta outputs remember.** On the prescribed tripod data with rational $j$, the final equal-weight hull average detects every marked prime for $\ell\ge7$ and its multiplicity at sufficiently large primes for $\ell\ge31$. For general bounded-degree data at sufficiently high admissible selections, comparing that average with the unscaled shell average recovers every marked prime contribution, including at wild places. Two individual capsule degrees also recover the magnitude on these data. The local results trace what survives changes of completion, give two curves with identical pooled local sets at $p=337$ for $\ell=7$, and construct an allowed global output on the fully marked family at 43. [Reconstructions, examples and the outstanding signed inequality](THETA_OUTPUT_RECOVERY.md)
-  * **What local symmetries contribute.** At every marked place and label, the designated full lattice group reaches points outside the raw multiplied theta shell. The all-level group from IUT II, Example 1.8(iv), preserves that shell in a fixed logarithmic realization. This gives a strict difference on genuine inputs. Between two local fields, a Galois-group isomorphism preserves the Haar cost of each multiplier. Even independent choices at every label retain the square-label loss on an individual marked theta profile before the hull. On an unbounded rational family, one marked place still falls short in the mean over labels after all changes of local coordinates and integral spans in a common target. The global numerical variant holds on those same data. On a family meeting the base-field and good-reduction conditions of IUT IV, Theorem 1.10, one absolute Galois automorphism attains the largest possible local integral spans at every label simultaneously. Even then the full tensor packet at 43 has an unbounded shortfall. The global numerical comparison holds with every bad place marked. [Full marking and prescribed field](FULL_MARKING_EXAMPLE.md) · [Explicit Galois action](LOCAL_GALOIS_EXAMPLE.md) · [Local volume product and family](lean/MochizukiABC/GaloisOrbitBound.lean) · [Galois comparison and marked mean](lean/MochizukiABC/GaloisPilotTransport.lean) · [All-level action](lean/MochizukiABC/IsmNormLattice.lean) · [Full lattice orbit and global bound](lean/MochizukiABC/MarkedOrbitGain.lean) With the all-level actions in fixed logarithmic coordinates, the pooled neutral and nonzero-label readings recover the marked magnitude exactly at every height. Their signed comparison is precisely the identified-copies inequality. [Fixed-group calculation](lean/MochizukiABC/FixedIsmPacket.lean)
+  * **What local symmetries contribute.** At every marked place and label, the designated full lattice group reaches points outside the raw multiplied theta shell. The all-level group from IUT II, Example 1.8(iv), preserves that shell in a fixed logarithmic realization. This gives a strict difference on genuine inputs. Between two local fields, a Galois-group isomorphism preserves the Haar cost of each multiplier. Even independent choices at every label retain the square-label loss on an individual marked theta profile before the hull. On an unbounded rational family, one marked place still falls short in the mean over labels after all changes of local coordinates and integral spans in a common target. The global numerical variant holds on those same data. On a family meeting the base-field and good-reduction conditions of IUT IV, Theorem 1.10, one absolute Galois automorphism fixes the multiplicative pilot and attains the largest possible local integral spans at every label simultaneously. Even then the full tensor packet at 43 has an unbounded shortfall. The global numerical comparison holds with every bad place marked. [Full marking and prescribed field](FULL_MARKING_EXAMPLE.md) · [Explicit Galois action](LOCAL_GALOIS_EXAMPLE.md) · [Local volume product and family](lean/MochizukiABC/GaloisOrbitBound.lean) · [Galois comparison and marked mean](lean/MochizukiABC/GaloisPilotTransport.lean) · [All-level action](lean/MochizukiABC/IsmNormLattice.lean) · [Full lattice orbit and global bound](lean/MochizukiABC/MarkedOrbitGain.lean) With the all-level actions in fixed logarithmic coordinates, the pooled neutral and nonzero-label readings recover the marked magnitude exactly at every height. Their signed comparison is precisely the identified-copies inequality. [Fixed-group calculation](lean/MochizukiABC/FixedIsmPacket.lean)
   * **Algebraic representatives for local theta values.** At every marked place of residue characteristic $p$, roots of one polynomial determined by $j(E)$ realize the theta values' Kummer classes at every level prime to $p$. When $j(E)$ is rational, one choice of representatives also gives exactly the original finite theta-pilot regions, for every label and every prime, even before taking hulls. Under the classical Mahler–Manin theorem, some $p$-power Kummer test still distinguishes each nonzero label at a marked place. Raising each multiplier to $2\ell$ before forming the finite regions permits a single rational scalar at every prime. Its absolute value at infinity gives exactly the original Gaussian factor after normalization. The signed cross-theater bound remains open. [Global scalar and necessary ramification](lean/MochizukiABC/ThetaPowerDescent.lean) · [Kummer comparison](lean/MochizukiABC/ThetaValueDescent.lean) · [Finite regions](lean/MochizukiABC/ThetaHullDescent.lean)
   * **Height of a comparison section.** For rational $j$, the sum of the positive local shortfalls gives the least asymptotic height per tensor power whenever the comparison divisor has positive degree. On an unbounded family, ordinary rational sections exist, and every section needs positive order over a prime that can exceed any prescribed bound and the selected auxiliary prime. [Section height](lean/MochizukiABC/SectionHeight.lean)
   * **Recovery before averaging over capsules.** On arbitrarily high rational seventh-power points,
@@ -167,7 +167,7 @@ Install [elan](https://github.com/leanprover/elan) (Lean's toolchain manager), t
 both Lean projects from the repository root:
 
 ```sh
-# 1. Main formalization and axiom audit (Lean 4.32.0 — 996 audited declarations)
+# 1. Main formalization and axiom audit (Lean 4.32.0 — 1,001 audited declarations)
 cd lean
 lake exe cache get
 lake build
@@ -182,7 +182,7 @@ lake build
 * **Fast partial build**: run `lake build +MochizukiABC.Arithmetic` inside `lean/` to check the
   integer *abc* statement and equivalences without compiling the vendored geometric trunk.
 * **Axiom audit**: both default builds run `#audit_abc` ([`lean/audit/Check.lean`](lean/audit/Check.lean)),
-  which checks the transitive axiom closure of all **998** named declarations and fails on
+  which checks the transitive axiom closure of all **1,003** named declarations and fails on
   `sorryAx` or any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. (Explicit
   theorem hypotheses such as `Iut.Cor312VariantHolds` remain visible in the theorem types.)
 * Cold builds compile [`lean/vendor/iut`](lean/vendor/iut) from source after fetching Mathlib's
@@ -196,8 +196,8 @@ lake build
 
 | Path | What it is |
 |---|---|
-| [`lean/MochizukiABC/`](lean/MochizukiABC) | **148 Lean 4 modules** (~31.3k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
-| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **996** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
+| [`lean/MochizukiABC/`](lean/MochizukiABC) | **148 Lean 4 modules** (~31.4k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
+| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **1,001** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
 | [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**765 Lean files**, ~234k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
 | [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, and `ABCExceptions` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
 | [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |

@@ -797,3 +797,7 @@ import Check
 #audit_abc MochizukiABC.tail_shear_relations, MochizukiABC.tail_exchange_relation,
   MochizukiABC.tail_stable_subspace_eq_top, MochizukiABC.tail_action_crosses_flag,
   MochizukiABC.all_order_hulls_of_boundary_integer, MochizukiABC.exists_comparison_maximizing_order_hulls
+
+#audit_abc MochizukiABC.transvection_crosses_flag_iff,
+  MochizukiABC.transvection_crosses_flag_of_dimensions, MochizukiABC.lift_direction_in_kernel,
+  MochizukiABC.exists_pilot_fixed_maximizing_comparison, MochizukiABC.pilot_kummer_transport_iff

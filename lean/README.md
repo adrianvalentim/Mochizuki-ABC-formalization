@@ -51,11 +51,12 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**1,135** declarations in
+Both default builds check the transitive axioms of their named results (**1,154** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
-[Gaussian localization](../GAUSSIAN_LOCALIZATION.md) · [23 audited declarations](MochizukiABC/GaussianLocalization.lean).
+[Gaussian localization](../GAUSSIAN_LOCALIZATION.md) · [23 checks of the divisor comparison](MochizukiABC/GaussianLocalization.lean)
+· [19 checks of classes and local valuations](MochizukiABC/GaussianScale.lean).
 The single-divisor test uses the arithmetic invariant, marking, auxiliary prime and a local
 degree as hypotheses. The argument identifying the maps and constructing this particular
 datum is given separately in the note.

@@ -892,3 +892,23 @@ import Check
   MochizukiABC.GaussianLocalization.ordinary_pilot,
   MochizukiABC.GaussianLocalization.degree_of_ordinary,
   MochizukiABC.GaussianLocalization.no_commuting_square
+
+#audit_abc MochizukiABC.GaussianLocalization.mem_marked,
+  MochizukiABC.GaussianLocalization.generated_degree,
+  MochizukiABC.GaussianLocalization.source_degree,
+  MochizukiABC.GaussianLocalization.generated_neg,
+  MochizukiABC.GaussianLocalization.ratio_pos,
+  MochizukiABC.GaussianLocalization.ratio_mul,
+  MochizukiABC.GaussianLocalization.ratio_lt_one,
+  MochizukiABC.GaussianLocalization.scale_matches_iff,
+  MochizukiABC.GaussianLocalization.modified_square,
+  MochizukiABC.GaussianLocalization.d_cast,
+  MochizukiABC.GaussianLocalization.rational_match,
+  MochizukiABC.GaussianLocalization.ratio_irrational,
+  MochizukiABC.GaussianLocalization.degree_map_of_total,
+  MochizukiABC.GaussianLocalization.no_rational_local_factor,
+  MochizukiABC.GaussianLocalization.no_field_value,
+  MochizukiABC.GaussianLocalization.ratio_irrational_43_59,
+  MochizukiABC.GaussianLocalization.extra_degree,
+  MochizukiABC.GaussianLocalization.no_extra_classes,
+  MochizukiABC.GaussianLocalization.no_extra_classes_43_59

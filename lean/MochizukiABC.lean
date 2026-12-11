@@ -85,3 +85,4 @@ import MochizukiABC.HullGluing
 import MochizukiABC.MarkedScale
 import MochizukiABC.GaussianLocalization
 import MochizukiABC.GaussianScale
+import MochizukiABC.GaussianIdeals

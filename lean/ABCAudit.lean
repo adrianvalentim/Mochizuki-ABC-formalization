@@ -912,3 +912,13 @@ import Check
   MochizukiABC.GaussianLocalization.extra_degree,
   MochizukiABC.GaussianLocalization.no_extra_classes,
   MochizukiABC.GaussianLocalization.no_extra_classes_43_59
+
+#audit_abc MochizukiABC.GaussianLocalization.same_norm,
+  MochizukiABC.GaussianLocalization.powers_represent,
+  MochizukiABC.GaussianLocalization.degree_idealLine,
+  MochizukiABC.GaussianLocalization.degree_stripLine,
+  MochizukiABC.GaussianLocalization.stripLine_one,
+  MochizukiABC.GaussianLocalization.sum_squareAt,
+  MochizukiABC.GaussianLocalization.degree_of_pilot_iso,
+  MochizukiABC.GaussianLocalization.no_squareAt_iso,
+  MochizukiABC.GaussianLocalization.no_equivalence_43_59

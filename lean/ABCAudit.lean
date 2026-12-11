@@ -801,3 +801,9 @@ import Check
 #audit_abc MochizukiABC.transvection_crosses_flag_iff,
   MochizukiABC.transvection_crosses_flag_of_dimensions, MochizukiABC.lift_direction_in_kernel,
   MochizukiABC.exists_pilot_fixed_maximizing_comparison, MochizukiABC.pilot_kummer_transport_iff
+
+#audit_abc MochizukiABC.splitting_lift_orbit_iff_period, MochizukiABC.pilotSplitIso,
+  MochizukiABC.pilotSplitIso_group, MochizukiABC.pilotSplit_power_class,
+  MochizukiABC.pilotUnitIso, MochizukiABC.pilotBlackIso, MochizukiABC.pilotBlackIso_realified,
+  MochizukiABC.pilotRealifiedIso, MochizukiABC.pilotUnitFamily,
+  MochizukiABC.exists_thetaLink_with_pilotUnitFamily

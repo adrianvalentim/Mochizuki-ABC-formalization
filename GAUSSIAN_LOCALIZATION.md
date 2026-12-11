@@ -151,6 +151,23 @@ $$
 
 The first makes $t$ irrational on the example. Subtraction gives $t=1/d_u$, a contradiction. This argument does not require the functor to preserve any chosen representatives, to come from an arithmetic functor before realification, or even to respect the places. It uses the same $G$ twice because the embedding in (v) is constructed **before** any choice of ideals. It also works without irrationality if one tests the pilot and the two squares at 43 and 59, since subtraction would give $1/d_{43}=1/d_{59}$.
 
+## What a weaker reading would have to do
+
+One must distinguish the **displayed square of categories** on [III, p. 111](https://www.kurims.kyoto-u.ac.jp/~motizuki/Inter-universal%20Teichmuller%20Theory%20III.pdf#page=111) from the **additional assertion about local ideals** on p. 112. The contradiction concerns the latter. Commutation of the displayed square alone does not imply (2).
+
+For clarity, there is a consistent alternative calculation at the level of real divisors. Use $G_t$ given by global scaling by $t>0$. Before applying $\rho_w^{-1}$, replace the exponent $m_v$ of the element supplying the ideal by
+
+$$
+ a_v(m)=\frac{m_v}{t d_v}.
+$$
+
+Then $G_t$ sends $-\sum a_v(m)D_v$ to $-\sum m_v B_v$ **exactly**, for every collection. This amounts to using the inverse of a local comparison scaled by $t d_v$. It is worth testing both possible normalizations.
+
+* For $t=1$, these real comparisons agree on every modified input. The image of the actual strip pilot still has degree $-\sum d_vr_v$, different from the degree $-\sum r_v$ of the ideal pilot. Thus existence of real comparisons of this kind does not imply the pilot assertion in III, Remark 3.8.1.
+* For $t=t_*$, the modified input for $m=\mathbf 1$ is **isomorphic as a global line** to the strip pilot. But every $a_v(\mathbf 1)$ is irrational on this example. In particular these are not the images of the marked generators under the quotient by units followed by realification. The calculation with one square shows that the agreement of classes at $\mathbf 1$ cannot extend to the original inputs of (v).
+
+This alternative is a calculation on real rays, with no claim that its arrows realize all the Kummer comparisons of II. It identifies exactly what a defense relying on the separate real isomorphisms in II, Corollary 4.7(iii), would have to establish. It would need to justify using transformed inputs in III, Proposition 3.7(v), to fix the global normalization for the actual pilot, and to prove that the downstream evaluation works with that weaker compatibility. The statement and proof of (v) provide no such change of inputs. [III, Remark 3.9.4(iv)](markdown/IUTch-III.md?plain=1#L2696) explicitly measures the powers acting on the local ring of integers, with the original exponent $1$ giving $-u_v\log p$.
+
 ## Consequence for the argument toward *abc*
 
 [III, Definition 3.8(i)](markdown/IUTch-III.md?plain=1#L2395) uses the realification of the tuple determined by the local generators. [Remark 3.8.1](markdown/IUTch-III.md?plain=1#L2449) identifies this notion with the strip pilot of [II, Definition 4.9(viii)](markdown/IUTch-II.md?plain=1#L3604). [III, Remark 3.9.4(iv)](markdown/IUTch-III.md?plain=1#L2696) computes the local log-volume for the action of the primitive as $-u_v\log p$. [Theorem 3.11(ii), p. 156](markdown/IUTch-III.md?plain=1#L3407) invokes Proposition 3.7(iii)–(v). [Remark 3.11.1(iii)](markdown/IUTch-III.md?plain=1#L3521) uses the reconstruction of Remark 2.4.2(v),(vi) at the final evaluation. The weights in [Remark 2.4.2(ii)–(iv)](markdown/IUTch-III.md?plain=1#L1827) have ratios $r_v/r_{v'}$, whereas directly pulling back the marked generators gives ratios $d_v r_v/(d_{v'} r_{v'})$. The mismatch is already present inside one theater.
@@ -172,4 +189,4 @@ The first makes $t$ irrational on the example. Subtraction gives $t=1/d_u$, a co
 
 The construction of this precise datum at seven, the Tate field calculation at 43, the stronger bound at 59, the large-prime extension and the identification of the paper's maps with (1) are mathematical arguments above. They are **not** conclusions of the Lean checker. In particular this is not a Lean disproof of `Iut.Cor312VariantHolds`.
 
-Page numbers refer to the four [author PDFs](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html) in [`pdf/`](pdf/). All four local copies matched the author's files by SHA-256 on 11 December 2026. The [revision history](revisions.md) gives their dates. The separately typeset [journal edition of II](https://doi.org/10.4171/PRIMS/57-1-2) requires a subscription. The comparison above is with the author's text.
+Page numbers refer to the four [author PDFs](https://www.kurims.kyoto-u.ac.jp/~motizuki/papers-english.html) in [`pdf/`](pdf/). All four local copies matched the author's files by SHA-256 on 11 December 2026. The [revision history](revisions.md) gives their dates. The distinction between monoid elements and the generators defining a pilot also appears in [Yamashita, p. 345](https://www.kurims.kyoto-u.ac.jp/~gokun/DOCUMENTS/abc2024Jun25.pdf#page=345). The separately typeset journal editions of [I](https://ems.press/journals/prims/articles/201525), [II](https://ems.press/journals/prims/articles/201526) and [III](https://ems.press/journals/prims/articles/201527) require a subscription. The comparison above is with the author's text.

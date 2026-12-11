@@ -6,8 +6,8 @@ strongest existing Lean formalizations from across the community into one audite
 them with our own formalization work attacking the remaining gap, and keeps local copies of
 Mochizuki's four papers right next to the code for reference.
 
-**Current status.** The repository contains about 270,000 lines of Lean source. Its two builds
-audit **1,020 declarations** and verify that each uses only a subset of Lean's standard classical
+**Current status.** The repository contains about 276,000 lines of Lean source. Its two builds
+audit **1,046 declarations** and verify that each uses only a subset of Lean's standard classical
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Lean verifies the conditional reduction
 to classical *abc*. In a fixed arithmetic realization, the marked prime-strip and the
 input packet give the same divisor at every place when the input line occupies the chosen base slot.
@@ -56,8 +56,8 @@ Corollary 3.12, remains open. [Input calculation and output question](RESEARCH_D
   `b-mehta/ABC-Exceptions`—verifying that their *abc* targets, label groups, pilot-volume schemas,
   Gaussian normalizations, and *Explicit Estimates* §5 conclusions agree.
 
-* **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 149 files /
-  ~31.8k lines):
+* **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 151 files /
+  ~32.4k lines):
   * **Exact deficit formula & tripod-height equivalence**
     ([`PilotDeficit.lean`](lean/MochizukiABC/PilotDeficit.lean),
     [`HeightComparison.lean`](lean/MochizukiABC/HeightComparison.lean),
@@ -68,6 +68,13 @@ Corollary 3.12, remains open. [Input calculation and output question](RESEARCH_D
     $h_{\mathrm{can}}(\lambda) \le (1 + \varepsilon)(\mathrm{logDiff}(\lambda) + \mathrm{logCond}(\lambda)) + B$
     on compactly bounded sets (which implies classical *abc*).
   * **Independent torsion choices at the nonzero theta labels.** Pooling all permitted root-of-unity multiples before (Ind2) leaves the designated raw packet unchanged at $e\le p-2$. At higher ramification the extra volume fits within the previous (Ind2) upper bound after accounting for the gain already used. The signed sublinear estimate for the enlarged hull is still equivalent to the bounded-degree tripod height inequality. [Theorems and fixed-datum failure test](lean/MochizukiABC/ThetaUnitDeficit.lean)
+  * **Strict separation in Step (xi).** For every datum and every nonempty choice of label sets,
+    the full hull log-volume differs from every rational multiple of the signed input log-volume.
+    Whenever recovery holds, the input lies strictly below that endpoint. For the designated
+    comparison, one scalar on one positive power over the field of moduli can certify either sign.
+    A terminating rational test decides the comparison given a certified finite norm product and exponent.
+    [What exact recovery requires](RESEARCH_DIRECTIONS.md#can-the-full-hull-itself-recover-the-input)
+    · [Lean proof](lean/MochizukiABC/HullMetric.lean) · [Test](lean/MochizukiABC/PrimeProductTest.lean)
   * **Exact comparison of the all-label and designated hulls.** For rational $j$ the hulls agree.
     On an unbounded rational family, even their common hull excludes the canonical $q$-region
     while containing another region of exactly its log-volume. At one rational prime every adelic region in that hull falls strictly short of the input even after the full procession average. For a general datum the difference
@@ -167,7 +174,7 @@ Install [elan](https://github.com/leanprover/elan) (Lean's toolchain manager), t
 both Lean projects from the repository root:
 
 ```sh
-# 1. Main formalization and axiom audit (Lean 4.32.0 — 1,018 audited declarations)
+# 1. Main formalization and axiom audit (Lean 4.32.0 — 1,044 audited declarations)
 cd lean
 lake exe cache get
 lake build
@@ -182,7 +189,7 @@ lake build
 * **Fast partial build**: run `lake build +MochizukiABC.Arithmetic` inside `lean/` to check the
   integer *abc* statement and equivalences without compiling the vendored geometric trunk.
 * **Axiom audit**: both default builds run `#audit_abc` ([`lean/audit/Check.lean`](lean/audit/Check.lean)),
-  which checks the transitive axiom closure of all **1,020** named declarations and fails on
+  which checks the transitive axiom closure of all **1,046** named declarations and fails on
   `sorryAx` or any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. (Explicit
   theorem hypotheses such as `Iut.Cor312VariantHolds` remain visible in the theorem types.)
 * Cold builds compile [`lean/vendor/iut`](lean/vendor/iut) from source after fetching Mathlib's
@@ -196,10 +203,10 @@ lake build
 
 | Path | What it is |
 |---|---|
-| [`lean/MochizukiABC/`](lean/MochizukiABC) | **149 Lean 4 modules** (~31.8k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
-| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **1,018** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
+| [`lean/MochizukiABC/`](lean/MochizukiABC) | **151 Lean 4 modules** (~32.4k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
+| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **1,044** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
 | [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**765 Lean files**, ~234k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
-| [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, and `ABCExceptions` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
+| [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, `ABCExceptions`, and `IsTranscendentalPi` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
 | [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |
 | [`lean/README.md`](lean/README.md) | Detailed technical guide to every Lean module, theorem, and entry point for working on the open step. |
 | [`STEP_XI_AUDIT.md`](STEP_XI_AUDIT.md) | Full report on the 56-declaration Lean audit of IUT III, Step (xi) and the 2019–2020 revisions. |

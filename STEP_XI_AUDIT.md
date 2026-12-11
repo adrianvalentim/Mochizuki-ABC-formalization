@@ -1,7 +1,7 @@
 # Formal Lean 4 Audit of IUT III, Step (xi): Non-Derivability, Extracted Witnesses, and the Remark 3.10.2 Composite
 
 **Formalization:** [`lean/MochizukiABC/StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) (1,388 lines; **56** `#audit_abc`-verified declarations; zero `sorry`s; zero warnings; standard Lean 4 classical axioms `[propext, Classical.choice, Quot.sound]` only)  
-**Verification:** Lean 4.32.0. The main build audits **1,018** declarations. The Step (xi) module also replays with `leanchecker`.
+**Verification:** Lean 4.32.0. The main build audits **1,044** declarations. The Step (xi) module also replays with `leanchecker`.
 
 **Primary sources audited:** [`markdown/IUTch-III.md`](markdown/IUTch-III.md) / [`text/IUTch-III.txt`](text/IUTch-III.txt) (May 2020 text, pp. 89–196) and [`revisions.md`](revisions.md) (2012–2020 revision log)
 
@@ -33,7 +33,7 @@ Precision about what is machine-checked versus what remains a paper-to-code obli
   * We do **not** claim that Lean alone rules out every arithmetic construction achieving both bounds with $\kappa > 1$, nor that `ExtendedThm311Package` formally exhausts every object or morphism in the unformalized paper.
   * We do **not** claim strict logical strength of `StatementII` over classical rational `ABC`: the repository proves `SublinearPilotDeficit ↔ StatementII` and `StatementII → ABC`.
 * **What *is* machine-checked in Lean 4:**
-  * The **56** audited declarations from [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) (among **1,018** total in [`ABCAudit.lean`](lean/ABCAudit.lean)) are verified with zero `sorry`s under `[propext, Classical.choice, Quot.sound]` only, and the module replays cleanly under `leanchecker`.
+  * The **56** audited declarations from [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) (among **1,044** total in [`ABCAudit.lean`](lean/ABCAudit.lean)) are verified with zero `sorry`s under `[propext, Classical.choice, Quot.sound]` only, and the module replays cleanly under `leanchecker`.
   * In particular, the specified numerical, quotient, and diagrammatic hypotheses (distinct lines, $\det_{\otimes M}$, `UpperQuot`, `(P1)` hull closure, `(sQ4)` shifts, and a commuting `Remark3102Diagram` with identity 0-column composite) are formally **insufficient** to derive Step (xi).
 * **Exact remaining obligation for the published Step (xi) inference:**  
   The stronger conclusion about Mochizuki's published text turns on (a) which degree normalizations its actual arithmetic Kummer, evaluation, and return maps induce (in particular, commutativity of the Remark 3.10.2 rectangle alone does not force `c_3111 = 1`—one must verify the scales of the published arrows), (b) which outputs the indeterminacies `(Ind1)–(Ind3)`, sign conditions, product formula, and inverse systems of regions permit, and (c) constructing—*independently of Step (xi-f)*—an actual `(cQ3)` local-global arithmetic witness (or an equivalent concrete degree-one linear morphism from the `M`-scaled designated hull divisor to the `M`-scaled `q`-pilot object in `GlobalRealified D.Kt`, accounting for the sign reversal between log-volumes and divisor degrees).
@@ -109,6 +109,14 @@ The three squares of the Remark 3.10.2 rectangle (IUT III, p. 152) identify the 
   * `globalRealified_detPow_hom_iff_variant` and `globalRealified_detPow_hom_iff_ss`: equivalent formulations directly inside `GlobalRealified D.Kt` via degree-one (`f.deg = 1`, linear) morphisms running from the `M`-scaled hull divisor (`packetDivisorObj`) to the `M`-scaled `q`-pilot object (`qPilotObj`) — where the arrow reverses relative to signed log-volumes because normalized divisor degree is minus log-volume (`-MR ≤ Ma`).
   * `canonicalNoncontainment_with_loopClosure`: exhibits genuine `D` where `¬ InHullOfImage D (qRegion D)` yet both `ClosedLoopCloses` and `ClosedLoopClosesWithGap` hold for every `L, K, M ≥ 1, m : ℤ`.
 
+**Further check on the endpoints.** For any nonempty sets of labels and any two positive
+integer powers, the scaled full hull and scaled input are never isomorphic in
+`GlobalRealified D.Kt`. Their normalized degrees differ because only the full hull has a
+transcendental exponential of its log-volume. A linear morphism can still exist in the
+required direction. The prime-strip isomorphisms in (xi-e) precede the evaluation.
+In (xi-f) the input could occur strictly inside the interval of output volumes.
+[Separation theorem](lean/MochizukiABC/HullMetric.lean#L267) · [Scope of the test](RESEARCH_DIRECTIONS.md#can-the-full-hull-itself-recover-the-input)
+
 ### Part VIII: Exact 6-Arrow Trace of Remark 3.10.2 & Remark 3.11.1(iii)
 * **Primary text:** [`text/IUTch-III.txt`, Remark 3.10.2, p. 152](text/IUTch-III.txt#L10259-L10335) and [Remark 3.11.1(iii), p. 161](text/IUTch-III.txt#L10958-L10981).
 * **Lean declarations ([`StepXIAudit.lean`, L1202–L1388](lean/MochizukiABC/StepXIAudit.lean#L1202-L1388)):**
@@ -127,8 +135,10 @@ From the repository root:
 cd lean
 lake build
 lake env leanchecker MochizukiABC.StepXIAudit
+lake env leanchecker MochizukiABC.HullMetric
+lake env leanchecker MochizukiABC.PrimeProductTest
 ```
 
 Expected result:
 * `MochizukiABC.StepXIAudit`: builds with **zero errors and zero warnings**, and replays cleanly under `leanchecker`.
-* `ABCAudit.lean`: verifies **1,018** distinct audited declarations, including the **56** audited declarations from `MochizukiABC.StepXIAudit`, each depending solely on subsets of `[propext, Classical.choice, Quot.sound]` (with `comp3111_eq_u3_k3`, `comp3111_eq_k4_l3`, and `fullChain3111_pilot` depending on `[Quot.sound]` alone).
+* `ABCAudit.lean`: verifies **1,044** distinct audited declarations, including the **56** audited declarations from `MochizukiABC.StepXIAudit`, each depending solely on subsets of `[propext, Classical.choice, Quot.sound]` (with `comp3111_eq_u3_k3`, `comp3111_eq_k4_l3`, and `fullChain3111_pilot` depending on `[Quot.sound]` alone).

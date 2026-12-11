@@ -812,3 +812,18 @@ import Check
   MochizukiABC.commutator_reaches_boundary, MochizukiABC.boundary_multiplier_not_natural,
   MochizukiABC.power_layers_of_commuting_mod,
   MochizukiABC.marked43_first_multiplier_test, MochizukiABC.all_layers_of_two_digit_first_multiplier
+
+#audit_abc PilotPi.IsTranscendentalPiReal, MochizukiABC.finite_hull_volume_algebraic,
+  MochizukiABC.qPilot_volume_algebraic, MochizukiABC.shell_volume_transcendental,
+  MochizukiABC.exact_recovery_arch_transcendental, MochizukiABC.packetMean_infinite_thetaHull,
+  MochizukiABC.hull_ratio_transcendental, MochizukiABC.hull_logVol_ne_rat_mul,
+  MochizukiABC.hull_comparison_iff_strict, MochizukiABC.no_iso_hull_qPilot_powers,
+  MochizukiABC.hull_comparison_iff_rational_approximants, MochizukiABC.variant_iff_zero_allowance,
+  MochizukiABC.variant_iff_basePlace_strict, MochizukiABC.not_variant_iff_basePlace_strict,
+  MochizukiABC.transported_recovery_arch_transcendental,
+  MochizukiABC.finiteThetaRadius_relative_transcendental, MochizukiABC.simultaneousInputVolume_iff_radius_lt
+
+#audit_abc MochizukiABC.machinLower, MochizukiABC.machinUpper, MochizukiABC.machin_bounds,
+  MochizukiABC.tendsto_machin, MochizukiABC.exists_machin_separation, MochizukiABC.primeProductTest,
+  MochizukiABC.primeProductTest_correct, MochizukiABC.variant_iff_primeProductTest,
+  MochizukiABC.simultaneousInputVolume_iff_primeProductTest

@@ -51,7 +51,7 @@ a cold build. The companion uses Lean 4.36.0, the version pinned by the independ
 library. For a smaller first build, `lake build +MochizukiABC.Arithmetic` from this directory checks
 the integer *abc* statement and equivalences without compiling the geometric reduction.
 
-Both default builds check the transitive axioms of their named results (**1,018** declarations in
+Both default builds check the transitive axioms of their named results (**1,044** declarations in
 `ABCAudit.lean` and **2** in `compare/iutlean/Audit.lean`). The checks fail on an admitted proof
 (`sorryAx`) or any other axiom outside `propext`, `Classical.choice`, and `Quot.sound`. A
 hypothesis in a theorem's type is still required even when its axiom check passes.
@@ -60,6 +60,33 @@ hypothesis in a theorem's type is still required even when its axiom check passe
 ---
 
 ## Analysis of the remaining gap (Corollary 3.12 / Step (xi))
+
+### Deciding a single certified comparison
+
+[`HullMetric.lean`](MochizukiABC/HullMetric.lean) proves that the signed pilot deficit is
+never zero. The proof works for every nonempty choice of label sets. For the designated
+comparison, `variant_iff_zero_allowance` removes the quantifier over arbitrarily small
+positive allowances. The theorems `variant_iff_basePlace_strict` and
+`not_variant_iff_basePlace_strict` give opposite sign tests over the field of moduli.
+
+[`PrimeProductTest.lean`](MochizukiABC/PrimeProductTest.lean) computes whether $q\le\pi^d$
+using only rational arithmetic. These examples test the numerical routine.
+
+```lean
+import MochizukiABC.PrimeProductTest
+
+#eval MochizukiABC.primeProductTest (103993 / 33102) 1  -- true
+#eval MochizukiABC.primeProductTest (104348 / 33215) 1  -- false
+```
+
+For an actual datum, `variant_iff_primeProductTest` requires an integral divisor $Z$
+and a proof that its realification equals a positive multiple $m$ of the
+[comparison divisor](MochizukiABC/PilotPrimeProduct.lean). Supply the resulting rational
+`pilotPrimeFactor D m Z.1` and natural `pilotPiPower D m` as the two numerical inputs.
+For the stronger identified-copies condition, `simultaneousInputVolume_iff_primeProductTest`
+uses a certified rational power of [`finiteThetaRadius`](MochizukiABC/ThetaRadius.lean).
+The routine does not compute the field, local orders or certificate from a curve.
+Large exponents can make exact powering expensive.
 
 ### Equivalence with the bounded-degree tripod height inequality
 

@@ -79,3 +79,8 @@ name = "ABCAudit"
 name = "JoshiNumerics"
 srcDir = ".lake/packages/lean-demo/lean"
 roots = ["JoshiGaussian", "JoshiBounds", "JoshiTilde"]
+
+[[lean_lib]]
+name = "IsTranscendentalPi"
+srcDir = "vendor"
+globs = ["IsTranscendentalPi.+"]

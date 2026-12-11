@@ -857,3 +857,13 @@ import Check
   MochizukiABC.HullGluing.no_ray_descent, MochizukiABC.HullGluing.negative_crossing,
   MochizukiABC.HullGluing.input_reading, MochizukiABC.HullGluing.hull_reading,
   MochizukiABC.HullGluing.input_isoLift_outside, MochizukiABC.HullGluing.input_component_iff_variant
+
+#audit_abc MochizukiABC.MarkedScale.raw_neg, MochizukiABC.MarkedScale.factor_pos,
+  MochizukiABC.MarkedScale.same_local, MochizukiABC.MarkedScale.model_degree,
+  MochizukiABC.MarkedScale.represents_iff, MochizukiABC.MarkedScale.transport_degree,
+  MochizukiABC.MarkedScale.transport_mark, MochizukiABC.MarkedScale.fixes_nonzero_iff,
+  MochizukiABC.MarkedScale.comp_multiplier, MochizukiABC.MarkedScale.q_degree,
+  MochizukiABC.MarkedScale.measured_degree, MochizukiABC.MarkedScale.linked_iff,
+  MochizukiABC.MarkedScale.linked_range, MochizukiABC.MarkedScale.shift_square,
+  MochizukiABC.MarkedScale.arbitrarily_large, MochizukiABC.MarkedScale.strict_subfamily,
+  MochizukiABC.MarkedScale.calibration_iff_variant

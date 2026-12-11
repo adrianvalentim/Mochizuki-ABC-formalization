@@ -4,7 +4,7 @@ The question is which set IUT IV, Theorem 1.10, Step (v) bounds. With $p=7840081
 
 This is a counterexample to applying Step (v) to the union in a fixed packet. Its scope depends on the order of operations in [IUT III, Corollary 3.12](markdown/IUTch-III.md?plain=1#L3756). It gives no counterexample to the global inequality of Theorem 1.10, to the numerical lower bound in Corollary 3.12 or to *abc*.
 
-**Related work.** Toshihisa Urahigashi's [local non-containment note](https://doi.org/10.5281/zenodo.23166432) treats two multiplicative places with different orders. It explicitly separates membership and closure under the orbit in `4. The test here uses one good and one bad place, checks both averages and compares the concrete Lean packet volumes. A [separate calculation at 7](FIXED_LABEL_STEP_V.md) fixes the label throughout.
+**Related work.** Toshihisa Urahigashi's [local non-containment note](https://doi.org/10.5281/zenodo.23166432) treats two multiplicative places with different orders. It explicitly separates membership and closure under the orbit in Section 4. His [November catalogue](https://aixiv.online/abs/2611.00098) also discusses mixed primes and averaging. The test here uses one good and one bad place, checks both averages and compares the concrete Lean packet volumes. A [separate calculation at 7](FIXED_LABEL_STEP_V.md) fixes the label throughout.
 
 ## The two operations
 

@@ -77,3 +77,21 @@ Existence of *some* such lift of $X$ is equivalent to $\deg X\le b$. Necessity a
 * `input_component_iff_variant` proves that existence of a lift in the distinguished component is equivalent to `Corollary312Variant`. This is the designated packet calculation. The categorical test itself applies to any fixed hull determinant.
 
 Mochizuki's [later description, pp. 154–156](https://www.kurims.kyoto-u.ac.jp/~motizuki/Essential%20Logical%20Structure%20of%20Inter-universal%20Teichmuller%20Theory.pdf#page=154) keeps the original gluing fixed and explains closure as reaching the same container. The test changes neither the gluing nor the hull. It isolates the extra work required for the claimed engulfment. An argument that uses only the existence of the displayed local-global collections loses the degree bound. An argument that retains local maps gluing to the distinguished target must obtain that compatibility from the earlier construction, or prove the required bound another way. No operation on the actual theta images is asserted to produce the auxiliary line $X$ in the counterexample.
+
+## What does the full strip isomorphism do to the scale?
+
+[IUT III, Remark 2.4.2(iii)–(vi)](markdown/IUTch-III.md?plain=1#L1842) allows different negative marks in one ordered Picard group. To test how much a *fixed* isomorphism tells us, take the repository's full `FRlfBlackStrip` over any initial datum $D$. Let $t<0$ be the normalized degree of the raw marked line in the standard model. For each $x<0$ use the same global category with identification to that model given by multiplying divisors by $t/x$. Leave all local data, including Galois actions, units and the local maps in **model coordinates**, unchanged. A line of ordinary normalized degree $x$ now represents the mark.
+
+Every strip isomorphism $f$ between the presentations for $x$ and $y$ satisfies
+
+$$
+\frac{t}{y}\deg(fL)=\frac{t}{x}\deg(L),
+\qquad
+\deg(fL)=\frac{y}{x}\deg(L)
+$$
+
+for every line $L$, where degrees are measured before the identifications. This follows by applying degree to the commuting isomorphism with the common model. Such links exist with the identity on all local data. Taking the same link at each level of an integer-indexed sequence and shifting both sequences by one preserves the formula. In fact the squares commute in degree for *all* choices of the horizontal and vertical isomorphisms between these presentations. Fixing a link removes freedom to vary its multiplier, but gives no equation setting that multiplier to one.
+
+Take $x=-|\log q|$. Let $R$ be the reading of the designated theta hull. In [`MarkedScale.lean`](lean/MochizukiABC/MarkedScale.lean), `linked_range` proves that the negative $y$ obtainable from holomorphic subregions, with every finite packet fixed and the input carried to the measured output up to isomorphism, are **exactly** those with $y\le R$. Indeed the archimedean radii can decrease the reading by any nonnegative amount. Thus even an entire lower ray strictly below $x$ supports such links. It is only a subfamily. The whole family contains $x$ precisely if $x\le R$. By `calibration_iff_variant`, asking that even one such link preserve ordinary degree on one line of nonzero degree is equivalent to that same comparison.
+
+The construction changes the identification between a presentation and the model. All automorphisms in a single fixed presentation preserve degree. The calculation isolates the role of the identification in [Steps 4–8 of the later explanation](https://www.kurims.kyoto-u.ac.jp/~motizuki/Essential%20Logical%20Structure%20of%20Inter-universal%20Teichmuller%20Theory.pdf#page=151). It does not show that the six-arrow evaluation produces arbitrary identifications or that its full set of possible outputs omits $x$. The [local normalization of the input](RESEARCH_DIRECTIONS.md#what-the-prime-strip-isomorphism-preserves) is a separate question.

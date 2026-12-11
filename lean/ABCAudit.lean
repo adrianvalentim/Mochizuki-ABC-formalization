@@ -787,3 +787,9 @@ import Check
   MochizukiABC.localGalComparisonMod_of_ramification, MochizukiABC.localGalComparisonMod_moderate,
   MochizukiABC.markedThree_comparison_precision, MochizukiABC.exists_finite_localGal_hull_family,
   MochizukiABC.correlated_tensorHull_of_equal_norm, MochizukiABC.localGal_span_le_iff_residues
+
+#audit_abc MochizukiABC.orderBall_of_tame_fixed_class, MochizukiABC.span_eq_orderBall_of_attained,
+  MochizukiABC.marked43_tame_descent_hull, MochizukiABC.relative_descent_integer_hull,
+  MochizukiABC.marked43_hull_of_relative_descent, MochizukiABC.marked43_descent_family_exponents,
+  MochizukiABC.TameDescent43.pole_factors, MochizukiABC.TameDescent43.frobenius_test,
+  MochizukiABC.TameDescent43.global_recovery

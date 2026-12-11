@@ -827,3 +827,13 @@ import Check
   MochizukiABC.tendsto_machin, MochizukiABC.exists_machin_separation, MochizukiABC.primeProductTest,
   MochizukiABC.primeProductTest_correct, MochizukiABC.variant_iff_primeProductTest,
   MochizukiABC.simultaneousInputVolume_iff_primeProductTest
+
+#audit_abc MochizukiABC.ContainsRelabeledSamples.at_label, MochizukiABC.mixed_capsule_lower,
+  MochizukiABC.mixed_packet_lower, MochizukiABC.mixed_prime_invariants, MochizukiABC.mixed_step_v_failure,
+  MochizukiABC.literal_contains_relabeled, MochizukiABC.literal_exceeds_capsule_bound,
+  MochizukiABC.identity_over_capsule_permutation, MochizukiABC.relabeled_of_natural_hull,
+  MochizukiABC.mixed_capsule_separation
+
+#audit_abc MochizukiABC.MixedLegendre7.split_prime, MochizukiABC.MixedLegendre7.parameter,
+  MochizukiABC.MixedLegendre7.norm_factorization, MochizukiABC.MixedLegendre7.factors_prime,
+  MochizukiABC.MixedLegendre7.frobenius_test, MochizukiABC.MixedLegendre7.ramification

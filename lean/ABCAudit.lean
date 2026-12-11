@@ -759,3 +759,13 @@ import Check
   MochizukiABC.processionLoss_bounds, MochizukiABC.markedPrimeOrder_from_processionLoss,
   MochizukiABC.pilotFromProcessionLoss_eq, MochizukiABC.processionLoss_selected
 #audit_abc MochizukiABC.zeroLabel_thetaRatio_roots, MochizukiABC.zeroLabel_powered_packet
+
+#audit_abc MochizukiABC.unitTwists_union_hull, MochizukiABC.zeroLabel_intersection_hulls,
+  MochizukiABC.zeroLabel_pooled_eq_iff, MochizukiABC.zeroLabel_pooled_subset,
+  MochizukiABC.zeroLabel_pooled_moderate, MochizukiABC.zeroLabel_pooled_admissible,
+  MochizukiABC.zeroLabelReference_eq,
+  MochizukiABC.unitStable_shellIndex_modEq, MochizukiABC.unitStable_torsion_modEq,
+  MochizukiABC.rootStable_torsion_modEq, MochizukiABC.movingUnit_gain,
+  MochizukiABC.movingUnit_packet_volume, MochizukiABC.movingUnit_pooled_volume,
+  MochizukiABC.markedThree_curve_comparison,
+  MochizukiABC.markedThree_frobenius_seven

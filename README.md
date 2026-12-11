@@ -7,7 +7,7 @@ them with our own formalization work attacking the remaining gap, and keeps loca
 Mochizuki's four papers right next to the code for reference.
 
 **Current status.** The repository contains about 270,000 lines of Lean source. Its two builds
-audit **937 declarations** and verify that each uses only a subset of Lean's standard classical
+audit **952 declarations** and verify that each uses only a subset of Lean's standard classical
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Lean verifies the conditional reduction
 to classical *abc*. In a fixed arithmetic realization, the marked prime-strip and the
 input packet give the same divisor at every place when the input line occupies the chosen base slot.
@@ -56,8 +56,8 @@ Corollary 3.12, remains open. [Input calculation and output question](RESEARCH_D
   `b-mehta/ABC-Exceptions`—verifying that their *abc* targets, label groups, pilot-volume schemas,
   Gaussian normalizations, and *Explicit Estimates* §5 conclusions agree.
 
-* **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 142 files /
-  ~29.5k lines):
+* **Our original analysis of the open step** ([`lean/MochizukiABC`](lean/MochizukiABC), 143 files /
+  ~29.9k lines):
   * **Exact deficit formula & tripod-height equivalence**
     ([`PilotDeficit.lean`](lean/MochizukiABC/PilotDeficit.lean),
     [`HeightComparison.lean`](lean/MochizukiABC/HeightComparison.lean),
@@ -166,7 +166,7 @@ Install [elan](https://github.com/leanprover/elan) (Lean's toolchain manager), t
 both Lean projects from the repository root:
 
 ```sh
-# 1. Main formalization and axiom audit (Lean 4.32.0 — 935 audited declarations)
+# 1. Main formalization and axiom audit (Lean 4.32.0 — 950 audited declarations)
 cd lean
 lake exe cache get
 lake build
@@ -181,7 +181,7 @@ lake build
 * **Fast partial build**: run `lake build +MochizukiABC.Arithmetic` inside `lean/` to check the
   integer *abc* statement and equivalences without compiling the vendored geometric trunk.
 * **Axiom audit**: both default builds run `#audit_abc` ([`lean/audit/Check.lean`](lean/audit/Check.lean)),
-  which checks the transitive axiom closure of all **937** named declarations and fails on
+  which checks the transitive axiom closure of all **952** named declarations and fails on
   `sorryAx` or any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. (Explicit
   theorem hypotheses such as `Iut.Cor312VariantHolds` remain visible in the theorem types.)
 * Cold builds compile [`lean/vendor/iut`](lean/vendor/iut) from source after fetching Mathlib's
@@ -195,8 +195,8 @@ lake build
 
 | Path | What it is |
 |---|---|
-| [`lean/MochizukiABC/`](lean/MochizukiABC) | **142 Lean 4 modules** (~29.5k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
-| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **935** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
+| [`lean/MochizukiABC/`](lean/MochizukiABC) | **143 Lean 4 modules** (~29.9k lines): conditional reduction to *abc*, exact deficit formula, tripod-height equivalences, density-1 and unbounded-family proofs, Arakelov & Kummer models, obstructions, and the [`StepXIAudit.lean`](lean/MochizukiABC/StepXIAudit.lean) audit. |
+| [`lean/ABCAudit.lean`](lean/ABCAudit.lean) | Axiom-audit target verifying **950** declarations across `MochizukiABC`, `vendor/iut`, and integrated external libraries. |
 | [`lean/vendor/iut/`](lean/vendor/iut) | Editable snapshot of [`lana-agents/iut`](https://github.com/lana-agents/iut) (**765 Lean files**, ~234k lines) plus our additive-error extensions to IUT IV Theorem 1.10 and Corollaries 2.2–2.3. |
 | [`lean/vendor/`](lean/vendor) | Vendored Lean code and licenses from `Gogopex`, `DrAbx123`, `Urahigashi`, `Shimizu`, `wyx66624`, and `ABCExceptions` (other external repos are pinned in [`lean/lakefile.toml`](lean/lakefile.toml)). |
 | [`lean/compare/iutlean/`](lean/compare/iutlean) | Lean 4.36.0 companion project (**2** audited declarations) proving equivalence between `MochizukiABC.ABC` and rational Vojta from `adamrsophie/IUTLean`. |

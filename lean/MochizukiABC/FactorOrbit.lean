@@ -216,7 +216,9 @@ private theorem orbitPacket_volume (hc : ∀ j, IsOver K p (C j))
   rw [hHull, hvol, ← Finset.sum_neg_distrib, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ => by rw [hrad j]
 
-private theorem single_factor_volume (hc : ∀ j, IsOver K p (C j)) (l : ι)
+/-- The degree of a saturated packet with one arbitrary nonzero multiplier,
+relative to the unscaled hull, depends only on the orbit in its chosen slot. -/
+theorem single_factor_volume (hc : ∀ j, IsOver K p (C j)) (l : ι)
     (x : completionAt K (finPart K (C l))) (hx : x ≠ 0) :
     componentVol (.finite p) C (LocalTheory.leastHull (.finite p) C
       (⋃ φ ∈ tensorAut p C, φ '' (incl p C l _ (hW hc l) x • tensorLogShell p C))) =

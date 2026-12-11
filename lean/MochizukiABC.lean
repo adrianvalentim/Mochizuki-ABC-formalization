@@ -72,3 +72,4 @@ import MochizukiABC.ProcessionDegreeReading
 import MochizukiABC.ZeroLabelHull
 import MochizukiABC.ThetaUnitDeficit
 import MochizukiABC.FixedIsmPacket
+import MochizukiABC.LocalComparisonReduction

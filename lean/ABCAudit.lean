@@ -781,3 +781,9 @@ import Check
   MochizukiABC.fixedIsmPacket_single, MochizukiABC.fixedIsmPacket_unitHull, MochizukiABC.fixedIsmReference_eq,
   MochizukiABC.fixedIsmReading_eq, MochizukiABC.fixedIsmReading_recovers_input,
   MochizukiABC.fixedIsmReading_comparison_iff, MochizukiABC.fixedIsmReading_lt_designated
+
+#audit_abc MochizukiABC.norm_eq_of_latticeComparisonMod, MochizukiABC.finite_latticeQuotient_shell,
+  MochizukiABC.localGalComparisonMod_determines_norm, MochizukiABC.localGalComparisonMod_one_of_ball,
+  MochizukiABC.localGalComparisonMod_of_ramification, MochizukiABC.localGalComparisonMod_moderate,
+  MochizukiABC.markedThree_comparison_precision, MochizukiABC.exists_finite_localGal_hull_family,
+  MochizukiABC.correlated_tensorHull_of_equal_norm, MochizukiABC.localGal_span_le_iff_residues

@@ -807,3 +807,8 @@ import Check
   MochizukiABC.pilotUnitIso, MochizukiABC.pilotBlackIso, MochizukiABC.pilotBlackIso_realified,
   MochizukiABC.pilotRealifiedIso, MochizukiABC.pilotUnitFamily,
   MochizukiABC.exists_thetaLink_with_pilotUnitFamily
+
+#audit_abc MochizukiABC.latticeComparisonMod_commute_iff, MochizukiABC.multiplied_shell_commutator_iff,
+  MochizukiABC.commutator_reaches_boundary, MochizukiABC.boundary_multiplier_not_natural,
+  MochizukiABC.power_layers_of_commuting_mod,
+  MochizukiABC.marked43_first_multiplier_test, MochizukiABC.all_layers_of_two_digit_first_multiplier

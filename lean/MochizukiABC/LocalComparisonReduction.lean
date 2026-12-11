@@ -39,6 +39,32 @@ private theorem difference_of_reduction {A G : E →+ L} {W : AddSubgroup E} {B 
   change ((⟨A x,hA x hx⟩ : B) : LatticeQuotient B n) = ((⟨G x,hG x hx⟩ : B) : LatticeQuotient B n) at h
   obtain ⟨t, ht⟩ := QuotientAddGroup.eq_iff_sub_mem.mp h
   exact ⟨t,t.2, (congrArg (fun a : B => (a:L)) ht).symm⟩
+
+/-- Two endomorphisms of a lattice commute on its quotient W/nW
+precisely when their commutator on lattice representatives lands in nW. -/
+theorem latticeComparisonMod_commute_iff (W : AddSubgroup E) (F T : E →+ E)
+    (hF : ∀ x ∈ W, F x ∈ W) (hT : ∀ x ∈ W, T x ∈ W) (n : ℕ) :
+    (latticeComparisonMod F W W hF n).comp (latticeComparisonMod T W W hT n) =
+      (latticeComparisonMod T W W hT n).comp (latticeComparisonMod F W W hF n) ↔
+    ∀ x ∈ W, ∃ y ∈ W, F (T x) - T (F x) = n • y := by
+  have test (x : W) :
+      ((⟨F (T x), hF _ (hT _ x.2)⟩ : W) : LatticeQuotient W n) =
+        ((⟨T (F x), hT _ (hF _ x.2)⟩ : W) : LatticeQuotient W n) ↔
+      ∃ y ∈ W, F (T x) - T (F x) = n • y := by
+    rw [QuotientAddGroup.eq_iff_sub_mem]
+    constructor
+    · rintro ⟨y, hy⟩
+      exact ⟨y, y.2, (congrArg (fun a : W => (a:E)) hy).symm⟩
+    · rintro ⟨y, hy, he⟩
+      exact ⟨⟨y, hy⟩, Subtype.ext he.symm⟩
+  constructor
+  · intro he x hx
+    exact (test ⟨x,hx⟩).mp (DFunLike.congr_fun he ((⟨x,hx⟩ : W) : LatticeQuotient W n))
+  · intro he
+    apply AddMonoidHom.ext
+    intro a
+    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
+    exact (test x).mpr (he _ x.2)
 end Reduction
 
 section Norm

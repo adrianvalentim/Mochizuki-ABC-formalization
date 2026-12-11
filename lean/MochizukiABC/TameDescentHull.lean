@@ -242,6 +242,179 @@ theorem marked43_hull_of_relative_descent [CharZero L] {J : Type*} (F : J → L 
     hcop hin hstep hW hGal hval n
   simpa only [heabs,mul_comm n,add_comm s] using h
 
+/-- Multiplication by a nonzero scalar takes one entire valuation
+layer to the layer translated by its order. -/
+private theorem mul_mem_orderBall {b : L} (hb : b ≠ 0) (x : L) (s : ℤ) :
+    b*x ∈ orderBall p L (s + v p b) ↔ x ∈ orderBall p L s := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp only [mul_zero, Submodule.zero_mem]
+  · rw [mem_orderBall (mul_ne_zero hb hx), mem_orderBall hx, v_mul hb hx]
+    omega
+
+/-- For any allowed loss, the containment of the transported multiplied
+shell is equivalent to a bound on the error in interchanging multiplication
+with transport. The multiplier on the target may differ by a unit. -/
+theorem multiplied_shell_commutator_iff (F : L →+ L) {s j : ℤ} {b c : L}
+    (hb : b ≠ 0) (hc : c ≠ 0) (hv : v p b = v p c) (hj : 0 ≤ j)
+    (hF : ∀ x ∈ orderBall p L s, F x ∈ orderBall p L s) :
+    (∀ z ∈ orderBall p L (s + v p b), F z ∈ orderBall p L (s + v p b - j)) ↔
+    ∀ x ∈ orderBall p L s, F (b*x) - c*F x ∈ orderBall p L (s + v p b - j) := by
+  have hcF (x : L) (hx : x ∈ orderBall p L s) : c*F x ∈ orderBall p L (s + v p b - j) :=
+    orderBall_antitone (by omega : s + v p b - j ≤ s + v p c)
+      ((mul_mem_orderBall hc _ _).mpr (hF x hx))
+  constructor
+  · intro h x hx
+    exact Submodule.sub_mem _ (h _ ((mul_mem_orderBall hb _ _).mpr hx)) (hcF x hx)
+  · intro h z hz
+    have hbx : b*(z/b) = z := mul_div_cancel₀ _ hb
+    have hx := (mul_mem_orderBall hb (z/b) s).mp (hbx ▸ hz)
+    simpa only [sub_add_cancel, hbx] using Submodule.add_mem _ (h _ hx) (hcF _ hx)
+
+/-- A single integer whose image reaches the outer layer detects failure
+of multiplication compatibility at every nonzero residue order. The
+error has exactly the outermost possible order for the same integer z. -/
+theorem commutator_reaches_boundary (F : L →+ L) {s : ℤ} {z b c : L}
+    (hz : z ∈ orderBall p L 0) (hout : F z ∉ orderBall p L (s+1))
+    (hF : ∀ x ∈ orderBall p L s, F x ∈ orderBall p L s)
+    (hb : b ≠ 0) (hc : c ≠ 0) (hlo : 0 < v p c) (hhi : s + v p b ≤ 0) (hs : s ≤ 0) :
+    ∃ x ∈ orderBall p L s, b*x = z ∧ F (b*x) - c*F x ∈ orderBall p L s ∧
+      F (b*x) - c*F x ∉ orderBall p L (s+1) := by
+  have hbx : b*(z/b) = z := mul_div_cancel₀ _ hb
+  have hx := (mul_mem_orderBall hb (z/b) s).mp (hbx ▸ orderBall_antitone hhi hz)
+  have hi := orderBall_antitone (by omega : s+1 ≤ s + v p c)
+    ((mul_mem_orderBall hc _ _).mpr (hF _ hx))
+  refine ⟨_, hx, hbx, ?_, ?_⟩
+  · rw [hbx]
+    exact Submodule.sub_mem _ (hF z (orderBall_antitone hs hz)) (orderBall_antitone (by omega) hi)
+  · intro h
+    apply hout
+    simpa only [sub_add_cancel, hbx] using Submodule.add_mem _ h hi
+
+/-- A pilot-fixing comparison with a boundary witness prevents even
+the reduced multiplication operator from being natural under that comparison.
+Any operator assigned functorially to fixed input data must commute with
+an automorphism of those data on W/pW. -/
+theorem boundary_multiplier_not_natural (F : L →+ L) {s : ℤ} {b z : L}
+    (hpv : 0 < v p (p:L)) (hb : b ≠ 0) (hbv : 0 < v p b) (hhi : s + v p b ≤ 0)
+    (hz : z ∈ orderBall p L 0) (hout : F z ∉ orderBall p L (s+1))
+    (hF : ∀ x ∈ orderBall p L s, F x ∈ orderBall p L s) :
+    let W := (orderBall p L s).toAddSubgroup
+    let hT : ∀ x ∈ W, (AddMonoidHom.mulLeft b) x ∈ W := fun x hx =>
+      orderBall_antitone (by omega) ((mul_mem_orderBall hb x s).mpr hx)
+    let A := latticeComparisonMod F W W hF p
+    let T := latticeComparisonMod (AddMonoidHom.mulLeft b) W W hT p
+    A.comp T ≠ T.comp A := by
+  intro W hT A T hcomm
+  obtain ⟨x, hx, _, _, hbad⟩ := commutator_reaches_boundary F hz hout hF hb hb hbv hhi (by omega)
+  obtain ⟨y, hy, he⟩ := (latticeComparisonMod_commute_iff W F _ hF hT p).mp hcomm x hx
+  apply hbad
+  change F (b*x) - b*F x = p • y at he
+  rw [he, nsmul_eq_mul]
+  exact orderBall_antitone (by omega : s+1 ≤ s+v p (p:L))
+    ((mul_mem_orderBall (natCast_p_ne_zero (p := p) (K := L)) y s).mpr hy)
+
+/-- Commutation with one multiplier modulo a deeper layer forces
+preservation of every power layer visible in that quotient. -/
+theorem power_layers_of_commuting_mod (F : L →+ L) {s d : ℤ} {b : L}
+    (hb : b ≠ 0) (hbv : 0 ≤ v p b)
+    (hF : ∀ x ∈ orderBall p L s, F x ∈ orderBall p L s)
+    (hcomm : ∀ x ∈ orderBall p L s, F (b*x) - b*F x ∈ orderBall p L (s+d))
+    (j : ℕ) (hj : (j:ℤ)*v p b ≤ d) :
+    ∀ x ∈ orderBall p L (s+(j:ℤ)*v p b), F x ∈ orderBall p L (s+(j:ℤ)*v p b) := by
+  induction j with
+  | zero => simpa only [Nat.cast_zero, zero_mul, add_zero] using hF
+  | succ j ih =>
+    have hstep : s+((j+1:ℕ):ℤ)*v p b = (s+(j:ℤ)*v p b) + v p b := by push_cast; ring
+    have hle : (j:ℤ)*v p b ≤ d := by
+      rw [Nat.cast_succ, add_mul, one_mul] at hj
+      omega
+    intro x hx
+    rw [hstep] at hx ⊢
+    have hbx : b*(x/b) = x := mul_div_cancel₀ _ hb
+    have hy := (mul_mem_orderBall hb (x/b) _).mp (hbx ▸ hx)
+    have hy₀ := orderBall_antitone (by nlinarith [Int.natCast_nonneg j] :
+      s ≤ s+(j:ℤ)*v p b) hy
+    have herr := orderBall_antitone (by omega : (s+(j:ℤ)*v p b) + v p b ≤ s+d) (hcomm _ hy₀)
+    have hf := (mul_mem_orderBall hb _ _).mpr (ih hle _ hy)
+    simpa only [sub_add_cancel, hbx] using Submodule.add_mem _ herr hf
+
+/-- At 43, commuting modulo 43W with the normalized first pilot
+(order three) preserves the first and second label layers. It allows
+at most one step of loss at the third label. -/
+theorem marked43_first_multiplier_test (F : L →+ L) {b : L} (hb : b ≠ 0) (hord : v p b = 3)
+    (hF : ∀ x ∈ orderBall p L (-13), F x ∈ orderBall p L (-13))
+    (hcomm : ∀ x ∈ orderBall p L (-13), F (b*x) - b*F x ∈ orderBall p L 1) :
+    (∀ x ∈ orderBall p L (-10), F x ∈ orderBall p L (-10)) ∧
+    (∀ x ∈ orderBall p L (-1), F x ∈ orderBall p L (-1)) ∧
+    (∀ x ∈ orderBall p L 0, F x ∈ orderBall p L (-1)) := by
+  have h (j : ℕ) (hj : (j:ℤ)*3 ≤ 14) :=
+    power_layers_of_commuting_mod F hb (by omega) hF (d := 14) hcomm j (hord ▸ hj)
+  have h₁ := h 1 (by decide)
+  have h₄ := h 4 (by decide)
+  norm_num [hord] at h₁ h₄
+  exact ⟨h₁, h₄, fun x hx => h₄ x (orderBall_antitone (by decide) hx)⟩
+
+private theorem pow_commutator_mem (F : L →+ L) {s d : ℤ} {b : L}
+    (hb : b ≠ 0) (hpos : 0 ≤ v p b)
+    (hcomm : ∀ x ∈ orderBall p L s, F (b*x) - b*F x ∈ orderBall p L d) (k : ℕ) :
+    ∀ x ∈ orderBall p L s, F (b^k*x) - b^k*F x ∈ orderBall p L d := by
+  have stable (n : ℤ) (x : L) (hx : x ∈ orderBall p L n) :
+      b*x ∈ orderBall p L n := orderBall_antitone (by omega) ((mul_mem_orderBall hb _ _).mpr hx)
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    intro x hx
+    have h₁ := ih (b*x) (stable s x hx)
+    have h₂ : b^k * (F (b*x) - b*F x) ∈ orderBall p L d := by
+      have hk : 0 ≤ v p (b^k) := by
+        rw [show b^k = b^(k:ℤ) by simp, v_zpow hb]
+        positivity
+      exact orderBall_antitone (by omega : d ≤ d + v p (b^k))
+        ((mul_mem_orderBall (pow_ne_zero k hb) _ _).mpr (hcomm x hx))
+    convert Submodule.add_mem _ h₁ h₂ using 1
+    ring_nf
+
+/-- At ramification index fourteen, compatibility with an order-three
+multiplier modulo p²W already controls every valuation layer. Its fifth
+power divided by p is a uniformizer and is compatible modulo pW. -/
+theorem all_layers_of_two_digit_first_multiplier [CharZero L] (F : L ≃+ L) {s : ℤ} {b : L}
+    (he : v p (p:L) = 14) (hb : b ≠ 0) (hv : v p b = 3)
+    (hF : ∀ x ∈ orderBall p L s, F x ∈ orderBall p L s)
+    (hcomm : ∀ x ∈ orderBall p L s, F (b*x) - b*F x ∈ orderBall p L (s+28)) (h : ℤ) :
+    ∀ x ∈ orderBall p L (s+h), F x ∈ orderBall p L (s+h) := by
+  let u := b^5/(p:L)
+  have hp0 := natCast_p_ne_zero (p := p) (K := L)
+  have hu : u ≠ 0 := div_ne_zero (pow_ne_zero _ hb) hp0
+  have hpu : (p:L)*u = b^5 := mul_div_cancel₀ _ hp0
+  have hvu : v p u = 1 := by
+    have ht := congrArg (v p) hpu
+    rw [v_mul hp0 hu, he, (zpow_natCast b 5).symm, v_zpow hb, hv] at ht
+    omega
+  have hucomm (x : L) (hx : x ∈ orderBall p L s) :
+      F (u*x) - u*F x ∈ orderBall p L (s+14) := by
+    apply (mul_mem_orderBall hp0 _ _).mp
+    rw [he, mul_sub, ← mul_assoc, hpu]
+    have scale : (p:L)*F (u*x) = F (b^5*x) := by
+      simpa only [zpow_one, ← mul_assoc, hpu] using (compare_scale (p := p) F 1 (u*x)).symm
+    rw [scale, show s+14+14 = s+28 by omega]
+    exact pow_commutator_mem F.toAddMonoidHom hb (by omega) hcomm 5 x hx
+  let r := h%14
+  have hr : 0 ≤ r := Int.emod_nonneg _ (by decide)
+  have hr' : r < 14 := Int.emod_lt_of_pos _ (by decide)
+  have layer := power_layers_of_commuting_mod F.toAddMonoidHom hu (by omega) hF hucomm r.toNat
+    (by rw [Int.toNat_of_nonneg hr, hvu, mul_one]; omega)
+  rw [Int.toNat_of_nonneg hr, hvu, mul_one] at layer
+  have heq : s+r+h/14*v p (p:L) = s+h := by
+    rw [he]; dsimp [r]; omega
+  have image := primeScale_image (p := p) (L := L) (s+r) (h/14)
+  rw [heq] at image
+  intro x hx
+  change x ∈ (orderBall p L (s+h) : Set L) at hx
+  change F x ∈ (orderBall p L (s+h) : Set L)
+  rw [← image] at hx ⊢
+  obtain ⟨y,hy,rfl⟩ := hx
+  exact ⟨F y, layer y hy, (compare_scale F _ _).symm⟩
+
 /-- The third theta label in the fully marked family is a rational-prime
 translate of the integers. The bounds on the other two labels and the exact
 degree-seven hull improve the lower bound on the mean local shortfall. -/

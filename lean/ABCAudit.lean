@@ -846,3 +846,14 @@ import Check
   MochizukiABC.LargeTame.sample_exceeds_bound, MochizukiABC.LargeTame.comparison_exceeds_bound,
   MochizukiABC.LargeTame.step_v_floor, MochizukiABC.LargeTame.logs_nat_mul,
   MochizukiABC.LargeTame.fixed_factor_noncontainment
+
+#audit_abc MochizukiABC.HullGluing.localIso, MochizukiABC.HullGluing.linear_ext,
+  MochizukiABC.HullGluing.Collection.arrow_linear, MochizukiABC.HullGluing.isoLift_isIso,
+  MochizukiABC.HullGluing.compatible_iff_div, MochizukiABC.HullGluing.targetDegree_eq,
+  MochizukiABC.HullGluing.glues_iff, MochizukiABC.HullGluing.component_iff,
+  MochizukiABC.HullGluing.isoLift_in_component_iff, MochizukiABC.HullGluing.arbitrary_degree,
+  MochizukiABC.HullGluing.higher_degree, MochizukiABC.HullGluing.lift_in_component_iff,
+  MochizukiABC.HullGluing.lift_arrow, MochizukiABC.HullGluing.constant_on_forgetting,
+  MochizukiABC.HullGluing.no_ray_descent, MochizukiABC.HullGluing.negative_crossing,
+  MochizukiABC.HullGluing.input_reading, MochizukiABC.HullGluing.hull_reading,
+  MochizukiABC.HullGluing.input_isoLift_outside, MochizukiABC.HullGluing.input_component_iff_variant

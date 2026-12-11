@@ -83,3 +83,4 @@ import MochizukiABC.MixedLegendre7
 import MochizukiABC.LargeTameLog
 import MochizukiABC.HullGluing
 import MochizukiABC.MarkedScale
+import MochizukiABC.GaussianLocalization

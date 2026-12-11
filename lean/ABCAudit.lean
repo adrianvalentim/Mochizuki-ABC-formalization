@@ -867,3 +867,28 @@ import Check
   MochizukiABC.MarkedScale.linked_range, MochizukiABC.MarkedScale.shift_square,
   MochizukiABC.MarkedScale.arbitrarily_large, MochizukiABC.MarkedScale.strict_subfamily,
   MochizukiABC.MarkedScale.calibration_iff_variant
+
+#audit_abc MochizukiABC.GaussianLocalization.primitive_degree,
+  MochizukiABC.GaussianLocalization.r_pos,
+  MochizukiABC.GaussianLocalization.compatible_factors,
+  MochizukiABC.GaussianLocalization.factors_suffice,
+  MochizukiABC.GaussianLocalization.ordinary_iff_constant,
+  MochizukiABC.GaussianLocalization.line_degree,
+  MochizukiABC.GaussianLocalization.no_down,
+  MochizukiABC.GaussianLocalization.no_projection,
+  MochizukiABC.GaussianLocalization.reversal,
+  MochizukiABC.GaussianLocalization.no_projection_43_59,
+  MochizukiABC.GaussianLocalization.rational_local_degree,
+  MochizukiABC.GaussianLocalization.rational_weight,
+  MochizukiABC.GaussianLocalization.pole_orders,
+  MochizukiABC.GaussianLocalization.marked_curve,
+  MochizukiABC.GaussianLocalization.component_of_pilot,
+  MochizukiABC.GaussianLocalization.constant_of_pilot,
+  MochizukiABC.GaussianLocalization.degree_59,
+  MochizukiABC.GaussianLocalization.no_marked_divisor
+
+#audit_abc MochizukiABC.GaussianLocalization.ordinary_p,
+  MochizukiABC.GaussianLocalization.profile_eq,
+  MochizukiABC.GaussianLocalization.ordinary_pilot,
+  MochizukiABC.GaussianLocalization.degree_of_ordinary,
+  MochizukiABC.GaussianLocalization.no_commuting_square
